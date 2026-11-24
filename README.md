@@ -1,5 +1,14 @@
 # React + Vite
 
+## Halaman
+
+- `/` menampilkan halaman masuk.
+- `/booking` menampilkan halaman informasi ruangan, tarif contoh, dan ketersediaan jadwal.
+
+Jalankan `npm run dev`, lalu buka `http://localhost:5173/booking`. Halaman booking berada di `src/page/bookingPage/Booking.jsx`, dengan stylesheet terpisah di `src/page/bookingPage/Booking.css`.
+
+Data ruangan dan tarif masih contoh. Booking demo disimpan di `localStorage` browser untuk menunjukkan perubahan status slot; gunakan API dan pengecekan konflik di server sebelum dipakai customer.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
