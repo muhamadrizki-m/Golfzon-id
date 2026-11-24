@@ -1,12 +1,7 @@
+import Login from './page/loginPage/Login.jsx'
+
 function App() {
-  return (
-    <>
-      <main>
-        <h1>Goldzon ID</h1>
-        <p>Frontend Capstone Project</p>
-      </main>
-    </>
-  )
+  return <Login />
 }
 
 export default App
