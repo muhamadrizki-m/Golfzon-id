@@ -1,0 +1,59 @@
+.register-page {
+  min-height: 100svh;
+  overflow: visible;
+}
+.register-page .login-scene {
+  background:
+    linear-gradient(90deg, rgb(12 20 24 / 12%) 0%, rgb(12 20 24 / 24%) 55%, rgb(10 16 19 / 68%) 100%),
+    linear-gradient(0deg, rgb(8 14 17 / 28%), transparent 54%),
+    url("/register-golfzon-bg-hq.webp") center 48% / cover no-repeat;
+}
+.register-page .login-scene::before {
+  background: linear-gradient(180deg, rgb(12 20 24 / 16%), transparent 46%, rgb(8 15 18 / 22%));
+}
+.register-page .scene-copy {
+  top: 14%;
+  max-width: 360px;
+}
+.register-panel {
+  padding-block: 36px 24px;
+}
+.register-form-wrap .form-intro {
+  margin-bottom: 24px;
+}
+.register-form-wrap .form-field {
+  margin-bottom: 14px;
+}
+.register-form-wrap .form-field input {
+  min-height: 46px;
+}
+.register-form-wrap .login-submit {
+  margin-top: 5px;
+}
+.register-form-wrap .login-help a {
+  color: #fff;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .register-panel {
+    padding-inline: 30px;
+  }
+}
+
+@media (max-width: 680px) {
+  .register-page {
+    min-height: 100svh;
+  }
+  .register-page .scene-copy {
+    top: auto;
+  }
+  .register-panel {
+    min-height: 0;
+    padding: 30px 24px 20px;
+  }
+  .register-form-wrap {
+    margin-block: 0 24px;
+  }
+}

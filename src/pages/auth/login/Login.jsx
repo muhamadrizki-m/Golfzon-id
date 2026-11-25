@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import './Login.css'
 
 function Login() {
@@ -72,7 +73,7 @@ function Login() {
             <p aria-live="polite" className="form-message" role="status">{message}</p>
           </form>
 
-          <p className="login-help">Belum punya akun? <span>Hubungi administrator.</span></p>
+          <p className="login-help">Belum punya akun? <Link to="/register">Daftar</Link></p>
         </div>
         <footer className="panel-footer"><span>© 2026 Golfzon ID</span><span>Booking lebih mudah, permainan lebih dekat.</span></footer>
       </section>

@@ -1,11 +1,28 @@
-# React + Vite
+# GOLFZON ID
 
 ## Halaman
 
 - `/` menampilkan halaman masuk.
+- `/dashboard` menampilkan dashboard customer.
 - `/booking` menampilkan halaman informasi ruangan, tarif contoh, dan ketersediaan jadwal.
 
-Jalankan `npm run dev`, lalu buka `http://localhost:5173/booking`. Halaman booking berada di `src/page/bookingPage/Booking.jsx`, dengan stylesheet terpisah di `src/page/bookingPage/Booking.css`.
+## Struktur source
+
+```text
+src/
+├── components/
+│   └── customer/
+│       └── navbar/                 # Navbar customer, terpisah dari halaman
+├── pages/
+│   ├── auth/login/                 # Halaman login dan stylesheet
+│   ├── booking/                    # Halaman booking dan stylesheet
+│   └── customer/dashboard/         # Dashboard customer dan stylesheet
+├── App.jsx                         # Routing aplikasi
+├── index.css                       # Gaya global
+└── main.jsx                        # Entry point React
+```
+
+Jalankan `npm run dev`, lalu buka `http://localhost:5173`.
 
 Data ruangan dan tarif masih contoh. Booking demo disimpan di `localStorage` browser untuk menunjukkan perubahan status slot; gunakan API dan pengecekan konflik di server sebelum dipakai customer.
 

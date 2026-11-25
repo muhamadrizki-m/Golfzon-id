@@ -1,0 +1,141 @@
+.customer-date-picker {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-right: 1px solid #c5ccc8;
+}
+.customer-date-picker-label {
+  position: absolute;
+  top: -33px;
+  left: 0;
+  color: #4d5752;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.customer-date-picker-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1d292f;
+  font: 500 15px "DM Sans", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.customer-date-picker-trigger > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: #435348;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.customer-date-picker-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.customer-date-picker-trigger:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.customer-date-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  left: 0;
+  width: min(340px, calc(100vw - 40px));
+  overflow: hidden;
+  border: 1px solid #d9dcd7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgb(18 31 31 / 18%);
+  color: #1b282d;
+}
+.customer-date-popover-header {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #eceeea;
+}
+.customer-date-popover-header h2 { margin: 0 0 3px; font: 650 17px "Manrope", "DM Sans", sans-serif; }
+.customer-date-popover-header p { margin: 0; color: #65716e; font-size: 12px; }
+.customer-date-month-controls { display: flex; gap: 6px; }
+.customer-date-month-controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #d9dcd7;
+  border-radius: 50%;
+  background: #fff;
+  color: #1b282d;
+  cursor: pointer;
+}
+.customer-date-month-controls button:hover:not(:disabled) { background: #edf0e6; }
+.customer-date-month-controls button:disabled { color: #b7bfbb; cursor: not-allowed; }
+.customer-date-month-controls svg { width: 17px; height: 17px; }
+.customer-date-months { display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px 16px 16px; }
+.customer-date-month h3 { margin: 0 0 12px; font: 650 15px "Manrope", "DM Sans", sans-serif; }
+.customer-date-weekdays,
+.customer-date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.customer-date-weekdays { padding-bottom: 8px; border-bottom: 1px solid #e4e7e2; color: #697572; text-align: center; }
+.customer-date-weekdays span { font-size: 11px; }
+.customer-date-weekdays span:nth-child(6) { color: #7a846a; }
+.customer-date-weekdays span:nth-child(7) { color: #a65c4e; }
+.customer-date-days { row-gap: 3px; padding-top: 6px; }
+.customer-date-days > button,
+.customer-date-days > span {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  justify-self: center;
+}
+.customer-date-days > button {
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #263238;
+  font: 500 12px "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+.customer-date-days > button:hover:not(:disabled) { border-color: #899782; background: #f2f4ec; }
+.customer-date-days > button:disabled { color: #c7ceca; cursor: not-allowed; }
+.customer-date-days > button[aria-current="date"] { border-color: #aab39c; }
+.customer-date-days > button.is-selected { border-color: #1b282d; background: #1b282d; color: #e2e8d2; }
+.customer-date-picker :focus-visible { outline: 3px solid #d2d5c2; outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .customer-date-picker {
+    min-height: 66px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 11px;
+    border-right: 0;
+  }
+  .customer-date-picker-label { position: static; font-size: 11px; }
+  .customer-date-picker-trigger { font-size: 13px; }
+  .customer-date-picker-trigger > svg { display: none; }
+  .customer-date-popover { right: 0; left: auto; width: min(340px, calc(100vw - 32px)); }
+  .customer-date-months { padding: 12px 10px 14px; }
+  .customer-date-month h3 { font-size: 13px; }
+  .customer-date-weekdays span { font-size: 10px; }
+  .customer-date-days > button,
+  .customer-date-days > span { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-date-picker-trigger { transition: none; }
+}
