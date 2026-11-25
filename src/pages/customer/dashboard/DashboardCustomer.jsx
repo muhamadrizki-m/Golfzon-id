@@ -10,7 +10,7 @@ const CATEGORIES = ["Semua fasilitas", "Simulator indoor"];
 const LISTINGS = [
   {
     id: "simulator-jakarta",
-    category: "Simulator indoor",
+    category: "VIP Room",
     outlet: "GOLFZON Jakarta",
     title: "Sesi simulator GOLFZON",
     description: "Pilih tanggal dan jam bermain yang tersedia.",
@@ -64,7 +64,7 @@ export default function DashboardCustomer() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("customer-dashboard-body");
-    document.title = "Dashboard Pelanggan | GOLFZON ID";
+    document.title = "GOLFZON ID | Halaman Utama";
     const refresh = () => setBookings(readBookings());
     window.addEventListener("storage", refresh);
     window.addEventListener("focus", refresh);
@@ -154,7 +154,9 @@ export default function DashboardCustomer() {
                   onChange={(event) => setFacility(event.target.value)}
                   value={facility}
                 >
-                  <option value="Simulator indoor">Simulator indoor</option>
+                  <option value="Open bay ( GDR )">Open bay ( GDR )</option>
+                  <option value="Round">Round</option>
+                  <option value="VIP">VIP</option>
                 </select>
               </label>
               <CustomerDatePicker

@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/AuthContext";
 import "./NavbarDashboardCustomer.css";
 
 const PROFILE_STORAGE_KEY = "golfzon-user-profile";
-const items = [
-  { label: "Main", to: "/dashboard", end: true },
-  { label: "Booking", to: "/booking" },
-  { label: "Support", to: "/booking#bantuan" },
-];
 
 function readCustomerProfile() {
   try {
@@ -24,15 +20,25 @@ function readCustomerProfile() {
 }
 
 export default function NavbarDashboardCustomer() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const homePath = user ? "/dashboard" : "/";
+  const items = [
+    { label: "Main", to: homePath, end: true },
+    { label: "Booking", to: "/booking" },
+  ];
   const [isScrolled, setIsScrolled] = useState(false);
   const [profile, setProfile] = useState(readCustomerProfile);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportView, setSupportView] = useState("menu");
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileDraft, setProfileDraft] = useState({ name: "", email: "" });
   const [profileNotice, setProfileNotice] = useState("");
   const profileRef = useRef(null);
   const notificationRef = useRef(null);
+  const supportRef = useRef(null);
 
   useEffect(() => {
     const updateScrolledState = () => setIsScrolled(window.scrollY > 24);
@@ -47,15 +53,21 @@ export default function NavbarDashboardCustomer() {
   }, []);
 
   useEffect(() => {
-    if (!profileOpen && !notificationOpen) return undefined;
+    if (!profileOpen && !notificationOpen && !supportOpen) return undefined;
     const closeOnOutsideClick = (event) => {
       if (!profileRef.current?.contains(event.target)) setProfileOpen(false);
       if (!notificationRef.current?.contains(event.target)) setNotificationOpen(false);
+      if (!supportRef.current?.contains(event.target)) {
+        setSupportOpen(false);
+        setSupportView("menu");
+      }
     };
     const closeOnEscape = (event) => {
       if (event.key !== "Escape") return;
       setProfileOpen(false);
       setNotificationOpen(false);
+      setSupportOpen(false);
+      setSupportView("menu");
       setEditingProfile(false);
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
@@ -64,9 +76,9 @@ export default function NavbarDashboardCustomer() {
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [profileOpen, notificationOpen]);
+  }, [profileOpen, notificationOpen, supportOpen]);
 
-  const profileName = profile?.name || "";
+  const profileName = profile?.name || user?.nama || "";
 
   function saveProfile(event) {
     event.preventDefault();
@@ -83,7 +95,7 @@ export default function NavbarDashboardCustomer() {
 
   return (
     <header className={`customer-nav${isScrolled ? " is-scrolled" : ""}`}>
-      <Link aria-label="Golfzon ID dashboard" className="customer-nav-brand" to="/dashboard">
+      <Link aria-label="Golfzon ID halaman utama" className="customer-nav-brand" to={homePath}>
         <img alt="GOLFZON" className="customer-nav-logo" src="/golfzon-logo.svg" />
       </Link>
 
@@ -100,10 +112,56 @@ export default function NavbarDashboardCustomer() {
             <span className="customer-nav-label">{item.label}</span>
           </NavLink>
         ))}
+        <div className="customer-nav-support" ref={supportRef}>
+          <button
+            aria-expanded={supportOpen}
+            aria-haspopup="dialog"
+            className="customer-nav-item customer-nav-support-trigger"
+            onClick={() => {
+              setSupportOpen((open) => !open);
+              setSupportView("menu");
+              setProfileOpen(false);
+              setNotificationOpen(false);
+            }}
+            type="button"
+          >
+            <span>Support</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </button>
+          {supportOpen && (
+            <div aria-label="Support" className="customer-nav-support-menu" role="dialog">
+              {supportView === "menu" ? (
+                <>
+                  <Link className="customer-nav-support-option" to="/booking#bantuan" onClick={() => setSupportOpen(false)}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-.9.8-1.8 1.1-1.8 2.6M12 17h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+                    Help Center
+                  </Link>
+                  <button className="customer-nav-support-option" onClick={() => setSupportView("contact")} type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.6-.8L4 20l1.3-3.6A7.1 7.1 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8 11h8m-8 3h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+                    Contact Us
+                  </button>
+                </>
+              ) : (
+                <div className="customer-nav-support-detail">
+                  <button className="customer-nav-support-back" onClick={() => setSupportView("menu")} type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    Kembali
+                  </button>
+                  <strong>Contact Us</strong>
+                  <p>Informasi kontak support belum tersedia.</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </nav>
 
       <div className="customer-nav-actions">
-        <Link className="customer-nav-booking" to="/booking">BUAT BOOKING</Link>
+        {!user ? (
+          <Link className="customer-nav-booking" to="/login">MASUK</Link>
+        ) : (
+          <>
+            <Link className="customer-nav-booking" to="/booking">BUAT BOOKING</Link>
 
         <div className="customer-nav-notification" ref={notificationRef}>
           <button
@@ -170,7 +228,7 @@ export default function NavbarDashboardCustomer() {
               ) : (
                 <>
                   <p className="customer-nav-profile-menu-title">{profileName || "Profil"}</p>
-                  <span className="customer-nav-profile-email">{profile?.email || "Data profil belum tersedia"}</span>
+                  <span className="customer-nav-profile-email">{profile?.email || user?.email || "Data profil belum tersedia"}</span>
                   <div className="customer-nav-profile-menu-links">
                     <button
                       onClick={() => {
@@ -191,6 +249,16 @@ export default function NavbarDashboardCustomer() {
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.7"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m-3 3h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
                       My Booking
                     </Link>
+                    <button
+                      onClick={async () => {
+                        await logout().catch(() => {});
+                        navigate("/", { replace: true });
+                      }}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      Keluar
+                    </button>
                   </div>
                   {profileNotice && <p className="customer-nav-profile-notice" role="status">{profileNotice}</p>}
                 </>
@@ -198,6 +266,8 @@ export default function NavbarDashboardCustomer() {
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </header>
   );
