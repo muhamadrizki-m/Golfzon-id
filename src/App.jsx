@@ -1,10 +1,10 @@
-import Login from './pages/auth/login/Login.jsx'
-import Register from './pages/auth/register/Register.jsx'
-import BookingPage from './pages/booking/Booking.jsx'
-import DashboardCustomer from './pages/customer/dashboard/DashboardCustomer.jsx'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Login from "./pages/auth/login/Login.jsx";
+import Register from "./pages/auth/register/Register.jsx";
+import BookingPage from "./pages/booking/Booking.jsx";
+import DashboardCustomer from "./pages/customer/dashboard/DashboardCustomer.jsx";
 
-function App() {
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
@@ -15,7 +15,5 @@ function App() {
         <Route element={<Navigate replace to="/" />} path="*" />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
-
-export default App
