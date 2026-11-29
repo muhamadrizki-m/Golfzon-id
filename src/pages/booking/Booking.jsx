@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import "./Booking.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const MIDTRANS_CLIENT_KEY = import.meta.env.VITE_MIDTRANS_CLIENT_KEY;
 const SLOTS = [
   "09:00",
   "10:00",
@@ -18,12 +20,12 @@ const SLOTS = [
 // approved by Golfzon before connecting this page to customers.
 const ROOMS = [
   {
-    id: "room-placeholder",
-    name: "[Nama ruangan]",
-    typeLabel: "[Tipe ruangan]",
-    capacityLabel: "[Kapasitas]",
-    amenities: ["[Fasilitas ruangan]"],
-    hourlyRate: null,
+    id: "room-premium",
+    name: "Premium Room",
+    typeLabel: "Private Room",
+    capacityLabel: "Maksimal 4 orang",
+    amenities: ["Golf Simulator", "AC", "Private Lounge"],
+    hourlyRate: 150000,
   },
 ];
 
@@ -83,6 +85,7 @@ function BookingPage() {
   const [players, setPlayers] = useState(initialPlayers);
   const [bookings, setBookings] = useState(readBookings);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPaying, setIsPaying] = useState(false);
   const [selection, setSelection] = useState(() => {
     if (!SLOTS.includes(requestedSlot)) return null;
     if (new Date(`${initialDate}T${requestedSlot}:00+07:00`).getTime() <= Date.now()) return null;
@@ -109,6 +112,21 @@ function BookingPage() {
   useEffect(() => {
     setBookings(readBookings());
     setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (!MIDTRANS_CLIENT_KEY || document.getElementById("midtrans-snap-script")) return;
+
+    const script = document.createElement("script");
+    script.id = "midtrans-snap-script";
+    script.src = "https://app.sandbox.midtrans.com/snap/snap.js";
+    script.setAttribute("data-client-key", MIDTRANS_CLIENT_KEY);
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      // Keep the script loaded when navigating between pages in the SPA.
+    };
   }, []);
 
   useEffect(() => {
@@ -163,10 +181,21 @@ function BookingPage() {
     });
   }
 
-  function handleBooking(event) {
+  async function handleBooking(event) {
     event.preventDefault();
+
     if (!selection) {
       showMessage("Pilih ruangan dan slot waktu terlebih dahulu.", "error");
+      return;
+    }
+
+    if (!MIDTRANS_CLIENT_KEY) {
+      showMessage("Client Key Midtrans belum diatur di file .env frontend.", "error");
+      return;
+    }
+
+    if (!window.snap) {
+      showMessage("Midtrans Snap sedang dimuat. Coba lagi beberapa detik.", "error");
       return;
     }
 
@@ -179,53 +208,95 @@ function BookingPage() {
       return;
     }
 
-    // Demo-only conflict recheck. Production must make this atomic in the API/database.
     const latestBookings = readBookings();
     if (
-      isBooked(
-        selection.room.id,
-        selection.slot,
-        selection.date,
-        latestBookings,
-      )
+      isBooked(selection.room.id, selection.slot, selection.date, latestBookings)
     ) {
       setBookings(latestBookings);
       setSelection(null);
-      showMessage(
-        "Slot ini baru saja dipesan. Silakan pilih waktu lain.",
-        "error",
-      );
+      showMessage("Slot ini baru saja dipesan. Silakan pilih waktu lain.", "error");
       return;
     }
 
+    const orderId = `GZ-${Date.now()}`;
     const booking = {
+      orderId,
       roomId: selection.room.id,
       room: selection.room.name,
       date: selection.date,
       slot: selection.slot,
       players,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
+      amount: selection.room.hourlyRate,
       createdAt: new Date().toISOString(),
     };
-    const nextBookings = [...latestBookings, booking];
+
+    setIsPaying(true);
+    setMessage(null);
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
-    } catch {
-      showMessage(
-        "Penyimpanan browser tidak tersedia. Booking demo tidak dapat disimpan.",
-        "error",
-      );
-      return;
-    }
+      const response = await fetch(`${API_URL}/app/payment/create-transaction`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: orderId,
+          gross_amount: selection.room.hourlyRate,
+          customer_details: {
+            first_name: booking.customerName,
+            phone: booking.customerPhone,
+          },
+          item_details: [
+            {
+              id: selection.room.id,
+              price: selection.room.hourlyRate,
+              quantity: 1,
+              name: `${selection.room.name} - ${selection.date} ${selection.slot}`,
+            },
+          ],
+        }),
+      });
 
-    setBookings(nextBookings);
-    setSelection(null);
-    setCustomerName("");
-    setCustomerPhone("");
-    showMessage(
-      `Booking demo berhasil. ${booking.room}, ${formatDate(booking.date)}, ${booking.slot} WIB sekarang berstatus Terpesan di browser ini.`,
-      "success",
-    );
+      const result = await response.json();
+      if (!response.ok || !result.token) {
+        throw new Error(result.message || result.error || "Gagal membuat transaksi Midtrans.");
+      }
+
+      window.snap.pay(result.token, {
+        onSuccess: () => {
+          try {
+            const currentBookings = readBookings();
+            if (!currentBookings.some((item) => item.orderId === orderId)) {
+              const nextBookings = [...currentBookings, { ...booking, paymentStatus: "paid" }];
+              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
+              setBookings(nextBookings);
+            }
+            setSelection(null);
+            setCustomerName("");
+            setCustomerPhone("");
+            showMessage("Pembayaran berhasil. Booking demo tersimpan di browser ini.", "success");
+          } catch {
+            showMessage("Pembayaran berhasil, tetapi booking demo gagal disimpan di browser.", "error");
+          }
+          setIsPaying(false);
+        },
+        onPending: () => {
+          showMessage("Pembayaran masih menunggu. Selesaikan pembayaran sesuai instruksi Midtrans.", "success");
+          setIsPaying(false);
+        },
+        onError: () => {
+          showMessage("Pembayaran gagal diproses. Silakan coba lagi.", "error");
+          setIsPaying(false);
+        },
+        onClose: () => {
+          showMessage("Popup pembayaran ditutup. Booking belum dikonfirmasi.", "error");
+          setIsPaying(false);
+        },
+      });
+    } catch (error) {
+      showMessage(error.message || "Terjadi kesalahan saat menghubungi server pembayaran.", "error");
+      setIsPaying(false);
+    }
   }
 
   function renderSlot(room, slot) {
@@ -499,7 +570,7 @@ function BookingPage() {
                       inputMode="tel"
                       maxLength="20"
                       onChange={(event) => setCustomerPhone(event.target.value)}
-                      pattern="[0-9+() -]{8,20}"
+                      pattern="[0-9\\x2B\\x28\\x29\\x20\\x2D]{8,20}"
                       placeholder="Nomor kontak"
                       required
                       type="tel"
@@ -518,15 +589,15 @@ function BookingPage() {
                 )}
                 <div className="booking-form-actions">
                   <p>
-                    Konfirmasi booking akan mengubah status slot demo di browser
-                    ini.
+                    Pembayaran diproses dengan Midtrans. Slot demo tersimpan setelah
+                    pembayaran berhasil.
                   </p>
                   <button
                     className="booking-confirm-button"
-                    disabled={!selection}
+                    disabled={!selection || isPaying}
                     type="submit"
                   >
-                    Lanjutkan &amp; konfirmasi booking{" "}
+                    {isPaying ? "Memproses pembayaran..." : "Lanjutkan & bayar"}{" "}
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>
@@ -574,15 +645,15 @@ function BookingPage() {
               </div>
               <p className="booking-price-note">
                 {selection
-                  ? "Tarif belum dimuat. Ganti placeholder ini dengan price list outlet."
+                  ? "Tarif demo untuk satu sesi. Pembayaran diproses melalui Midtrans."
                   : "Pilih jadwal untuk melihat ringkasan sesi."}
               </p>
             </section>
             <div className="booking-side-note">
               <span aria-hidden="true">i</span>
               <p>
-                Nama, fasilitas, tarif, dan jadwal yang tampil masih
-                placeholder.
+                Tarif dan data ruangan masih berupa data demo. Ketersediaan slot
+                produksi perlu dikelola melalui backend.
               </p>
             </div>
           </aside>
