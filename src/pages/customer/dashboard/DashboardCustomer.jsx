@@ -2,24 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
+import { FACILITIES } from "../../../data/facilities.js";
 import "./DashboardCustomer.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const CATEGORIES = ["Semua fasilitas", "Simulator indoor"];
-
-const LISTINGS = [
-  {
-    id: "simulator-jakarta",
-    category: "VIP Room",
-    outlet: "GOLFZON Jakarta",
-    title: "Sesi simulator GOLFZON",
-    description: "Pilih tanggal dan jam bermain yang tersedia.",
-    duration: "Sesuai kebijakan outlet",
-    price: "Belum tersedia",
-    capacity: "Belum tersedia",
-    image: "/golfzon-lounge.webp",
-  },
-];
 
 function readBookings() {
   try {
@@ -77,7 +64,7 @@ export default function DashboardCustomer() {
     };
   }, []);
 
-  const visibleListings = LISTINGS.filter(
+  const visibleListings = FACILITIES.filter(
     (listing) =>
       category === "Semua fasilitas" || listing.category === category,
   );
@@ -281,7 +268,7 @@ export default function DashboardCustomer() {
                     <Link
                       aria-label={`Lihat ${listing.title}`}
                       className="customer-marketplace-image-link"
-                      to="/booking"
+                      to={`/facility/${listing.id}`}
                     >
                       <img
                         src={listing.image}
@@ -310,7 +297,7 @@ export default function DashboardCustomer() {
                     </Link>
                     <div className="customer-marketplace-card-copy">
                       <p>{listing.category.toUpperCase()}</p>
-                      <h3>{listing.title}</h3>
+                      <h3><Link className="customer-marketplace-title-link" to={`/facility/${listing.id}`}>{listing.title}</Link></h3>
                       <span>{listing.description}</span>
                       <dl aria-label="Detail fasilitas" className="customer-marketplace-card-details">
                         <div>

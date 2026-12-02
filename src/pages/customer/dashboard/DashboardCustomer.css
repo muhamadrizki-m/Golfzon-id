@@ -258,6 +258,7 @@ body.customer-dashboard-body #root {
   padding: 1px 2px 15px;
 }
 .customer-marketplace-card {
+  position: relative;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -268,6 +269,7 @@ body.customer-dashboard-body #root {
   background: #fff;
   box-shadow: 0 5px 15px rgb(27 40 45 / 9%);
   scroll-snap-align: start;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 .customer-marketplace-image-link {
   position: relative;
@@ -286,9 +288,8 @@ body.customer-dashboard-body #root {
   object-position: center 50%;
   transition: transform 0.28s ease;
 }
-.customer-marketplace-image-link:hover img {
-  transform: scale(1.035);
-}
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link { min-height: 0; align-items: initial; gap: 0; }
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link:focus-visible::after { border-radius: 11px; outline: 3px solid #31523e; outline-offset: 3px; }
 .customer-marketplace-tag {
   position: absolute;
   display: inline-flex;
@@ -336,6 +337,27 @@ body.customer-dashboard-body #root {
     sans-serif;
   letter-spacing: -0.02em;
 }
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link {
+  position: static;
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link:focus-visible { outline: 3px solid #b4c9b8; outline-offset: 2px; }
+.customer-marketplace-card-copy h3 a.customer-marketplace-title-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .customer-marketplace-card:hover { transform: translateY(-3px); border-color: rgb(27 40 45 / 24%); box-shadow: 0 12px 25px rgb(27 40 45 / 12%); }
+  .customer-marketplace-card:hover .customer-marketplace-image-link img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) { .customer-marketplace-card, .customer-marketplace-image-link img { transition: none; } }
 .customer-marketplace-card-copy > span {
   color: var(--customer-muted);
   font-size: 13px;

@@ -1,0 +1,111 @@
+.facility-overview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 25px 27px 22px;
+}
+.facility-overview-heading p {
+  margin: 0 0 9px;
+  color: #637069;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.facility-overview-heading h1 {
+  margin: 0;
+  font:
+    600 clamp(23px, 3vw, 31px)/1.16 "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.facility-overview-rating {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: #f1f3ef;
+  color: #59675e;
+  font-size: 10px;
+}
+.facility-overview-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #edede8;
+  border-bottom: 1px solid #edede8;
+  list-style: none;
+}
+.facility-overview-features li {
+  display: grid;
+  min-height: 88px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.facility-overview-features li + li {
+  border-left: 1px solid #edede8;
+}
+.facility-overview-features li > svg {
+  width: 22px;
+  height: 22px;
+  color: #31523e;
+}
+.facility-overview-features strong {
+  color: #344139;
+  font-size: 11px;
+  font-weight: 600;
+}
+.facility-about {
+  padding: 24px 27px 28px;
+}
+.facility-about h2 {
+  margin: 0 0 9px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.facility-about p {
+  max-width: 610px;
+  margin: 0;
+  color: #606b65;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.facility-overview a:focus-visible {
+  outline: 3px solid #b4c9b8;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .facility-overview-heading {
+    flex-direction: column;
+    gap: 9px;
+    padding: 20px 18px 18px;
+  }
+  .facility-overview-heading h1 {
+    font-size: 23px;
+  }
+  .facility-overview-rating {
+    margin: 0;
+  }
+  .facility-overview-features li {
+    min-height: 72px;
+  }
+  .facility-overview-features strong {
+    font-size: 10px;
+  }
+  .facility-about {
+    padding: 19px 18px 22px;
+  }
+}
+@media (max-width: 380px) {
+  .facility-overview-features strong {
+    font-size: 9px;
+  }
+}

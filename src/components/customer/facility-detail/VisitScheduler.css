@@ -1,0 +1,175 @@
+.visit-scheduler {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e0e4dc;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(27 40 45 / 6%);
+}
+.visit-scheduler-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ecece6;
+}
+.visit-scheduler-price span,
+.visit-scheduler-total span {
+  color: #68716c;
+  font-size: 12px;
+}
+.visit-scheduler-price strong {
+  font-size: 15px;
+}
+.visit-scheduler h2 {
+  margin: 0 0 13px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.visit-scheduler-dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding-bottom: 2px;
+}
+.visit-scheduler-dates button {
+  display: grid;
+  min-width: 0;
+  min-height: 64px;
+  align-content: center;
+  gap: 5px;
+  padding: 6px 2px;
+  border: 1px solid #d9ded8;
+  border-radius: 6px;
+  background: #fff;
+  color: #36423b;
+  cursor: pointer;
+}
+.visit-scheduler-dates button span {
+  font-size: 9px;
+}
+.visit-scheduler-dates button strong {
+  font-size: 10px;
+  font-weight: 650;
+}
+.visit-scheduler-dates button.is-selected,
+.visit-scheduler-times button.is-selected {
+  border-color: #164b3a;
+  background: #164b3a;
+  color: #fff;
+}
+.visit-scheduler-dates button:active,
+.visit-scheduler-times button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.visit-scheduler-times-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0 9px;
+  font-size: 12px;
+}
+.visit-scheduler-times-heading span {
+  color: #707973;
+  font-size: 11px;
+}
+.visit-scheduler-times {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.visit-scheduler-times button {
+  min-height: 44px;
+  border: 1px solid #cfd7d0;
+  border-radius: 5px;
+  background: #f9faf7;
+  color: #254434;
+  font-size: 12px;
+  cursor: pointer;
+}
+.visit-scheduler-times button.is-expired {
+  border-color: #e8e9e5;
+  background: #f0f0ed;
+  color: #929892;
+  cursor: not-allowed;
+}
+.visit-scheduler-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #ecece6;
+}
+.visit-scheduler-total strong {
+  font-size: 13px;
+}
+.visit-scheduler-message {
+  margin: 11px 0 0;
+  color: #a63e27;
+  font-size: 12px;
+}
+.visit-scheduler-confirm {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 6px;
+  background: #164b3a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.visit-scheduler-confirm:hover {
+  background: #103a2d;
+}
+.visit-scheduler-confirm:active {
+  background: #0d3025;
+}
+.visit-scheduler button:focus-visible {
+  outline: 3px solid #b4c9b8;
+  outline-offset: 2px;
+}
+.visit-scheduler-confirm span {
+  font-size: 18px;
+}
+.visit-scheduler-note {
+  margin: 10px 0 0;
+  color: #7b827d;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .visit-scheduler {
+    padding: 18px 16px;
+  }
+  .visit-scheduler-dates {
+    grid-template-columns: repeat(7, 64px);
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+  .visit-scheduler-times {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 380px) {
+  .visit-scheduler {
+    padding: 18px 14px;
+  }
+  .visit-scheduler-times {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visit-scheduler-dates button:active,
+  .visit-scheduler-times button:active:not(:disabled) {
+    transform: none;
+  }
+}

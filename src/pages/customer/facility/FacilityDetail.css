@@ -1,0 +1,16 @@
+body.facility-detail-body { min-width: 320px; margin: 0; overflow-x: clip; background: #f4f4f1; color: #1b282d; }
+.facility-detail-page { min-height: 100svh; color: #1b282d; font-family: "DM Sans", Arial, sans-serif; }
+.facility-detail-page .customer-nav { background: #1b282d; box-shadow: 0 1px 12px rgb(12 20 19 / 14%); }
+.facility-detail-main { width: min(1120px, calc(100% - 48px)); margin: 100px auto 64px; }
+.facility-detail-back { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: 12px; color: #34433b; font-size: 13px; font-weight: 600; text-decoration: none; }
+.facility-detail-layout { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(360px, .82fr); align-items: start; gap: 26px; }
+.facility-detail-content { min-width: 0; overflow: hidden; border: 1px solid #e6e6e0; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgb(27 40 45 / 4%); }
+.facility-detail-not-found { width: min(600px, calc(100% - 32px)); margin: 80px auto; color: #1b282d; font-family: "DM Sans", Arial, sans-serif; }
+.facility-detail-not-found a { color: #164b3a; }
+@media (max-width: 760px) {
+  .facility-detail-main { width: min(620px, calc(100% - 28px)); margin: 112px auto 32px; }
+  .facility-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .facility-detail-back { margin-bottom: 7px; }
+}
+@media (min-width: 761px) { .facility-detail-layout > .visit-scheduler { position: sticky; top: 96px; } }
+@media (max-width: 380px) { .facility-detail-main { width: calc(100% - 20px); } }
