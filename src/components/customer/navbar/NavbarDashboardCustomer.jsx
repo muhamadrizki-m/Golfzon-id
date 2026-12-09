@@ -239,9 +239,7 @@ export default function NavbarDashboardCustomer() {
           </Link>
         ) : (
           <>
-            <Link className="customer-nav-booking" to="/booking">
-              BUAT BOOKING
-            </Link>
+            
 
             <div className="customer-nav-notification" ref={notificationRef}>
               <button
