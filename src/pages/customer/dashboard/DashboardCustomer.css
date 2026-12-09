@@ -115,6 +115,7 @@ body.customer-dashboard-body #root {
   padding: 34px clamp(16px, 2vw, 28px) 56px;
   border-radius: 44px 44px 0 0;
   background: #f4f3ec;
+  color: var(--customer-ink);
 }
 .customer-marketplace-inner {
   width: min(1680px, 100%);

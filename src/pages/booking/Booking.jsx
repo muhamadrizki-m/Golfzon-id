@@ -137,7 +137,20 @@ function BookingPage() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const visibleRooms = ROOMS;
+  const requestedRoomName = searchParams.get("room");
+  const requestedRoomAccess = searchParams.get("access");
+  const requestedLocation = searchParams.get("location");
+  const visibleRooms = requestedRoomName
+    ? ROOMS.map((room) => ({
+        ...room,
+        id: `${room.id}-${requestedRoomName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name: requestedRoomName,
+        typeLabel: requestedRoomAccess || room.typeLabel,
+        amenities: requestedLocation
+          ? [...room.amenities, requestedLocation]
+          : room.amenities,
+      }))
+    : ROOMS;
 
   function isBooked(
     roomId,

@@ -7,7 +7,6 @@ import "./DashboardCustomer.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const CATEGORIES = ["Semua fasilitas", "Simulator indoor"];
-
 function readBookings() {
   try {
     const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
@@ -64,14 +63,13 @@ export default function DashboardCustomer() {
     };
   }, []);
 
-  const visibleListings = FACILITIES.filter(
-    (listing) =>
-      category === "Semua fasilitas" || listing.category === category,
-  );
   const upcoming = bookings
     .filter((booking) => booking.date && booking.slot)
     .filter((booking) => bookingTimestamp(booking) > Date.now())
     .sort((a, b) => bookingTimestamp(a) - bookingTimestamp(b));
+  const visibleListings = FACILITIES.filter(
+    (listing) => category === "Semua fasilitas" || listing.category === category,
+  );
 
   return (
     <div className="customer-dashboard">
@@ -97,9 +95,8 @@ export default function DashboardCustomer() {
             </h1>
           </div>
         </section>
-
         <section
-          aria-labelledby="marketplace-title"
+          aria-label="Cari dan pilih fasilitas GOLFZON"
           className="customer-marketplace"
         >
           <div className="customer-marketplace-inner">
@@ -261,63 +258,23 @@ export default function DashboardCustomer() {
             {visibleListings.length ? (
               <div className="customer-marketplace-grid">
                 {visibleListings.map((listing) => (
-                  <article
-                    className="customer-marketplace-card"
-                    key={listing.id}
-                  >
+                  <article className="customer-marketplace-card" key={listing.id}>
                     <Link
                       aria-label={`Lihat ${listing.title}`}
                       className="customer-marketplace-image-link"
                       to={`/facility/${listing.id}`}
                     >
-                      <img
-                        src={listing.image}
-                        alt="Ruang simulator golf indoor GOLFZON"
-                        loading="lazy"
-                        width="2400"
-                        height="1350"
-                      />
-                      <span className="customer-marketplace-tag">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                          />
-                          <circle
-                            cx="12"
-                            cy="9"
-                            r="2.4"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                          />
-                        </svg>
-                        {listing.outlet}
-                      </span>
+                      <img alt="Ruang simulator golf indoor GOLFZON" src={listing.image} loading="lazy" />
+                      <span className="customer-marketplace-tag">{listing.outlet}</span>
                     </Link>
                     <div className="customer-marketplace-card-copy">
                       <p>{listing.category.toUpperCase()}</p>
                       <h3><Link className="customer-marketplace-title-link" to={`/facility/${listing.id}`}>{listing.title}</Link></h3>
                       <span>{listing.description}</span>
-                      <dl aria-label="Detail fasilitas" className="customer-marketplace-card-details">
-                        <div>
-                          <dt>
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7"/><path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                            Durasi
-                          </dt>
-                          <dd>{listing.duration}</dd>
-                        </div>
-                        <div>
-                          <dt>
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.7"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.5a3 3 0 0 1 0 5.8m2 3a4.5 4.5 0 0 1 2.5 4V20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
-                            Kapasitas
-                          </dt>
-                          <dd>{listing.capacity}</dd>
-                        </div>
-                        <div className="is-price">
-                          <dt>Harga mulai dari</dt>
-                          <dd>{listing.price}</dd>
-                        </div>
+                      <dl className="customer-marketplace-card-details">
+                        <div><dt>Durasi</dt><dd>{listing.duration}</dd></div>
+                        <div><dt>Kapasitas</dt><dd>{listing.capacity}</dd></div>
+                        <div className="is-price"><dt>Harga mulai dari</dt><dd>{listing.price}</dd></div>
                       </dl>
                     </div>
                   </article>
