@@ -24,9 +24,9 @@ function readCustomerProfile() {
 export default function NavbarDashboardCustomer() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const homePath = user ? "/dashboard" : "/";
+  const brandPath = user ? "/dashboard" : "/";
   const items = [
-    { label: "Main", to: homePath, end: true },
+    { label: "Main", to: "/", end: true },
     { label: "Our Facility", to: "/our-facility" },
   ];
   const [isScrolled, setIsScrolled] = useState(false);
@@ -105,7 +105,7 @@ export default function NavbarDashboardCustomer() {
       <Link
         aria-label="Golfzon ID halaman utama"
         className="customer-nav-brand"
-        to={homePath}
+        to={brandPath}
       >
         <img
           alt="GOLFZON"
