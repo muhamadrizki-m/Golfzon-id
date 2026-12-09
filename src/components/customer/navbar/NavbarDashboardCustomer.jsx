@@ -28,7 +28,6 @@ export default function NavbarDashboardCustomer() {
   const items = [
     { label: "Main", to: homePath, end: true },
     { label: "Our Facility", to: "/our-facility" },
-    { label: "Booking", to: "/booking" },
   ];
   const [isScrolled, setIsScrolled] = useState(false);
   const [profile, setProfile] = useState(readCustomerProfile);
