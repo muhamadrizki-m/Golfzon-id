@@ -64,6 +64,7 @@ export default function DashboardCustomer() {
   }, []);
 
   const upcoming = bookings
+    .filter((booking) => !booking.paymentStatus || booking.paymentStatus === "paid")
     .filter((booking) => booking.date && booking.slot)
     .filter((booking) => bookingTimestamp(booking) > Date.now())
     .sort((a, b) => bookingTimestamp(a) - bookingTimestamp(b));

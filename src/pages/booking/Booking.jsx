@@ -66,6 +66,36 @@ function readBookings() {
   }
 }
 
+function isUnsuccessfulBooking(booking) {
+  const status = String(booking.paymentStatus || "").toLowerCase();
+  return status.includes("fail") || status.includes("cancel") || status.includes("expir");
+}
+
+function saveBookingStatus(booking, paymentStatus) {
+  const currentBookings = readBookings();
+  const existingIndex = currentBookings.findIndex(
+    (item) => item.orderId === booking.orderId,
+  );
+  const existingBooking = currentBookings[existingIndex];
+
+  // A late close callback must not replace a confirmed payment.
+  if (existingBooking?.paymentStatus === "paid" && paymentStatus !== "paid") {
+    return currentBookings;
+  }
+
+  const updatedBooking = { ...existingBooking, ...booking, paymentStatus };
+  const nextBookings = [...currentBookings];
+
+  if (existingIndex === -1) {
+    nextBookings.push(updatedBooking);
+  } else {
+    nextBookings[existingIndex] = updatedBooking;
+  }
+
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
+  return nextBookings;
+}
+
 function formatPrice(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -101,7 +131,11 @@ function BookingPage() {
     if (!SLOTS.includes(requestedSlot)) return null;
     if (new Date(`${initialDate}T${requestedSlot}:00+07:00`).getTime() <= Date.now()) return null;
     const exists = readBookings().some(
-      (booking) => booking.roomId === ROOMS[0].id && booking.date === initialDate && booking.slot === requestedSlot && (booking.venueId || VENUES[0].id) === initialVenue.id,
+      (booking) => !isUnsuccessfulBooking(booking)
+        && booking.roomId === ROOMS[0].id
+        && booking.date === initialDate
+        && booking.slot === requestedSlot
+        && (booking.venueId || VENUES[0].id) === initialVenue.id,
     );
     return exists ? null : { room: ROOMS[0], slot: requestedSlot, date: initialDate, venue: initialVenue };
   });
@@ -175,6 +209,7 @@ function BookingPage() {
   ) {
     return currentBookings.some(
       (booking) =>
+        !isUnsuccessfulBooking(booking) &&
         booking.roomId === roomId &&
         booking.date === bookingDate &&
         booking.slot === slot &&
@@ -302,12 +337,7 @@ function BookingPage() {
       window.snap.pay(result.token, {
         onSuccess: () => {
           try {
-            const currentBookings = readBookings();
-            if (!currentBookings.some((item) => item.orderId === orderId)) {
-              const nextBookings = [...currentBookings, { ...booking, paymentStatus: "paid" }];
-              window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
-              setBookings(nextBookings);
-            }
+            setBookings(saveBookingStatus(booking, "paid"));
             setSelection(null);
             setCustomerName("");
             setCustomerPhone("");
@@ -318,14 +348,17 @@ function BookingPage() {
           setIsPaying(false);
         },
         onPending: () => {
+          setBookings(saveBookingStatus(booking, "pending"));
           showMessage("Pembayaran masih menunggu. Selesaikan pembayaran sesuai instruksi Midtrans.", "success");
           setIsPaying(false);
         },
         onError: () => {
+          setBookings(saveBookingStatus(booking, "failed"));
           showMessage("Pembayaran gagal diproses. Silakan coba lagi.", "error");
           setIsPaying(false);
         },
         onClose: () => {
+          setBookings(saveBookingStatus(booking, "pending"));
           showMessage("Popup pembayaran ditutup. Booking belum dikonfirmasi.", "error");
           setIsPaying(false);
         },

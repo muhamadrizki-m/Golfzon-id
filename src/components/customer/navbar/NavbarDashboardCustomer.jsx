@@ -14,6 +14,7 @@ function readCustomerProfile() {
     return {
       name: profile.name || profile.fullName || profile.nama || "",
       email: profile.email || "",
+      phone: profile.phone || "",
       avatarUrl: profile.avatarUrl || profile.photoUrl || profile.picture || "",
     };
   } catch {
@@ -35,8 +36,6 @@ export default function NavbarDashboardCustomer() {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [supportView, setSupportView] = useState("menu");
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [profileDraft, setProfileDraft] = useState({ name: "", email: "" });
   const [profileNotice, setProfileNotice] = useState("");
   const profileRef = useRef(null);
   const notificationRef = useRef(null);
@@ -71,7 +70,6 @@ export default function NavbarDashboardCustomer() {
       setNotificationOpen(false);
       setSupportOpen(false);
       setSupportView("menu");
-      setEditingProfile(false);
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
@@ -83,22 +81,6 @@ export default function NavbarDashboardCustomer() {
 
   const profileName = user?.nama || profile?.name || "";
   const profileEmail = user?.email || profile?.email || "";
-
-  function saveProfile(event) {
-    event.preventDefault();
-    const nextProfile = {
-      ...profile,
-      name: profileDraft.name.trim(),
-      email: profileDraft.email.trim(),
-    };
-    window.localStorage.setItem(
-      PROFILE_STORAGE_KEY,
-      JSON.stringify(nextProfile),
-    );
-    setProfile(readCustomerProfile());
-    setEditingProfile(false);
-    setProfileNotice("Profil tersimpan di browser ini.");
-  }
 
   return (
     <header className={`customer-nav${isScrolled ? " is-scrolled" : ""}`}>
@@ -287,7 +269,6 @@ export default function NavbarDashboardCustomer() {
                   setProfileOpen((open) => !open);
                   setNotificationOpen(false);
                   setProfileNotice("");
-                  setEditingProfile(false);
                 }}
                 type="button"
               >
@@ -344,178 +325,87 @@ export default function NavbarDashboardCustomer() {
                   className="customer-nav-profile-menu"
                   role="dialog"
                 >
-                  {editingProfile ? (
-                    <form
-                      className="customer-nav-profile-form"
-                      onSubmit={saveProfile}
+                  <p className="customer-nav-profile-menu-title">
+                    {profileName || "Profil"}
+                  </p>
+                  <span className="customer-nav-profile-email">
+                    {profileEmail || "Data profil belum tersedia"}
+                  </span>
+                  <div className="customer-nav-profile-menu-links">
+                    <Link
+                      to="/account"
+                      onClick={() => setProfileOpen(false)}
                     >
-                      <p className="customer-nav-profile-menu-title">
-                        Edit Profile
-                      </p>
-                      <label>
-                        <span>Nama</span>
-                        <input
-                          autoComplete="name"
-                          onChange={(event) =>
-                            setProfileDraft({
-                              ...profileDraft,
-                              name: event.target.value,
-                            })
-                          }
-                          required
-                          value={profileDraft.name}
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+                        <path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                      </svg>
+                      Informasi Akun
+                    </Link>
+                    <button
+                      onClick={() => setProfileNotice("Riwayat pembayaran belum tersedia.")}
+                      type="button"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.7" />
+                        <path d="M3 10h18M7 15h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                      </svg>
+                      Payments
+                    </button>
+                    <Link
+                      to="/dashboard#upcoming-title"
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <rect
+                          x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
                         />
-                      </label>
-                      <label>
-                        <span>Email</span>
-                        <input
-                          autoComplete="email"
-                          onChange={(event) =>
-                            setProfileDraft({
-                              ...profileDraft,
-                              email: event.target.value,
-                            })
-                          }
-                          required
-                          type="email"
-                          value={profileDraft.email}
+                        <path
+                          d="M7 3v4m10-4v4M3 10h18m-13 4h3m-3 3h6"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
                         />
-                      </label>
-                      <div className="customer-nav-profile-form-actions">
-                        <button
-                          onClick={() => setEditingProfile(false)}
-                          type="button"
-                        >
-                          Batal
-                        </button>
-                        <button type="submit">Simpan</button>
-                      </div>
-                    </form>
-                  ) : (
-                    <>
-                      <p className="customer-nav-profile-menu-title">
-                        {profileName || "Profil"}
-                      </p>
-                      <span className="customer-nav-profile-email">
-                        {profileEmail || "Data profil belum tersedia"}
-                      </span>
-                      <div className="customer-nav-profile-menu-links">
-                        <button
-                          onClick={() => {
-                            setProfileDraft({
-                              name: user?.nama || profile?.name || "",
-                              email: user?.email || profile?.email || "",
-                            });
-                            setEditingProfile(true);
-                            setProfileNotice("");
-                          }}
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                          >
-                            <path
-                              d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          Edit Profile
-                        </button>
-                        <button
-                          onClick={() =>
-                            setProfileNotice(
-                              "Riwayat pembayaran belum tersedia.",
-                            )
-                          }
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                          >
-                            <rect
-                              x="3"
-                              y="5"
-                              width="18"
-                              height="14"
-                              rx="2"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                            />
-                            <path
-                              d="M3 10h18M7 15h3"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                          Payments
-                        </button>
-                        <Link
-                          to="/dashboard#upcoming-title"
-                          onClick={() => setProfileOpen(false)}
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                          >
-                            <rect
-                              x="3"
-                              y="5"
-                              width="18"
-                              height="16"
-                              rx="2"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                            />
-                            <path
-                              d="M7 3v4m10-4v4M3 10h18m-13 4h3m-3 3h6"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                          My Booking
-                        </Link>
-                        <button
-                          onClick={async () => {
-                            await logout().catch(() => {});
-                            navigate("/", { replace: true });
-                          }}
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                          >
-                            <path
-                              d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"
-                              stroke="currentColor"
-                              strokeWidth="1.7"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          Keluar
-                        </button>
-                      </div>
-                      {profileNotice && (
-                        <p
-                          className="customer-nav-profile-notice"
-                          role="status"
-                        >
-                          {profileNotice}
-                        </p>
-                      )}
-                    </>
+                      </svg>
+                      My Booking
+                    </Link>
+                    <button
+                      onClick={async () => {
+                        await logout().catch(() => {});
+                        navigate("/", { replace: true });
+                      }}
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      Keluar
+                    </button>
+                  </div>
+                  {profileNotice && (
+                    <p className="customer-nav-profile-notice" role="status">
+                      {profileNotice}
+                    </p>
                   )}
                 </div>
               )}

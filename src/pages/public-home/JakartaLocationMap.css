@@ -1,0 +1,39 @@
+.public-home-leaflet-map {
+  width: 100%;
+  height: 240px;
+  background: #263b3b;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.public-home-footer-map {
+  align-self: start;
+  height: 242px;
+  min-height: 0;
+}
+
+.public-home-leaflet-map .leaflet-popup-content-wrapper,
+.public-home-leaflet-map .leaflet-popup-tip {
+  background: #121e22;
+  color: #f4f3ec;
+}
+
+.public-home-leaflet-map .leaflet-popup-content {
+  line-height: 1.55;
+}
+
+.public-home-leaflet-map .leaflet-popup-content strong {
+  color: #fff;
+}
+
+.public-home-leaflet-map .leaflet-popup-content a {
+  display: inline-block;
+  margin-top: 6px;
+  color: #ff796b;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.public-home-leaflet-map .leaflet-control-attribution {
+  font-size: 10px;
+}

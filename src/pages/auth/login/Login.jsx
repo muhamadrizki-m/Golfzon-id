@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
 import GoogleSignInButton from '../../../components/auth/GoogleSignInButton'
 import './Login.css'
 
-function Login() {
+function Login({ onClose, onRegister }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
@@ -13,6 +13,14 @@ function Login() {
   const [otpStepOpen, setOtpStepOpen] = useState(false)
   const [otpEmail, setOtpEmail] = useState('')
   const { login, verifyLoginOtp, resendLoginOtp, googleLogin } = useAuth()
+
+  function goToRegister() {
+    if (onRegister) {
+      onRegister()
+      return
+    }
+    navigate('/register')
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -77,73 +85,86 @@ function Login() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-scene" aria-label="Golfzon ID">
-        <header className="brand-lockup">
-        </header>
+    <section
+      aria-labelledby="login-title"
+      aria-modal="true"
+      className="auth-popup auth-popup--login"
+      role="dialog"
+    >
+      <header className="auth-popup-header auth-popup-header--login">
+        <p className="scene-kicker">GOLFZON ID</p>
+        <h1>Belum punya akun?</h1>
+        <p>Hubungi administrator untuk mendapatkan akses dan mulai mengatur sesi bermain Anda.</p>
+        <button aria-label="Tutup" className="auth-popup-close" onClick={onClose} type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </header>
 
-        <div className="scene-copy">
-          <p className="scene-kicker">GOLFZON ID</p>
-          <h1>Belum punya akun?</h1>
-          <p>Hubungi administrator untuk mendapatkan akses dan mulai mengatur sesi bermain Anda.</p>
-        </div>
+      <div className="auth-popup-content auth-popup-content--login">
+        <p className="form-eyebrow">SELAMAT DATANG KEMBALI</p>
+        <h2 id="login-title">Masuk</h2>
+        <p className="form-intro">Masukkan email dan password untuk melanjutkan.</p>
 
+        <form onSubmit={handleSubmit}>
+          <div className="form-field">
+            <label htmlFor="email">Email</label>
+            <input
+              autoComplete="email"
+              id="email"
+              name="email"
+              placeholder="Masukkan email"
+              required
+              type="email"
+            />
+          </div>
 
-      </section>
-
-      <section className="login-panel" aria-labelledby="login-title">
-        <div className="login-form-wrap">
-          <p className="form-eyebrow">SELAMAT DATANG KEMBALI</p>
-          <h2 id="login-title">Masuk</h2>
-          <p className="form-intro">Masukkan email dan password untuk melanjutkan.</p>
-
-          <form onSubmit={handleSubmit}>
-            <div className="form-field">
-              <label htmlFor="email">Email</label>
+          <div className="form-field">
+            <label htmlFor="password">Password</label>
+            <div className="password-control">
               <input
-                autoComplete="email"
-                id="email"
-                name="email"
-                placeholder="Masukkan email"
+                autoComplete="current-password"
+                id="password"
+                name="password"
+                placeholder="Masukkan password"
                 required
-                type="email"
+                type={showPassword ? 'text' : 'password'}
               />
+              <button
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                className="password-toggle"
+                onClick={() => setShowPassword((visible) => !visible)}
+                type="button"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  {showPassword ? (
+                    <>
+                      <path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                      <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5.1 9 7-.2.7-.8 1.7-1.7 2.7M6.2 6.2C3.8 7.8 2.2 10.4 2 12c.3 1.2 3.6 7 10 7 1.1 0 2.1-.2 3-.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+                    </>
+                  )}
+                </svg>
+              </button>
             </div>
+          </div>
 
-            <div className="form-field">
-              <div className="password-label-row">
-                <label htmlFor="password">Password</label>
-              </div>
-              <div className="password-control">
-                <input
-                  autoComplete="current-password"
-                  id="password"
-                  name="password"
-                  placeholder="Masukkan password"
-                  required
-                  type={showPassword ? 'text' : 'password'}
-                />
-                <button
-                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="password-toggle"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  type="button"
-                >
-                  {showPassword ? 'SEMBUNYIKAN' : 'TAMPILKAN'}
-                </button>
-              </div>
-            </div>
+          <button className="login-submit" disabled={submitting} type="submit">{submitting ? 'Memproses…' : 'Masuk'}</button>
+          <div aria-hidden="true" className="login-divider"><span>atau</span></div>
+          <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} />
+          <p aria-live="polite" className="form-message" role="status">{message}</p>
+        </form>
 
-            <button className="login-submit" disabled={submitting} type="submit">{submitting ? 'Memproses…' : 'Masuk'}</button>
-            <div aria-hidden="true" className="login-divider"><span>atau</span></div>
-            <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} />
-            <p aria-live="polite" className="form-message" role="status">{message}</p>
-          </form>
-
-          <p className="login-help">Belum punya akun? <Link to="/register">Daftar</Link></p>
+        <div className="auth-popup-switch">
+          <span>Belum punya akun?</span>
+          <button onClick={goToRegister} type="button">Daftar</button>
         </div>
-
-      </section>
+      </div>
 
       {otpStepOpen && (
         <div className="login-otp-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setOtpStepOpen(false) }}>
@@ -164,7 +185,7 @@ function Login() {
           </section>
         </div>
       )}
-    </main>
+    </section>
   )
 }
 

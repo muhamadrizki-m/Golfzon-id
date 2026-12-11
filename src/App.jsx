@@ -1,8 +1,7 @@
 
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import Login from "./pages/auth/login/Login.jsx";
-import Register from "./pages/auth/register/Register.jsx";
 import BookingPage from "./pages/booking/Booking.jsx";
+import AccountPage from "./pages/customer/account/AccountPage.jsx";
 import DashboardCustomer from "./pages/customer/dashboard/DashboardCustomer.jsx";
 import FacilityDetail from "./pages/customer/facility/FacilityDetail.jsx";
 import OurFacility from "./pages/customer/facility/OurFacility.jsx";
@@ -16,12 +15,13 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<PublicHome />} path="/" />
-          <Route element={<Login />} path="/login" />
-          <Route element={<Register />} path="/register" />
+          <Route element={<PublicHome initialAuthMode="login" />} path="/login" />
+          <Route element={<PublicHome initialAuthMode="register" />} path="/register" />
           <Route element={<OurFacility />} path="/our-facility" />
           <Route element={<FacilityDetail />} path="/facility/:id" />
           <Route element={<RequireAuth><DashboardCustomer /></RequireAuth>} path="/dashboard" />
           <Route element={<RequireAuth><BookingPage /></RequireAuth>} path="/booking" />
+          <Route element={<RequireAuth><AccountPage /></RequireAuth>} path="/account" />
           <Route element={<Navigate replace to="/" />} path="*" />
         </Routes>
       </BrowserRouter>

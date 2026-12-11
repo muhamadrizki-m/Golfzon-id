@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAward,
@@ -10,6 +11,10 @@ import {
   faMountainSun,
 } from "@fortawesome/free-solid-svg-icons";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
+import JakartaLocationMap from "./JakartaLocationMap.jsx";
+import Login from "../auth/login/Login.jsx";
+import Register from "../auth/register/Register.jsx";
+import { useAuth } from "../../auth/AuthContext.jsx";
 import "./PublicHome.css";
 
 const jakartaLocations = [
@@ -17,11 +22,13 @@ const jakartaLocations = [
     id: "golfzon-wijaya",
     name: "Golfzon Wijaya",
     address: "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
+    coordinates: [-6.25262, 106.79925],
   },
   {
     id: "golfzon-ritz-carlton",
     name: "Golfzon Ritz-Carlton",
     address: "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
+    coordinates: [-6.22861, 106.827139],
   },
 ];
 
@@ -53,7 +60,14 @@ const technologies = [
   },
 ];
 
-export default function PublicHome() {
+export default function PublicHome({ initialAuthMode = "login" }) {
+  const { user, loading: authLoading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [authMode, setAuthMode] = useState(() =>
+    location.state?.authDismissed ? null : initialAuthMode,
+  );
+
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("public-home-body");
@@ -63,6 +77,47 @@ export default function PublicHome() {
       document.title = previousTitle;
     };
   }, []);
+
+  useEffect(() => {
+    if (location.state?.authDismissed) {
+      setAuthMode(null);
+      return;
+    }
+
+    setAuthMode(initialAuthMode);
+  }, [initialAuthMode, location.state?.authDismissed]);
+
+  useEffect(() => {
+    if (user) setAuthMode(null);
+  }, [user]);
+
+  useEffect(() => {
+    if (!authMode || authLoading || user) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event) {
+      if (event.key !== "Escape") return;
+      setAuthMode(null);
+      if (location.pathname !== "/") {
+        navigate("/", { replace: true, state: { authDismissed: true } });
+      }
+    }
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [authMode, authLoading, user, location.pathname, navigate]);
+
+  function closeAuthPopup() {
+    setAuthMode(null);
+    if (location.pathname !== "/") {
+      navigate("/", { replace: true, state: { authDismissed: true } });
+    }
+  }
 
   return (
     <div className="public-home">
@@ -90,8 +145,8 @@ export default function PublicHome() {
 
         <section className="public-home-about" id="about" aria-labelledby="about-title">
           <div className="public-home-profile-header">
-            <p className="public-home-section-label">Company profile</p>
-            <h2 id="about-title">Perusahaan simulator golf global sejak 2000</h2>
+            <p className="public-home-section-label">Profil Perusahaan</p>
+            <h2 id="about-title">Menghadirkan Teknologi Simulator Golf Kelas Dunia Sejak 2000</h2>
           </div>
           <div className="public-home-profile-grid">
             <figure className="public-home-profile-photo">
@@ -114,23 +169,21 @@ export default function PublicHome() {
               <div className="public-home-profile-achievements">
                 <div className="public-home-patent-count">
                   <strong>545+</strong>
-                  <span>paten global</span>
+                  <span>Inovasi Teknologi Terdaftar</span>
                 </div>
                 <div className="public-home-awards">
                   <article>
                     <FontAwesomeIcon icon={faAward} aria-hidden="true" />
-                    <p><strong>Golf Inc. Magazine</strong><span>Produk paling inovatif, 2022</span></p>
+                    <p><strong>Golf Inc. Magazine</strong><span>Penghargaan Produk paling inovatif, 2022</span></p>
                   </article>
                   <article>
                     <FontAwesomeIcon icon={faAward} aria-hidden="true" />
-                    <p><strong>Golf Digest</strong><span>Editors' Choice, simulator terbaik, 2017-2021</span></p>
+                    <p><strong>Golf Digest</strong><span>Editors' Choice untuk simulator terbaik, 2017-2021</span></p>
                   </article>
                 </div>
               </div>
               <p>
-                Dengan rangkaian produk virtual sports, GOLFZON terus
-                mengembangkan pengalaman simulasi. TwoVision NX menjadi
-                generasi terbaru dalam upaya tersebut.
+                Dengan rangkaian produk virtual sports, GOLFZON terus mengembangkan teknologi simulasi golf untuk menghadirkan pengalaman bermain yang semakin realistis. TwoVision NX menjadi salah satu generasi terbaru dari inovasi teknologi tersebut.
               </p>
             </div>
           </div>
@@ -142,7 +195,7 @@ export default function PublicHome() {
               <p className="public-home-section-label">Lokasi</p>
               <h2 id="locations-title">Temukan GOLFZON di Jakarta</h2>
             </div>
-            <FontAwesomeIcon className="public-home-location-heading-icon" icon={faLocationDot} aria-hidden="true" />
+
           </div>
           <div className="public-home-location-list">
             {jakartaLocations.map((location) => (
@@ -194,18 +247,20 @@ export default function PublicHome() {
       </main>
       <footer className="public-home-footer">
         <div className="public-home-footer-main">
-          <div className="public-home-footer-brand">
-            <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">GOLFZON <span>INDONESIA</span></a>
-            <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
-          </div>
-          <div className="public-home-footer-navigation">
-            <h2>Jelajahi</h2>
-            <nav aria-label="Navigasi footer">
-              <a href="#home">Beranda</a>
-              <a href="#about">Company profile</a>
-              <a href="#locations-title">Lokasi Jakarta</a>
-              <a href="#why">Teknologi</a>
-            </nav>
+          <div className="public-home-footer-primary">
+            <div className="public-home-footer-brand">
+              <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">GOLFZON <span>INDONESIA</span></a>
+              <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
+            </div>
+            <div className="public-home-footer-navigation">
+              <h2>Jelajahi</h2>
+              <nav aria-label="Navigasi footer">
+                <a href="#home">Beranda</a>
+                <a href="#about">Company profile</a>
+                <a href="#locations-title">Lokasi Jakarta</a>
+                <a href="#why">Teknologi</a>
+              </nav>
+            </div>
           </div>
           <div className="public-home-footer-locations">
             <h2>Lokasi Jakarta</h2>
@@ -216,12 +271,32 @@ export default function PublicHome() {
               </div>
             ))}
           </div>
+          <JakartaLocationMap locations={jakartaLocations} />
         </div>
         <div className="public-home-footer-bottom">
           <span>Copyright {new Date().getFullYear()} GOLFZON Indonesia</span>
-          <a href="#home">Kembali ke atas</a>
         </div>
       </footer>
+      {!authLoading && !user && authMode && (
+        <div
+          className="auth-popup-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeAuthPopup();
+          }}
+        >
+          {authMode === "register" ? (
+            <Register
+              onClose={closeAuthPopup}
+              onLogin={() => setAuthMode("login")}
+            />
+          ) : (
+            <Login
+              onClose={closeAuthPopup}
+              onRegister={() => setAuthMode("register")}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

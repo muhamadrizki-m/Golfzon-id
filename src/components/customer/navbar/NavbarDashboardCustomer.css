@@ -202,13 +202,6 @@
 .customer-nav-profile-menu-links > a:hover { background: #f0f2ed; }
 .customer-nav-profile-menu-links svg { width: 18px; height: 18px; flex: 0 0 18px; color: #425a4d; }
 .customer-nav-profile-notice { margin: 8px 0 0; padding: 8px; border-radius: 5px; background: #f0f2ed; color: #435348; font-size: 11px; line-height: 1.4; }
-.customer-nav-profile-form { display: grid; gap: 12px; }
-.customer-nav-profile-form .customer-nav-profile-menu-title { margin: 0; }
-.customer-nav-profile-form label { display: grid; gap: 5px; color: #58645e; font-size: 11px; }
-.customer-nav-profile-form input { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid #cbd1ca; border-radius: 5px; background: #fff; color: #1b282d; font: 13px "DM Sans", Arial, sans-serif; }
-.customer-nav-profile-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
-.customer-nav-profile-form-actions button { min-height: 34px; padding: 0 12px; border: 1px solid #cbd1ca; border-radius: 5px; background: #fff; color: #1b282d; font: 600 11px "DM Sans", Arial, sans-serif; cursor: pointer; }
-.customer-nav-profile-form-actions button[type="submit"] { border-color: #1b282d; background: #1b282d; color: #e2e8d2; }
 .customer-nav :focus-visible { outline: 3px solid #e0e9cc; outline-offset: 3px; }
 
 @media (max-width: 700px) {
