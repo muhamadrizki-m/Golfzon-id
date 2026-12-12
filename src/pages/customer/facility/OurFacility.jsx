@@ -9,17 +9,47 @@ const locations = [
     name: "GOLFZON RITZ-CARLTON KUNINGAN",
     badge: "GOLFZON RITZ-CARLTON KUNINGAN",
     rooms: [
-      { name: "GDR Plus", count: 8, access: "Open Bay", image: "/work-official.jpg", position: "30% 50%" },
-      { name: "Vision Standar", count: 2, access: "VIP Room", image: "/golfzon-lounge.webp", position: "84% 45%" },
-      { name: "Two Vision", count: 1, access: "VIP Room", image: "/dashboard-golf-hero.png", position: "72% 50%" },
+      {
+        name: "GDR Plus",
+        count: 8,
+        access: "Open Bay",
+        image: "/work-official.jpg",
+        position: "30% 50%",
+      },
+      {
+        name: "Vision Standar",
+        count: 2,
+        access: "VIP Room",
+        image: "/golfzon-lounge.webp",
+        position: "84% 45%",
+      },
+      {
+        name: "Two Vision",
+        count: 1,
+        access: "VIP Room",
+        image: "/dashboard-golf-hero.png",
+        position: "72% 50%",
+      },
     ],
   },
   {
     name: "GOLFZON JALAN WIJAYA",
     badge: "GOLFZON JALAN WIJAYA",
     rooms: [
-      { name: "GDR Plus", count: 2, access: "VIP Room", image: "/golfzon-lounge.webp", position: "78% 50%" },
-      { name: "Standar Vision", count: 3, access: "VIP Room", image: "/dashboard-golf-hero.png", position: "70% 50%" },
+      {
+        name: "GDR Plus",
+        count: 2,
+        access: "VIP Room",
+        image: "/golfzon-lounge.webp",
+        position: "78% 50%",
+      },
+      {
+        name: "Standar Vision",
+        count: 3,
+        access: "VIP Room",
+        image: "/dashboard-golf-hero.png",
+        position: "70% 50%",
+      },
     ],
   },
 ];
@@ -37,7 +67,7 @@ function getJakartaDate() {
 
 function FacilitySearchBar() {
   const navigate = useNavigate();
-  const [venue, setVenue] = useState("ritz-carlton");
+  const [facility, setFacility] = useState("Open bay ( GDR )");
   const [playDate, setPlayDate] = useState(getJakartaDate);
   const [players, setPlayers] = useState("2");
   const [playTime, setPlayTime] = useState("09:00");
@@ -47,34 +77,131 @@ function FacilitySearchBar() {
       className="customer-marketplace-search"
       onSubmit={(event) => {
         event.preventDefault();
-        const query = new URLSearchParams({ date: playDate, slot: playTime, players, venue });
+        const query = new URLSearchParams({
+          date: playDate,
+          slot: playTime,
+          players,
+          facility,
+        });
         navigate(`/booking?${query.toString()}`);
       }}
       role="search"
     >
-      <label className="customer-search-field customer-search-field--facility" htmlFor="facility-location-our">
-        <span>Lokasi</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8"/></svg>
-        <select id="facility-location-our" onChange={(event) => setVenue(event.target.value)} value={venue}>
-          <option value="ritz-carlton">Kuningan</option>
-          <option value="wijaya">Wijaya</option>
+      <label
+        className="customer-search-field customer-search-field--facility"
+        htmlFor="facility-type-our"
+      >
+        <span>Tipe fasilitas</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="12"
+            cy="9"
+            r="2.4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+        </svg>
+        <select
+          id="facility-type-our"
+          onChange={(event) => setFacility(event.target.value)}
+          value={facility}
+        >
+          <option value="Open bay ( GDR )">Open bay ( GDR )</option>
+          <option value="Round">Round</option>
+          <option value="VIP">VIP</option>
         </select>
       </label>
-      <CustomerDatePicker minDate={getJakartaDate()} onChange={setPlayDate} value={playDate} />
-      <label className="customer-search-field customer-search-field--players" htmlFor="player-count-our">
+      <CustomerDatePicker
+        minDate={getJakartaDate()}
+        onChange={setPlayDate}
+        value={playDate}
+      />
+      <label
+        className="customer-search-field customer-search-field--players"
+        htmlFor="player-count-our"
+      >
         <span>Jumlah orang</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.5a3 3 0 0 1 0 5.8m2 3a4.5 4.5 0 0 1 2.5 4V20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-        <input id="player-count-our" min="1" onChange={(event) => setPlayers(event.target.value)} type="number" value={players} required />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.5a3 3 0 0 1 0 5.8m2 3a4.5 4.5 0 0 1 2.5 4V20"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+        <input
+          id="player-count-our"
+          min="1"
+          onChange={(event) => setPlayers(event.target.value)}
+          type="number"
+          value={players}
+          required
+        />
       </label>
-      <label className="customer-search-field customer-search-field--time" htmlFor="play-time-our">
+      <label
+        className="customer-search-field customer-search-field--time"
+        htmlFor="play-time-our"
+      >
         <span>Jam bermain</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        <select id="play-time-our" onChange={(event) => setPlayTime(event.target.value)} value={playTime}>
-          {["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"].map((time) => <option key={time} value={time}>{time} WIB</option>)}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M12 7v5l3.5 2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <select
+          id="play-time-our"
+          onChange={(event) => setPlayTime(event.target.value)}
+          value={playTime}
+        >
+          {[
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+          ].map((time) => (
+            <option key={time} value={time}>
+              {time} WIB
+            </option>
+          ))}
         </select>
       </label>
       <button type="submit" aria-label="Cari sesi">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="10.8"
+            cy="10.8"
+            r="6.8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <path
+            d="m16 16 4.2 4.2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
       </button>
     </form>
   );
@@ -87,8 +214,15 @@ export function OurFacilitySection() {
   );
 
   return (
-    <section aria-label="Our Facility" className="our-facility-panel" id="our-facility">
-      <div aria-label="Kategori fasilitas" className="customer-marketplace-categories">
+    <section
+      aria-label="Our Facility"
+      className="our-facility-panel"
+      id="our-facility"
+    >
+      <div
+        aria-label="Kategori fasilitas"
+        className="customer-marketplace-categories"
+      >
         {["Semua fasilitas", "Simulator indoor"].map((item) => (
           <button
             aria-pressed={category === item}
@@ -101,7 +235,11 @@ export function OurFacilitySection() {
           </button>
         ))}
       </div>
-      <div aria-label="Daftar fasilitas" className="facility-room-grid" role="list">
+      <div
+        aria-label="Daftar fasilitas"
+        className="facility-room-grid"
+        role="list"
+      >
         {visibleLocations.flatMap((location) =>
           location.rooms.map((room) => {
             const cardKey = `${location.name}-${room.name}`;
@@ -111,7 +249,7 @@ export function OurFacilitySection() {
                 className="facility-room-card"
                 key={cardKey}
                 role="listitem"
-                to={`/booking?${new URLSearchParams({ room: room.name, access: room.access, location: location.name }).toString()}`}
+                to={`/booking?${new URLSearchParams({ room: room.name, access: room.access, location: location.name, image: room.image }).toString()}`}
               >
                 <div className="facility-room-image">
                   <img
@@ -123,10 +261,13 @@ export function OurFacilitySection() {
                 </div>
                 <div className="facility-room-copy">
                   <p className="facility-room-kicker">SIMULATOR INDOOR</p>
-                  <h3>{room.access} | {room.name}</h3>
+                  <h3>
+                    {room.access} | {room.name}
+                  </h3>
 
                   <p className="facility-room-details">
-                    Nikmati sesi golf indoor dengan simulator GOLFZON. Pilih tanggal dan jam kunjungan yang tersedia.
+                    Nikmati sesi golf indoor dengan simulator GOLFZON. Pilih
+                    tanggal dan jam kunjungan yang tersedia.
                   </p>
                   <dl className="facility-room-meta">
                     <div>
@@ -174,7 +315,11 @@ export default function OurFacility() {
           width="2400"
         />
         <div className="customer-dashboard-hero-copy">
-          <h1>Waktu bermain,<br />dengan cara Anda.</h1>
+          <h1>
+            Waktu bermain,
+            <br />
+            dengan cara Anda.
+          </h1>
         </div>
       </section>
       <main className="our-facility-main">

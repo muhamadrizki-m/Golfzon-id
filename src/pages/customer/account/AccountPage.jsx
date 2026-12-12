@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
+  faCamera,
   faCalendarDays,
   faClock,
   faLocationDot,
@@ -11,6 +12,7 @@ import {
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../../auth/AuthContext.jsx";
+import { authApi } from "../../../services/authApi.js";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import "./AccountPage.css";
 
@@ -80,14 +82,13 @@ function formatPrice(amount) {
 
 function AccountNavigation({ activeSection, onSelect }) {
   const sections = [
-    { id: "info", label: "Informasi Akun", icon: faUser },
-    { id: "history", label: "History Transaksi", icon: faReceipt },
-    { id: "active", label: "Transaksi Berlangsung", icon: faClock },
+    { id: "info", label: "Profile", icon: faUser },
+    { id: "history", label: "Booking History", icon: faReceipt },
+    { id: "active", label: "Active Bookings", icon: faClock },
   ];
 
   return (
     <nav aria-label="Menu akun" className="account-page-menu">
-      <p className="account-page-menu-label">Pengaturan akun</p>
       {sections.map((section) => (
         <button
           aria-current={activeSection === section.id ? "page" : undefined}
@@ -100,9 +101,6 @@ function AccountNavigation({ activeSection, onSelect }) {
           <span>{section.label}</span>
         </button>
       ))}
-      <p className="account-page-menu-note">
-        Kelola data akun dan pantau status pembayaran booking Anda.
-      </p>
     </nav>
   );
 }
@@ -138,7 +136,7 @@ function BookingRow({ booking }) {
 }
 
 export default function AccountPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSection = ["info", "history", "active"].includes(searchParams.get("section"))
     ? searchParams.get("section")
@@ -146,6 +144,16 @@ export default function AccountPage() {
   const [profile, setProfile] = useState(readProfile);
   const [bookings, setBookings] = useState(readBookings);
   const [savedMessage, setSavedMessage] = useState("");
+  const [photoMessage, setPhotoMessage] = useState("");
+  const avatarInputRef = useRef(null);
+  const [accountChangeMode, setAccountChangeMode] = useState("");
+  const [accountChangeStep, setAccountChangeStep] = useState("notice");
+  const [accountChangeEmail, setAccountChangeEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [accountChangeOtp, setAccountChangeOtp] = useState("");
+  const [accountChangeMessage, setAccountChangeMessage] = useState("");
+  const [accountChangeBusy, setAccountChangeBusy] = useState(false);
   const [form, setForm] = useState(() => {
     const savedProfile = readProfile();
     return {
@@ -194,6 +202,107 @@ export default function AccountPage() {
     setSavedMessage("Informasi tersimpan di browser ini.");
   }
 
+  async function handlePhotoChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoMessage("Pilih file foto dengan format gambar.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoMessage("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+
+    try {
+      const image = await createImageBitmap(file);
+      const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      image.close();
+
+      const { user: updatedUser } = await authApi.uploadAvatar({
+        image_data: canvas.toDataURL("image/webp", 0.82),
+      });
+      updateUser(updatedUser);
+      const nextProfile = {
+        ...profile,
+        avatarUrl: updatedUser.avatar_url,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+      };
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+      setProfile(nextProfile);
+      setPhotoMessage("Foto profil berhasil diperbarui di Supabase.");
+      window.dispatchEvent(new Event("storage"));
+    } catch {
+      setPhotoMessage("Foto tidak dapat diproses. Coba pilih file gambar lain.");
+    }
+  }
+
+  function openAccountChange(mode) {
+    setAccountChangeMode(mode);
+    setAccountChangeStep("notice");
+    setAccountChangeEmail("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setAccountChangeOtp("");
+    setAccountChangeMessage("");
+  }
+
+  async function sendAccountChangeOtp(event) {
+    event?.preventDefault?.();
+    if (accountChangeMode === "password" && newPassword !== confirmNewPassword) {
+      setAccountChangeMessage("Konfirmasi password belum sama.");
+      return;
+    }
+    setAccountChangeBusy(true);
+    setAccountChangeMessage("");
+    try {
+      const payload = { purpose: accountChangeMode };
+      if (accountChangeMode === "email") payload.email = accountChangeEmail.trim();
+      if (accountChangeMode === "password") payload.password = newPassword;
+      await authApi.requestAccountChangeOtp(payload);
+      setAccountChangeStep("otp");
+      setAccountChangeMessage("");
+    } catch (error) {
+      setAccountChangeMessage(error.message);
+    } finally {
+      setAccountChangeBusy(false);
+    }
+  }
+
+  async function verifyAccountChangeOtp(event) {
+    event.preventDefault();
+    setAccountChangeBusy(true);
+    setAccountChangeMessage("");
+    try {
+      const result = await authApi.verifyAccountChangeOtp({
+        purpose: accountChangeMode,
+        code: accountChangeOtp.trim(),
+      });
+      updateUser(result.user);
+      if (accountChangeMode === "email") {
+        setForm((current) => ({ ...current, email: result.user.email }));
+        const nextProfile = { ...profile, email: result.user.email };
+        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+        setProfile(nextProfile);
+      }
+      setAccountChangeMode("");
+      setSavedMessage(accountChangeMode === "email" ? "Email berhasil diperbarui." : "Password berhasil diperbarui.");
+    } catch (error) {
+      setAccountChangeMessage(error.message);
+    } finally {
+      setAccountChangeBusy(false);
+    }
+  }
+
+  const avatarUrl = user?.avatar_url || profile.avatarUrl || profile.photoUrl || profile.picture || "";
+
   const now = Date.now();
   const activeBookings = bookings.filter((booking) => {
     const paymentStatus = getPaymentStatus(booking);
@@ -216,65 +325,88 @@ export default function AccountPage() {
     <div className="account-page">
       <NavbarDashboardCustomer />
       <main className="account-page-main">
-        <p className="account-page-breadcrumb">
-          <Link to="/dashboard">Main</Link>
-          <span aria-hidden="true">/</span>
-          Akun Saya
-        </p>
-        <header className="account-page-heading">
-          <p className="account-page-eyebrow">AKUN GOLFZON</p>
-          <h1>Akun Saya</h1>
-          <p>Kelola informasi akun dan pantau transaksi booking Anda di satu tempat.</p>
-        </header>
-
         <div className="account-page-layout">
+          <header className="account-page-heading">
+            <h1 id="account-info-title">Settings</h1>
+            <p>Manage your account preferences, personal information, and bookings.</p>
+          </header>
           <AccountNavigation activeSection={activeSection} onSelect={selectSection} />
 
           {activeSection === "info" && (
-            <section aria-labelledby="account-info-title" className="account-page-panel">
-              <div className="account-page-panel-heading">
-                <div>
-                  <h2 id="account-info-title">Informasi Akun</h2>
-                  <p>Periksa atau ubah data yang terhubung ke akun GOLFZON Anda.</p>
+            <section className="account-page-panel">
+              <div className="account-profile-summary">
+                <div aria-hidden="true" className="account-profile-avatar">
+                  <FontAwesomeIcon icon={faUser} />
+                  {avatarUrl && <img alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} src={avatarUrl} />}
                 </div>
+                <div className="account-profile-identity">
+                  <strong>{form.name || "Nama akun"}</strong>
+                  <span>{form.email || "Akun GOLFZON"}</span>
+                </div>
+                <input
+                  accept="image/*"
+                  aria-label="Pilih foto profil"
+                  className="account-photo-input"
+                  onChange={handlePhotoChange}
+                  ref={avatarInputRef}
+                  type="file"
+                />
+                <button className="account-change-photo" onClick={() => avatarInputRef.current?.click()} type="button">
+                  <FontAwesomeIcon aria-hidden="true" icon={faCamera} />
+                  Change Photo
+                </button>
               </div>
+              {photoMessage && <p aria-live="polite" className="account-photo-message" role="status">{photoMessage}</p>}
               <form className="account-info-form" onSubmit={saveProfile}>
-                <label>
-                  <span>Nama lengkap</span>
-                  <input
-                    autoComplete="name"
-                    maxLength="100"
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                    required
-                    value={form.name}
-                  />
-                </label>
-                <label>
-                  <span>Email</span>
-                  <input
-                    autoComplete="email"
-                    onChange={(event) => setForm({ ...form, email: event.target.value })}
-                    required
-                    type="email"
-                    value={form.email}
-                  />
-                </label>
-                <label>
-                  <span>Nomor telepon</span>
-                  <input
-                    autoComplete="tel"
-                    inputMode="tel"
-                    maxLength="20"
-                    onChange={(event) => setForm({ ...form, phone: event.target.value })}
-                    placeholder="Masukkan nomor telepon"
-                    type="tel"
-                    value={form.phone}
-                  />
-                  <small>Opsional. Digunakan untuk menghubungi Anda terkait pemesanan.</small>
-                </label>
+                <h3 className="account-info-subheading">Personal Information</h3>
+                <div className="account-info-fields">
+                  <label>
+                    <span>Name</span>
+                    <input
+                      autoComplete="name"
+                      maxLength="100"
+                      onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                      required
+                      value={form.name}
+                    />
+                  </label>
+                  <label>
+                    <span>Email address</span>
+                    <input
+                      aria-label="Ubah email dengan verifikasi OTP"
+                      onClick={() => openAccountChange("email")}
+                      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openAccountChange("email"); } }}
+                      readOnly
+                      value={form.email}
+                    />
+                  </label>
+                  <label>
+                    <span>Phone number</span>
+                    <input
+                      autoComplete="tel"
+                      inputMode="tel"
+                      maxLength="20"
+                      onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
+                      placeholder="Masukkan nomor telepon"
+                      type="tel"
+                      value={form.phone}
+                    />
+                  </label>
+                  <label className="account-password-field">
+                    <span>Password</span>
+                    <input
+                      aria-label="Ubah password dengan verifikasi OTP"
+                      onClick={() => openAccountChange("password")}
+                      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openAccountChange("password"); } }}
+                      readOnly
+                      type="text"
+                      value="••••••••"
+                    />
+                  </label>
+                </div>
                 <div aria-live="polite" className="account-info-form-footer">
                   <p>{savedMessage || ""}</p>
-                  <button type="submit">Simpan perubahan</button>
+                  <button type="submit">Save changes</button>
                 </div>
               </form>
               <p className="account-page-storage-note">
@@ -336,6 +468,53 @@ export default function AccountPage() {
           )}
         </div>
       </main>
+      {accountChangeMode && (
+        <div className="account-change-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !accountChangeBusy) setAccountChangeMode(""); }}>
+          <section aria-labelledby="account-change-title" aria-modal="true" className="account-change-dialog" role="dialog">
+            <button aria-label="Tutup" className="account-change-close" disabled={accountChangeBusy} onClick={() => setAccountChangeMode("")} type="button">×</button>
+            <p className="account-change-eyebrow">VERIFIKASI AKUN</p>
+            <h2 id="account-change-title">Pemberitahuan!</h2>
+            <p className="account-change-copy">
+              {accountChangeStep === "notice"
+                ? `Untuk mengubah ${accountChangeMode === "email" ? "email" : "password"}, kamu perlu verifikasi OTP. Kode akan dikirim ke email akunmu (${user?.email || form.email}).`
+                : `Kode OTP sudah dikirim ke email akunmu (${user?.email || form.email}). Masukkan kode untuk melanjutkan perubahan.`}
+            </p>
+            {accountChangeStep === "notice" ? (
+              <form onSubmit={sendAccountChangeOtp}>
+                {accountChangeMode === "email" ? (
+                  <label className="account-change-field">
+                    <span>Email baru</span>
+                    <input autoComplete="email" onChange={(event) => setAccountChangeEmail(event.target.value)} placeholder="nama@email.com" required type="email" value={accountChangeEmail} />
+                  </label>
+                ) : (
+                  <>
+                    <label className="account-change-field">
+                      <span>Password baru</span>
+                      <input autoComplete="new-password" minLength="8" onChange={(event) => setNewPassword(event.target.value)} required type="password" value={newPassword} />
+                    </label>
+                    <label className="account-change-field">
+                      <span>Konfirmasi password baru</span>
+                      <input autoComplete="new-password" minLength="8" onChange={(event) => setConfirmNewPassword(event.target.value)} required type="password" value={confirmNewPassword} />
+                    </label>
+                  </>
+                )}
+                {accountChangeMessage && <p aria-live="polite" className="account-change-message" role="status">{accountChangeMessage}</p>}
+                <button className="account-change-submit" disabled={accountChangeBusy} type="submit">{accountChangeBusy ? "Mengirim OTP…" : "Kirim OTP"}</button>
+              </form>
+            ) : (
+              <form onSubmit={verifyAccountChangeOtp}>
+                <label className="account-change-field">
+                  <span>Kode OTP</span>
+                  <input autoComplete="one-time-code" autoFocus inputMode="numeric" maxLength="6" minLength="6" onChange={(event) => setAccountChangeOtp(event.target.value.replace(/\D/g, ""))} pattern="[0-9]{6}" placeholder="000000" required value={accountChangeOtp} />
+                </label>
+                {accountChangeMessage && <p aria-live="polite" className="account-change-message" role="status">{accountChangeMessage}</p>}
+                <button className="account-change-submit" disabled={accountChangeBusy} type="submit">{accountChangeBusy ? "Memverifikasi…" : "Verifikasi dan ubah"}</button>
+                <button className="account-change-resend" disabled={accountChangeBusy} onClick={() => sendAccountChangeOtp()} type="button">Kirim ulang OTP</button>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

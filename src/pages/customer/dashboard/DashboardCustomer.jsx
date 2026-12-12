@@ -42,7 +42,7 @@ export default function DashboardCustomer() {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState(readBookings);
   const [category, setCategory] = useState("Semua fasilitas");
-  const [facility, setFacility] = useState("Simulator indoor");
+  const [venue, setVenue] = useState("ritz-carlton");
   const [playDate, setPlayDate] = useState(getJakartaDate);
   const [players, setPlayers] = useState("2");
   const [playTime, setPlayTime] = useState("09:00");
@@ -109,7 +109,7 @@ export default function DashboardCustomer() {
                   date: playDate,
                   slot: playTime,
                   players,
-                  facility,
+                  venue,
                 });
                 navigate(`/booking?${query.toString()}`);
               }}
@@ -117,9 +117,9 @@ export default function DashboardCustomer() {
             >
               <label
                 className="customer-search-field customer-search-field--facility"
-                htmlFor="facility-type"
+                htmlFor="facility-location"
               >
-                <span>Tipe fasilitas</span>
+                <span>Lokasi</span>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"
@@ -134,14 +134,9 @@ export default function DashboardCustomer() {
                     strokeWidth="1.8"
                   />
                 </svg>
-                <select
-                  id="facility-type"
-                  onChange={(event) => setFacility(event.target.value)}
-                  value={facility}
-                >
-                  <option value="Open bay ( GDR )">Open bay ( GDR )</option>
-                  <option value="Round">Round</option>
-                  <option value="VIP">VIP</option>
+                <select id="facility-location" onChange={(event) => setVenue(event.target.value)} value={venue}>
+                  <option value="ritz-carlton">Kuningan</option>
+                  <option value="wijaya">Wijaya</option>
                 </select>
               </label>
               <CustomerDatePicker

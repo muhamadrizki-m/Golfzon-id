@@ -20,6 +20,7 @@ export default function App() {
           <Route element={<OurFacility />} path="/our-facility" />
           <Route element={<FacilityDetail />} path="/facility/:id" />
           <Route element={<RequireAuth><DashboardCustomer /></RequireAuth>} path="/dashboard" />
+          <Route element={<RequireAuth><BookingPage /></RequireAuth>} path="/booking/payment" />
           <Route element={<RequireAuth><BookingPage /></RequireAuth>} path="/booking" />
           <Route element={<RequireAuth><AccountPage /></RequireAuth>} path="/account" />
           <Route element={<Navigate replace to="/" />} path="*" />

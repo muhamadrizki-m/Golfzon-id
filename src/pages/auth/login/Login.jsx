@@ -22,6 +22,11 @@ function Login({ onClose, onRegister }) {
     navigate('/register')
   }
 
+  function browseAsGuest() {
+    if (onClose) onClose()
+    else navigate('/')
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setMessage('')
@@ -92,21 +97,13 @@ function Login({ onClose, onRegister }) {
       role="dialog"
     >
       <header className="auth-popup-header auth-popup-header--login">
-        <p className="scene-kicker">GOLFZON ID</p>
-        <h1>Belum punya akun?</h1>
-        <p>Hubungi administrator untuk mendapatkan akses dan mulai mengatur sesi bermain Anda.</p>
+        <h1 id="login-title">We've Got the Perfect Swing<br />for You!</h1>
         <button aria-label="Tutup" className="auth-popup-close" onClick={onClose} type="button">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <img alt="" aria-hidden="true" src="/login-popup-close.png" />
         </button>
       </header>
 
       <div className="auth-popup-content auth-popup-content--login">
-        <p className="form-eyebrow">SELAMAT DATANG KEMBALI</p>
-        <h2 id="login-title">Masuk</h2>
-        <p className="form-intro">Masukkan email dan password untuk melanjutkan.</p>
-
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="email">Email</label>
@@ -157,6 +154,7 @@ function Login({ onClose, onRegister }) {
           <button className="login-submit" disabled={submitting} type="submit">{submitting ? 'Memproses…' : 'Masuk'}</button>
           <div aria-hidden="true" className="login-divider"><span>atau</span></div>
           <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} />
+          <button className="login-guest" onClick={browseAsGuest} type="button">Browse as a guest</button>
           <p aria-live="polite" className="form-message" role="status">{message}</p>
         </form>
 

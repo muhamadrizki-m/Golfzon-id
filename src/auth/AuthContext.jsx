@@ -99,8 +99,12 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function updateUser(updatedUser) {
+    setUser(updatedUser);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, verifyLoginOtp, resendLoginOtp, register, verifyRegistrationOtp, resendRegistrationOtp, googleLogin, googleRegister, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, verifyLoginOtp, resendLoginOtp, register, verifyRegistrationOtp, resendRegistrationOtp, googleLogin, googleRegister, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

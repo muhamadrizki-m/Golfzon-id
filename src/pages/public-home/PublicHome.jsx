@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faAward,
   faBolt,
   faBullseye,
   faDisplay,
@@ -21,13 +20,17 @@ const jakartaLocations = [
   {
     id: "golfzon-wijaya",
     name: "Golfzon Wijaya",
-    address: "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
+    image: "/golfzon-location-card.png",
+    address:
+      "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
     coordinates: [-6.25262, 106.79925],
   },
   {
     id: "golfzon-ritz-carlton",
     name: "Golfzon Ritz-Carlton",
-    address: "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
+    image: "/golfzon-ritz-location-card.png",
+    address:
+      "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
     coordinates: [-6.22861, 106.827139],
   },
 ];
@@ -60,6 +63,24 @@ const technologies = [
   },
 ];
 
+function AwardIcon() {
+  return (
+    <svg viewBox="0 0 40 48" fill="none" aria-hidden="true">
+      <path
+        d="m12 23-4 21 7-4 5 7 4-21Zm12 3 4 21 5-7 7 3-7-20Z"
+        fill="currentColor"
+      />
+      <circle cx="20" cy="16" r="14" fill="currentColor" />
+      <circle cx="20" cy="16" r="10.5" fill="currentColor" stroke="#fff" strokeWidth=".8" />
+      <g stroke="#fff" strokeWidth="1.1">
+        <path d="M20 2v3.8M27 3.9l-1.9 3.4M32.1 9l-3.3 1.9M34 16h-3.8M32.1 23l-3.3-1.9M27 28.1l-1.9-3.4M20 30v-3.8M13 28.1l1.9-3.4M7.9 23l3.3-1.9M6 16h3.8M7.9 9l3.3 1.9M13 3.9l1.9 3.4" />
+        <path d="M14.4 8.1 15.2 11M10.5 11.1l2.8 1.2M10.5 20.9l2.8-1.2M14.4 23.9l.8-2.9M25.6 8.1l-.8 2.9M29.5 11.1l-2.8 1.2M29.5 20.9l-2.8-1.2M25.6 23.9l-.8-2.9" />
+      </g>
+      <circle cx="20" cy="16" r="7.3" fill="currentColor" stroke="#fff" strokeWidth=".9" />
+    </svg>
+  );
+}
+
 export default function PublicHome({ initialAuthMode = "login" }) {
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
@@ -67,6 +88,20 @@ export default function PublicHome({ initialAuthMode = "login" }) {
   const [authMode, setAuthMode] = useState(() =>
     location.state?.authDismissed ? null : initialAuthMode,
   );
+  const [isAuthClosing, setIsAuthClosing] = useState(false);
+  const authCloseTimerRef = useRef(null);
+
+  const closeAuthPopup = useCallback(() => {
+    if (isAuthClosing) return;
+    setIsAuthClosing(true);
+    authCloseTimerRef.current = window.setTimeout(() => {
+      setAuthMode(null);
+      setIsAuthClosing(false);
+      if (location.pathname !== "/") {
+        navigate("/", { replace: true, state: { authDismissed: true } });
+      }
+    }, 220);
+  }, [isAuthClosing, location.pathname, navigate]);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -76,6 +111,55 @@ export default function PublicHome({ initialAuthMode = "login" }) {
       document.body.classList.remove("public-home-body");
       document.title = previousTitle;
     };
+  }, []);
+
+  useEffect(() => {
+    const revealItems = document.querySelectorAll(
+      [
+        ".public-home-hero-inner > *",
+        ".public-home-hero-image",
+        ".public-home-profile-photo",
+        ".public-home-profile-copy > *",
+        ".public-home-heading-row h2",
+        ".public-home-location",
+        ".public-home-why-heading > *",
+        ".public-home-technology-icon",
+        ".public-home-technology h3",
+        ".public-home-technology p",
+        ".public-home-testimonial-copy > *",
+        ".public-home-testimonial-art img",
+      ].join(","),
+    );
+    if (!revealItems.length) return undefined;
+
+    revealItems.forEach((item) => {
+      const siblings = [...item.parentElement.children].filter((sibling) =>
+        sibling.matches(
+          ".public-home-hero-inner > *, .public-home-profile-photo, .public-home-profile-copy > *, .public-home-location, .public-home-technology-icon, .public-home-technology h3, .public-home-technology p, .public-home-testimonial-copy > *",
+        ),
+      );
+      item.style.setProperty(
+        "--reveal-delay",
+        `${Math.max(0, Math.min(siblings.indexOf(item), 4)) * 55}ms`,
+      );
+      item.classList.add("public-home-reveal-item");
+    });
+
+    if (!("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("is-visible", entry.isIntersecting);
+        });
+      },
+      { threshold: 0.08, rootMargin: "-5% 0px -8% 0px" },
+    );
+    revealItems.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -99,10 +183,7 @@ export default function PublicHome({ initialAuthMode = "login" }) {
 
     function closeOnEscape(event) {
       if (event.key !== "Escape") return;
-      setAuthMode(null);
-      if (location.pathname !== "/") {
-        navigate("/", { replace: true, state: { authDismissed: true } });
-      }
+      closeAuthPopup();
     }
 
     document.addEventListener("keydown", closeOnEscape);
@@ -110,27 +191,28 @@ export default function PublicHome({ initialAuthMode = "login" }) {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [authMode, authLoading, user, location.pathname, navigate]);
+  }, [authMode, authLoading, user, closeAuthPopup]);
 
-  function closeAuthPopup() {
-    setAuthMode(null);
-    if (location.pathname !== "/") {
-      navigate("/", { replace: true, state: { authDismissed: true } });
-    }
-  }
+  useEffect(() => () => window.clearTimeout(authCloseTimerRef.current), []);
 
   return (
     <div className="public-home">
       <NavbarDashboardCustomer />
       <main>
-        <section className="public-home-hero" id="home" aria-labelledby="home-title">
+        <section
+          className="public-home-hero"
+          id="home"
+          aria-labelledby="home-title"
+        >
           <img
             className="public-home-hero-image"
             src="/dashboard-golf-hero.png"
             alt="Pegolf sedang menyelesaikan ayunan di dalam simulator GOLFZON."
           />
           <div className="public-home-hero-inner">
-            <p className="public-home-eyebrow">The ultimate standard in golf simulation</p>
+            <p className="public-home-eyebrow">
+              The ultimate standard in golf simulation
+            </p>
             <h1 id="home-title">
               GOLFZON GOLF
               <span>SIMULATOR</span>
@@ -140,66 +222,97 @@ export default function PublicHome({ initialAuthMode = "login" }) {
               Pengalaman simulasi golf dengan presisi, detail visual, dan
               teknologi untuk bermain maupun berlatih.
             </p>
-</div>
+          </div>
         </section>
 
-        <section className="public-home-about" id="about" aria-labelledby="about-title">
-          <div className="public-home-profile-header">
-            <p className="public-home-section-label">Profil Perusahaan</p>
-            <h2 id="about-title">Menghadirkan Teknologi Simulator Golf Kelas Dunia Sejak 2000</h2>
-          </div>
+        <section
+          className="public-home-about"
+          id="about"
+          aria-labelledby="about-title"
+        >
           <div className="public-home-profile-grid">
-            <figure className="public-home-profile-photo">
-              <img
-                src="/golfzon-lounge.webp"
-                alt="Area simulator indoor GOLFZON dengan beberapa bay permainan."
-                loading="lazy"
-              />
-            </figure>
+            <div
+              className="public-home-profile-collage"
+              aria-label="Pengalaman bermain golf bersama GOLFZON"
+              role="group"
+            >
+              <figure className="public-home-profile-photo public-home-profile-photo--main">
+                <img
+                  src="/golfzon-lounge.webp"
+                  alt="Area simulator indoor GOLFZON dengan beberapa bay permainan."
+                  loading="lazy"
+                />
+              </figure>
+              <figure className="public-home-profile-photo public-home-profile-photo--course">
+                <img
+                  src="/dashboard-golf-hero.png"
+                  alt="Pemain menikmati simulator golf GOLFZON."
+                  loading="lazy"
+                />
+              </figure>
+              <figure className="public-home-profile-photo public-home-profile-photo--wide">
+                <img
+                  src="/register-golfzon-bg-hq.webp"
+                  alt="Pemain berlatih di beberapa bay simulator GOLFZON."
+                  loading="lazy"
+                />
+              </figure>
+            </div>
             <div className="public-home-profile-copy">
+              <h2 id="about-title">
+                Menghadirkan Teknologi Simulator Golf Kelas Dunia Sejak 2000
+              </h2>
               <p className="public-home-profile-lead">
-                GOLFZON berdiri pada 2000 untuk menghadirkan hiburan dan
-                pelatihan bagi penggemar golf di seluruh dunia.
+                GOLFZON menghadirkan pengalaman golf yang realistis dan
+                menyenangkan melalui inovasi simulator kelas dunia.
               </p>
               <p>
-                Sebagai pemimpin global dalam simulator golf, GOLFZON terus
-                meneliti dan mengembangkan teknologi agar pengalaman bermain
-                terasa realistis kapan pun dan di mana pun.
+                Dari teknologi sensor presisi hingga visual lapangan yang
+                imersif, kami membuat golf lebih mudah dinikmati kapan saja dan
+                oleh siapa saja.
               </p>
-              <div className="public-home-profile-achievements">
-                <div className="public-home-patent-count">
-                  <strong>545+</strong>
-                  <span>Inovasi Teknologi Terdaftar</span>
+              <div className="public-home-profile-awards" aria-label="Penghargaan GOLFZON">
+                <div className="public-home-profile-award">
+                  <AwardIcon />
+                  <p>
+                    <strong>Golf Inc. Magazine</strong>
+                    <span>Produk paling inovatif, 2022</span>
+                  </p>
                 </div>
-                <div className="public-home-awards">
-                  <article>
-                    <FontAwesomeIcon icon={faAward} aria-hidden="true" />
-                    <p><strong>Golf Inc. Magazine</strong><span>Penghargaan Produk paling inovatif, 2022</span></p>
-                  </article>
-                  <article>
-                    <FontAwesomeIcon icon={faAward} aria-hidden="true" />
-                    <p><strong>Golf Digest</strong><span>Editors' Choice untuk simulator terbaik, 2017-2021</span></p>
-                  </article>
+                <div className="public-home-profile-award">
+                  <AwardIcon />
+                  <p>
+                    <strong>Golf Digest</strong>
+                    <span>Editors’ Choice, 2017–2021</span>
+                  </p>
                 </div>
               </div>
-              <p>
-                Dengan rangkaian produk virtual sports, GOLFZON terus mengembangkan teknologi simulasi golf untuk menghadirkan pengalaman bermain yang semakin realistis. TwoVision NX menjadi salah satu generasi terbaru dari inovasi teknologi tersebut.
-              </p>
             </div>
           </div>
         </section>
 
-        <section className="public-home-locations" aria-labelledby="locations-title">
+        <section
+          className="public-home-locations"
+          aria-labelledby="locations-title"
+        >
           <div className="public-home-heading-row">
             <div>
-              <p className="public-home-section-label">Lokasi</p>
               <h2 id="locations-title">Temukan GOLFZON di Jakarta</h2>
             </div>
-
           </div>
           <div className="public-home-location-list">
             {jakartaLocations.map((location) => (
-              <article className="public-home-location" key={location.id}>
+              <article
+                className={`public-home-location public-home-location--${location.id}`}
+                key={location.id}
+              >
+                <img
+                  className="public-home-location-image"
+                  src={location.image}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                />
                 <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
                 <div>
                   <h3>{location.name}</h3>
@@ -210,15 +323,24 @@ export default function PublicHome({ initialAuthMode = "login" }) {
           </div>
         </section>
 
-        <section className="public-home-why" id="why" aria-labelledby="why-title">
+        <section
+          className="public-home-why"
+          id="why"
+          aria-labelledby="why-title"
+        >
           <div className="public-home-why-heading">
-            <p className="public-home-section-label">Why GOLFZON</p>
             <h2 id="why-title">Teknologi di balik setiap ayunan</h2>
           </div>
           <div className="public-home-technology-list">
             {technologies.map((technology) => (
-              <article className="public-home-technology" key={technology.title}>
-                <span className="public-home-technology-icon" aria-hidden="true">
+              <article
+                className="public-home-technology"
+                key={technology.title}
+              >
+                <span
+                  className="public-home-technology-icon"
+                  aria-hidden="true"
+                >
                   <FontAwesomeIcon icon={technology.icon} />
                 </span>
                 <h3>{technology.title}</h3>
@@ -228,20 +350,27 @@ export default function PublicHome({ initialAuthMode = "login" }) {
           </div>
         </section>
 
-        <section className="public-home-testimonial" aria-label="Testimoni Sung Jae-Im">
+        <section
+          className="public-home-testimonial"
+          aria-label="Testimoni Sung Jae-Im"
+        >
           <div className="public-home-testimonial-copy">
-            <p className="public-home-section-label">Testimoni pemain</p>
+            <p className="public-home-section-label">What Our Clients Say</p>
             <blockquote>
               GOLFZON membantu saya menjaga feeling golf meskipun berlatih di
-              rumah. Saya bisa terus berlatih tanpa terpengaruh cuaca atau kondisi
-              di luar, dengan umpan balik real-time dari sistem mereka. Meski
-              bermain di dalam ruangan, saya dapat mengayun dengan presisi kapan
-              saja.
+              rumah. Saya bisa terus berlatih tanpa terpengaruh cuaca atau
+              kondisi di luar, dengan umpan balik real-time dari sistem mereka.
+              Meski bermain di dalam ruangan, saya dapat mengayun dengan presisi
+              kapan saja.
             </blockquote>
             <p className="public-home-attribution">Sung Jae-Im</p>
           </div>
           <div className="public-home-testimonial-art">
-            <img src="/testimonial-golfer.png" alt="Pegolf sedang mengayun stik golf" loading="lazy" />
+            <img
+              src="/testimonial-golfer.png"
+              alt="Pegolf sedang mengayun stik golf"
+              loading="lazy"
+            />
           </div>
         </section>
       </main>
@@ -249,8 +378,13 @@ export default function PublicHome({ initialAuthMode = "login" }) {
         <div className="public-home-footer-main">
           <div className="public-home-footer-primary">
             <div className="public-home-footer-brand">
-              <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">GOLFZON <span>INDONESIA</span></a>
-              <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
+              <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">
+                GOLFZON <span>INDONESIA</span>
+              </a>
+              <p>
+                Pengalaman simulasi golf untuk bermain dan berlatih di dalam
+                ruang.
+              </p>
             </div>
             <div className="public-home-footer-navigation">
               <h2>Jelajahi</h2>
@@ -279,7 +413,7 @@ export default function PublicHome({ initialAuthMode = "login" }) {
       </footer>
       {!authLoading && !user && authMode && (
         <div
-          className="auth-popup-backdrop"
+          className={`auth-popup-backdrop${isAuthClosing ? " is-closing" : ""}`}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeAuthPopup();
           }}

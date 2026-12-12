@@ -30,55 +30,51 @@
 .register-form-wrap .login-submit {
   margin-top: 5px;
 }
-.register-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgb(5 10 12 / 68%);
-  backdrop-filter: blur(4px);
+.auth-popup--register .register-step-intro {
+  margin: 0 0 14px;
+  color: #68747a;
+  font-size: 13px;
+  line-height: 1.5;
 }
-.register-password-modal {
-  position: relative;
-  width: min(100%, 480px);
-  padding: 38px 40px 32px;
-  color: #f5f4eb;
-  background: #11191c;
-  border: 1px solid rgb(238 239 220 / 18%);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
+.auth-popup--register .register-email-correction {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: -6px 0 14px;
+  color: #68747a;
+  font-size: 12px;
 }
-.register-password-modal h2 {
-  margin: 0 0 8px;
-  font: 500 36px/1.15 Manrope, sans-serif;
-}
-.register-password-modal .form-intro { margin: 0 0 24px; color: #c6cbc5; }
-.register-password-modal .form-field { margin-bottom: 16px; }
-.register-modal-close {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  padding: 4px 8px;
+.auth-popup--register .register-change-email {
+  margin: 0;
+  padding: 0;
   border: 0;
-  color: #dfe7cc;
   background: transparent;
-  font-size: 28px;
+  color: #087fca;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
-.register-modal-close:focus-visible { outline: 2px solid #dfe7cc; outline-offset: 2px; }
-.register-password-modal input[name="otp"] {
+.auth-popup--register .register-change-email:hover {
+  color: #066da9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-popup--register .auth-popup-content .form-field input[name="otp"] {
+  min-height: 52px;
+  border-radius: 10px;
+  background: #fff;
   text-align: center;
   letter-spacing: 0.35em;
-  font-size: 24px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
 .register-resend-otp {
   display: block;
-  margin: 14px auto 0;
+  margin: 12px auto 0;
   padding: 8px 10px;
   border: 0;
-  color: #e3e9d1;
+  color: #087fca;
   background: transparent;
   font: inherit;
   font-size: 14px;
@@ -87,6 +83,7 @@
   cursor: pointer;
 }
 .register-resend-otp:disabled { opacity: 0.55; cursor: wait; }
+.auth-popup--register .form-message { color: #ad3939; }
 .register-form-wrap .login-help a {
   color: #fff;
   font-weight: 700;
@@ -113,6 +110,5 @@
   .register-form-wrap {
     margin-block: 0 24px;
   }
-  .register-password-modal { padding: 34px 24px 24px; }
-  .register-password-modal h2 { font-size: 30px; }
 }
+

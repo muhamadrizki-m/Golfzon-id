@@ -13,6 +13,7 @@ export default function Register({ onClose, onLogin }) {
   const [otpStepOpen, setOtpStepOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
   const [googleCredential, setGoogleCredential] = useState("");
+  const [registrationDraft, setRegistrationDraft] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const { register, verifyRegistrationOtp, resendRegistrationOtp, googleRegister } = useAuth();
   const navigate = useNavigate();
 
@@ -33,18 +34,25 @@ export default function Register({ onClose, onLogin }) {
   async function handleSubmit(event) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    if (formData.get("password") !== formData.get("confirm-password")) {
+    const draft = {
+      name: formData.get("name").trim(),
+      email: formData.get("email").trim().toLowerCase(),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirm-password"),
+    };
+    setRegistrationDraft(draft);
+    if (draft.password !== draft.confirmPassword) {
       setMessage("Konfirmasi password belum sama.");
       return;
     }
     setMessage("");
     setSubmitting(true);
     try {
-      const email = formData.get("email").trim().toLowerCase();
+      const email = draft.email;
       await register({
-        nama: formData.get("name").trim(),
+        nama: draft.name,
         email,
-        password: formData.get("password"),
+        password: draft.password,
       });
       setOtpEmail(email);
       setOtpStepOpen(true);
@@ -59,6 +67,10 @@ export default function Register({ onClose, onLogin }) {
   async function handleVerifyOtp(event) {
     event.preventDefault();
     const code = new FormData(event.currentTarget).get("otp").trim();
+    if (!/^\d{6}$/.test(code)) {
+      setMessage("Masukkan kode OTP 6 digit.");
+      return;
+    }
     setMessage("");
     setSubmitting(true);
     try {
@@ -112,10 +124,20 @@ export default function Register({ onClose, onLogin }) {
       role="dialog"
     >
       <header className="auth-popup-header auth-popup-header--register">
-        <p className="scene-kicker">GOLFZON ID</p>
-        <h1>Mulai bermain bersama.</h1>
-        <p>Buat akun untuk mengatur sesi bermain dan booking GOLFZON Anda.</p>
-        <button aria-label="Tutup" className="auth-popup-close" onClick={onClose} type="button">
+        <h1 id="register-title">
+          {otpStepOpen ? "Masukkan kode OTP" : passwordStepOpen ? "Buat password" : "Create Your GOLFZON Account"}
+        </h1>
+        <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
+        <button
+          aria-label={otpStepOpen ? "Kembali ke form daftar" : passwordStepOpen ? "Kembali ke form daftar" : "Tutup"}
+          className="auth-popup-close auth-popup-close--icon"
+          onClick={() => {
+            if (otpStepOpen) { setOtpStepOpen(false); setMessage(""); }
+            else if (passwordStepOpen) setPasswordStepOpen(false);
+            else onClose?.();
+          }}
+          type="button"
+        >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -123,68 +145,28 @@ export default function Register({ onClose, onLogin }) {
       </header>
 
       <div className="auth-popup-content auth-popup-content--register">
-        <p className="form-eyebrow">AKUN BARU</p>
-        <h2 id="register-title">Daftar</h2>
-        <p className="form-intro">Lengkapi data untuk membuat akun GOLFZON ID.</p>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-field">
-            <label htmlFor="register-name">Nama lengkap</label>
-            <input autoComplete="name" id="register-name" maxLength="100" name="name" placeholder="Masukkan nama lengkap" required />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-email">Email</label>
-            <input autoComplete="email" id="register-email" name="email" placeholder="Masukkan email" required type="email" />
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="register-password-manual">Password</label>
-            <div className="password-control">
-              <input autoComplete="new-password" id="register-password-manual" minLength="8" name="password" placeholder="Minimal 8 karakter" required type={showPassword ? "text" : "password"} />
-              <button aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  {showPassword ? (
-                    <>
-                      <path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                      <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5.1 9 7-.2.7-.8 1.7-1.7 2.7M6.2 6.2C3.8 7.8 2.2 10.4 2 12c.3 1.2 3.6 7 10 7 1.1 0 2.1-.2 3-.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
-                    </>
-                  )}
-                </svg>
+        {otpStepOpen ? (
+          <>
+            <p className="register-step-intro">Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.</p>
+            <div className="register-email-correction">
+              <span>Bukan email Anda?</span>
+              <button className="register-change-email" onClick={() => { setOtpStepOpen(false); setMessage(""); }} type="button">
+                Ubah email
               </button>
             </div>
-          </div>
-
-          <div className="form-field">
-            <label htmlFor="confirm-password-manual">Konfirmasi password</label>
-            <input autoComplete="new-password" id="confirm-password-manual" minLength="8" name="confirm-password" placeholder="Ulangi password" required type={showPassword ? "text" : "password"} />
-          </div>
-
-          <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memproses…" : "Buat akun"}</button>
-        </form>
-
-        <div aria-hidden="true" className="login-divider"><span>atau</span></div>
-        <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} text="signup_with" />
-        <p aria-live="polite" className="form-message" role="status">{message}</p>
-
-        <div className="auth-popup-switch">
-          <span>Sudah punya akun?</span>
-          <button onClick={goToLogin} type="button">Masuk</button>
-        </div>
-      </div>
-
-      {passwordStepOpen && (
-        <div className="register-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setPasswordStepOpen(false); }}>
-          <section aria-labelledby="register-password-title" aria-modal="true" className="register-password-modal" role="dialog">
-            <button aria-label="Tutup" className="register-modal-close" onClick={() => setPasswordStepOpen(false)} type="button">×</button>
-            <p className="form-eyebrow">LANGKAH TERAKHIR</p>
-            <h2 id="register-password-title">Buat password</h2>
-            <p className="form-intro">Buat password minimal 8 karakter untuk akun Google Anda.</p>
+            <form onSubmit={handleVerifyOtp}>
+              <div className="form-field">
+                <label htmlFor="register-otp">Kode OTP</label>
+                <input autoComplete="one-time-code" autoFocus id="register-otp" inputMode="numeric" maxLength="6" name="otp" placeholder="000000" />
+              </div>
+              <p aria-live="polite" className="form-message" role="status">{message}</p>
+              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memverifikasi…" : "Verifikasi email"}</button>
+              <button className="register-resend-otp" disabled={submitting} onClick={handleResendOtp} type="button">Kirim ulang kode</button>
+            </form>
+          </>
+        ) : passwordStepOpen ? (
+          <>
+            <p className="register-step-intro">Buat password minimal 8 karakter untuk akun Google Anda.</p>
             <form onSubmit={handlePasswordSubmit}>
               <div className="form-field">
                 <label htmlFor="register-password">Password</label>
@@ -202,29 +184,55 @@ export default function Register({ onClose, onLogin }) {
               <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memproses…" : "Buat akun"}</button>
               <p aria-live="polite" className="form-message" role="status">{message}</p>
             </form>
-          </section>
-        </div>
-      )}
-
-      {otpStepOpen && (
-        <div className="register-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setOtpStepOpen(false); }}>
-          <section aria-labelledby="register-otp-title" aria-modal="true" className="register-password-modal" role="dialog">
-            <button aria-label="Tutup" className="register-modal-close" onClick={() => setOtpStepOpen(false)} type="button">×</button>
-            <p className="form-eyebrow">VERIFIKASI EMAIL</p>
-            <h2 id="register-otp-title">Masukkan kode OTP</h2>
-            <p className="form-intro">Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.</p>
-            <form onSubmit={handleVerifyOtp}>
+          </>
+        ) : (
+          <>
+            <form onSubmit={handleSubmit}>
               <div className="form-field">
-                <label htmlFor="register-otp">Kode OTP</label>
-                <input autoComplete="one-time-code" autoFocus id="register-otp" inputMode="numeric" maxLength="6" minLength="6" name="otp" pattern="[0-9]{6}" placeholder="000000" required />
+                <label htmlFor="register-name">Nama lengkap</label>
+                <input autoComplete="name" id="register-name" maxLength="100" name="name" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, name: event.target.value }))} placeholder="Masukkan nama lengkap" required value={registrationDraft.name} />
               </div>
-              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memverifikasi…" : "Verifikasi email"}</button>
-              <button className="register-resend-otp" disabled={submitting} onClick={handleResendOtp} type="button">Kirim ulang kode</button>
+              <div className="form-field">
+                <label htmlFor="register-email">Email</label>
+                <input autoComplete="email" id="register-email" name="email" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Masukkan email" required type="email" value={registrationDraft.email} />
+              </div>
+              <div className="form-field">
+                <label htmlFor="register-password-manual">Password</label>
+                <div className="password-control">
+                  <input autoComplete="new-password" id="register-password-manual" minLength="8" name="password" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, password: event.target.value }))} placeholder="Minimal 8 karakter" required type={showPassword ? "text" : "password"} value={registrationDraft.password} />
+                  <button aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                      {showPassword ? (
+                        <>
+                          <path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                          <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5.1 9 7-.2.7-.8 1.7-1.7 2.7M6.2 6.2C3.8 7.8 2.2 10.4 2 12c.3 1.2 3.6 7 10 7 1.1 0 2.1-.2 3-.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                        </>
+                      ) : (
+                        <>
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+                        </>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div className="form-field">
+                <label htmlFor="confirm-password-manual">Konfirmasi password</label>
+                <input autoComplete="new-password" id="confirm-password-manual" minLength="8" name="confirm-password" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, confirmPassword: event.target.value }))} placeholder="Ulangi password" required type={showPassword ? "text" : "password"} value={registrationDraft.confirmPassword} />
+              </div>
+              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memproses…" : "Buat akun"}</button>
               <p aria-live="polite" className="form-message" role="status">{message}</p>
             </form>
-          </section>
-        </div>
-      )}
+            <div aria-hidden="true" className="login-divider"><span>atau</span></div>
+            <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} text="signup_with" />
+            <div className="auth-popup-switch">
+              <span>Sudah punya akun?</span>
+              <button onClick={goToLogin} type="button">Masuk</button>
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }

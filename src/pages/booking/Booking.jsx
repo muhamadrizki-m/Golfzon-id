@@ -1,22 +1,24 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import axios from "axios";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
 import "./Booking.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
-const MIDTRANS_CLIENT_KEY = import.meta.env.VITE_MIDTRANS_CLIENT_KEY;
-const SLOTS = [
-  "09:00",
-  "10:00",
-  "11:00",
-  "12:00",
-  "13:00",
-  "14:00",
-  "15:00",
-  "16:00",
-];
+const API_URL = (
+  import.meta.env.VITE_API_BASE_URL
+  || import.meta.env.VITE_API_URL
+  || "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+const paymentApi = axios.create({ baseURL: API_URL, timeout: 20000, withCredentials: true });
+const PENDING_PAYMENT_KEY = "golfzon-pending-qris-v1";
+const FACILITY_IMAGES = new Set([
+  "/work-official.jpg",
+  "/golfzon-lounge.webp",
+  "/dashboard-golf-hero.png",
+]);
+const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
 
 // Sample data for the UI prototype. Replace it with the room and price list
 // approved by Golfzon before connecting this page to customers.
@@ -104,9 +106,219 @@ function formatPrice(value) {
   }).format(value);
 }
 
+function getBookingStatusLabel(status) {
+  const labels = {
+    pending: "MENUNGGU PEMBAYARAN",
+    confirmed: "PAID · BELUM CHECK-IN",
+    cancelled: "CANCELLED",
+    completed: "CHECK-IN",
+    no_show: "NO SHOW",
+  };
+  const normalizedStatus = String(status || "").toLowerCase();
+  return labels[normalizedStatus] || normalizedStatus.toUpperCase();
+}
+
+function readPendingPayment() {
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(PENDING_PAYMENT_KEY) || "null");
+    return value && value.order_id && value.qr_image ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function getPaymentError(error, fallback) {
+  const responseMessage = error.response?.data?.message;
+  if (typeof responseMessage === "string" && responseMessage.trim()) return responseMessage;
+  if (error.response) return `Server pembayaran mengembalikan HTTP ${error.response.status}.`;
+  if (["ECONNABORTED", "ETIMEDOUT"].includes(error.code)) {
+    return "Koneksi ke server pembayaran melewati batas waktu. Pastikan Golfzon Services aktif, lalu coba lagi.";
+  }
+  if (error.code === "ERR_NETWORK") {
+    return `Tidak dapat terhubung ke server pembayaran di ${API_URL}. Pastikan Golfzon Services aktif.`;
+  }
+  return error.message || fallback;
+}
+
+function QrisPaymentPage({ payment, onReturn }) {
+  const [paymentStatus, setPaymentStatus] = useState(
+    (payment.payment_status || "UNPAID").toLowerCase(),
+  );
+  const [bookingStatus, setBookingStatus] = useState(
+    (payment.booking_status || "PENDING").toLowerCase(),
+  );
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("Memeriksa pembayaran secara otomatis.");
+  const [now, setNow] = useState(Date.now());
+  const expiresAt = payment.expiry_time ? Date.parse(payment.expiry_time) : payment.expires_at_client;
+  const remainingSeconds = Number.isFinite(expiresAt) ? Math.max(0, Math.floor((expiresAt - now) / 1000)) : 0;
+  const countdown = `${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}`;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let checking = false;
+    let settled = false;
+
+    async function checkPaymentStatus() {
+      if (checking || settled || !active) return;
+      checking = true;
+      try {
+        const { data: result } = await paymentApi.get(`/app/payment/status/${encodeURIComponent(payment.order_id)}`);
+        if (!active) return;
+
+        const normalizedStatus = String(result.payment_status || "").toUpperCase();
+        const normalizedBookingStatus = String(result.booking_status || "PENDING").toLowerCase();
+        setBookingStatus(normalizedBookingStatus);
+        if (normalizedStatus === "PAID") {
+          settled = ["cancelled", "completed", "no_show"].includes(normalizedBookingStatus);
+          const currentBookings = readBookings();
+          const updatedBooking = {
+              ...payment.booking,
+              paymentStatus: "paid",
+              bookingStatus: normalizedBookingStatus,
+              paymentTransactionId: payment.transaction_id,
+              paidAt: new Date().toISOString(),
+            };
+          const hasBooking = currentBookings.some((booking) => booking.orderId === payment.order_id);
+          const nextBookings = hasBooking
+            ? currentBookings.map((booking) => booking.orderId === payment.order_id
+              ? { ...booking, ...updatedBooking }
+              : booking)
+            : [...currentBookings, updatedBooking];
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
+          setPaymentStatus("paid");
+          setStatusMessage(normalizedBookingStatus === "cancelled"
+            ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak otomatis dikembalikan."
+            : normalizedBookingStatus === "no_show"
+              ? "Pembayaran tercatat dan booking berstatus NO SHOW."
+              : normalizedBookingStatus === "completed"
+                ? "Check-in sudah tercatat untuk booking ini."
+              : "Pembayaran berhasil dikonfirmasi Midtrans.");
+          window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+        } else if (normalizedStatus === "EXPIRED") {
+          settled = true;
+          setPaymentStatus("expired");
+          setStatusMessage("QRIS kedaluwarsa dan booking dibatalkan.");
+        } else if (["CANCELLED", "FAILED"].includes(normalizedStatus)) {
+          settled = true;
+          setPaymentStatus(normalizedStatus.toLowerCase());
+          setStatusMessage(normalizedStatus === "CANCELLED" ? "Pembayaran dibatalkan." : "Pembayaran gagal.");
+        } else if (normalizedBookingStatus === "cancelled") {
+          settled = true;
+          setStatusMessage("Booking dibatalkan sebelum pembayaran selesai.");
+          window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+        } else {
+          setPaymentStatus("unpaid");
+          setStatusMessage("UNPAID · Belum dibayar. Status diperiksa otomatis.");
+        }
+      } catch (error) {
+        if (active) setStatusMessage(getPaymentError(error, "Status pembayaran sedang dicoba kembali."));
+      } finally {
+        checking = false;
+      }
+    }
+
+    checkPaymentStatus();
+    const interval = window.setInterval(checkPaymentStatus, 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [payment.order_id, payment.transaction_id, payment.booking]);
+
+  async function handleCancelBooking() {
+    if (!window.confirm("Batalkan booking ini? Pembayaran yang sudah berhasil tidak otomatis dikembalikan.")) return;
+    setIsCancelling(true);
+    try {
+      const { data: result } = await paymentApi.post(
+        `/app/payment/cancel/${encodeURIComponent(payment.order_id)}`,
+      );
+      setPaymentStatus(String(result.payment_status || "UNPAID").toLowerCase());
+      setBookingStatus(String(result.booking_status || "CANCELLED").toLowerCase());
+      setStatusMessage(result.message || "Booking dibatalkan.");
+      window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+      const nextBookings = readBookings().map((booking) => booking.orderId === payment.order_id
+        ? { ...booking, bookingStatus: "cancelled" }
+        : booking);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
+    } catch (error) {
+      setStatusMessage(getPaymentError(error, "Booking belum dapat dibatalkan."));
+    } finally {
+      setIsCancelling(false);
+    }
+  }
+
+  const bookingIsCancelled = bookingStatus === "cancelled";
+  const bookingIsNoShow = bookingStatus === "no_show";
+
+  return (
+    <div className="booking-page">
+      <NavbarDashboardCustomer />
+      <main className="qris-page">
+        <header className="qris-page-heading">
+          <span>PEMBAYARAN QRIS</span>
+          <h1>{bookingIsCancelled ? "Booking dibatalkan" : bookingIsNoShow ? "Booking no-show" : bookingStatus === "completed" ? "Check-in selesai" : paymentStatus === "paid" ? "Pembayaran berhasil" : paymentStatus === "expired" ? "QRIS kedaluwarsa" : paymentStatus === "cancelled" ? "Pembayaran dibatalkan" : paymentStatus === "failed" ? "Pembayaran gagal" : "Scan untuk membayar"}</h1>
+          <p>{bookingIsCancelled ? "Status pembayaran tetap ditampilkan terpisah dari status booking." : bookingIsNoShow ? "Pembayaran sudah diterima, tetapi check-in tidak tercatat sampai jam bermain dimulai." : bookingStatus === "completed" ? "Check-in sudah tercatat untuk booking ini." : paymentStatus === "paid" ? "Booking kamu sudah dibayar dan menunggu check-in." : paymentStatus === "expired" ? "Booking dibatalkan karena batas waktu pembayaran habis." : "Gunakan aplikasi bank atau dompet digital yang mendukung QRIS."}</p>
+        </header>
+
+        <div className="qris-checkout-layout">
+          <section aria-label="QRIS payment" className={`qris-code-card is-${paymentStatus}`}>
+            {paymentStatus === "paid" ? (
+              <div aria-hidden="true" className="qris-success-mark">✓</div>
+            ) : paymentStatus === "expired" || paymentStatus === "cancelled" || paymentStatus === "failed" || bookingIsCancelled || bookingIsNoShow ? (
+              <div aria-hidden="true" className="qris-expired-mark">!</div>
+            ) : (
+              <img alt="QRIS untuk pembayaran booking Golfzon" className="qris-code-image" src={payment.qr_image} />
+            )}
+            <strong className="qris-payment-amount">{formatPrice(payment.amount)}</strong>
+            <p aria-live="polite" className="qris-status-message" role="status">{statusMessage}</p>
+            {paymentStatus === "unpaid" && !bookingIsCancelled && (
+              <p className="qris-countdown">Berlaku selama <strong>{countdown}</strong></p>
+            )}
+          </section>
+
+          <aside className="qris-order-card">
+            <div className="qris-order-card-heading">
+              <span>RINGKASAN BOOKING</span>
+              <strong>QRIS</strong>
+            </div>
+            <dl className="qris-order-details">
+              <div><dt>Status pembayaran</dt><dd><span aria-live="polite" className={`qris-payment-status is-${paymentStatus}`} role="status">{paymentStatus.toUpperCase()}</span></dd></div>
+              <div><dt>Status booking</dt><dd><strong>{getBookingStatusLabel(bookingStatus)}</strong></dd></div>
+              {payment.booking_code && <div><dt>Booking Code</dt><dd><strong>{payment.booking_code}</strong></dd></div>}
+              <div><dt>Order ID</dt><dd>{payment.order_id}</dd></div>
+              <div><dt>Venue</dt><dd>{payment.booking.venue}</dd></div>
+              <div><dt>Room</dt><dd>{payment.booking.room}</dd></div>
+              <div><dt>Tanggal</dt><dd>{payment.booking.date}</dd></div>
+              <div><dt>Jam bermain</dt><dd>{payment.booking.slot} WIB</dd></div>
+              <div><dt>Durasi</dt><dd>{payment.booking.duration} jam</dd></div>
+            </dl>
+            <div className="qris-total-row"><span>Total pembayaran</span><strong>{formatPrice(payment.amount)}</strong></div>
+            <p className="qris-scan-hint">Buka aplikasi pembayaran, pilih Scan QR, lalu pastikan nama merchant dan nominal cocok sebelum membayar.</p>
+            {(paymentStatus !== "unpaid" || bookingIsCancelled || bookingIsNoShow) && (
+              <button className="qris-return-button" onClick={onReturn} type="button">Kembali ke booking</button>
+            )}
+            {!["cancelled", "completed", "no_show"].includes(bookingStatus) && !bookingIsCancelled && !bookingIsNoShow && (
+              <button className="qris-cancel-button" disabled={isCancelling} onClick={handleCancelBooking} type="button">
+                {isCancelling ? "Membatalkan…" : "Batalkan booking"}
+              </button>
+            )}
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
+}
 function BookingPage() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const today = getJakartaDate();
   const requestedDate = searchParams.get("date");
   const initialDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= today
@@ -114,7 +326,21 @@ function BookingPage() {
     : today;
   const requestedSlot = searchParams.get("slot");
   const requestedPlayers = Number(searchParams.get("players"));
-  const initialVenue = VENUES.find((venue) => venue.id === searchParams.get("venue")) || VENUES[0];
+  const requestedLocation = searchParams.get("location") || "";
+  const cardVenue = /wijaya/i.test(requestedLocation)
+    ? VENUES.find((venue) => venue.id === "wijaya")
+    : /kuningan|ritz-carlton/i.test(requestedLocation)
+      ? VENUES.find((venue) => venue.id === "ritz-carlton")
+      : null;
+  const initialVenue = cardVenue
+    || VENUES.find((venue) => venue.id === searchParams.get("venue"))
+    || VENUES[0];
+  const requestedRoomName = searchParams.get("room");
+  const requestedRoomAccess = searchParams.get("access");
+  const requestedRoomImage = searchParams.get("image");
+  const selectedRoomImage = FACILITY_IMAGES.has(requestedRoomImage)
+    ? requestedRoomImage
+    : "/golfzon-lounge.webp";
   const accountName = user?.nama || user?.name || user?.full_name || "";
   const accountEmail = user?.email || "";
   const initialPlayers = Number.isInteger(requestedPlayers) && requestedPlayers > 0
@@ -122,11 +348,13 @@ function BookingPage() {
     : 2;
   const [date, setDate] = useState(initialDate);
   const [players, setPlayers] = useState(initialPlayers);
-  const [equipmentType, setEquipmentType] = useState("Vision");
+  const equipmentType = requestedRoomName || "Vision Standar";
   const [duration, setDuration] = useState(1);
+  const [durationInput, setDurationInput] = useState("1 hour");
   const selectedVenue = initialVenue;
   const [bookings, setBookings] = useState(readBookings);
   const [isPaying, setIsPaying] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState(() => readPendingPayment() || location.state?.payment || null);
   const [selection, setSelection] = useState(() => {
     if (!SLOTS.includes(requestedSlot)) return null;
     if (new Date(`${initialDate}T${requestedSlot}:00+07:00`).getTime() <= Date.now()) return null;
@@ -139,13 +367,14 @@ function BookingPage() {
     );
     return exists ? null : { room: ROOMS[0], slot: requestedSlot, date: initialDate, venue: initialVenue };
   });
-  const estimatedTotal = ROOMS[0].hourlyRate * duration;
+  const estimatedTotal = duration === "" ? null : ROOMS[0].hourlyRate * duration;
   const [customerName, setCustomerName] = useState(accountName);
+  const customerNameEdited = useRef(false);
   const [customerPhone, setCustomerPhone] = useState("");
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
-    if (!customerName && accountName) setCustomerName(accountName);
+    if (!customerNameEdited.current && !customerName && accountName) setCustomerName(accountName);
   }, [accountName, customerName]);
 
   useEffect(() => {
@@ -163,19 +392,10 @@ function BookingPage() {
   }, []);
 
   useEffect(() => {
-    if (!MIDTRANS_CLIENT_KEY || document.getElementById("midtrans-snap-script")) return;
-
-    const script = document.createElement("script");
-    script.id = "midtrans-snap-script";
-    script.src = "https://app.sandbox.midtrans.com/snap/snap.js";
-    script.setAttribute("data-client-key", MIDTRANS_CLIENT_KEY);
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      // Keep the script loaded when navigating between pages in the SPA.
-    };
-  }, []);
+    if (location.pathname === "/booking/payment" && !pendingPayment) {
+      navigate("/booking", { replace: true });
+    }
+  }, [location.pathname, navigate, pendingPayment]);
 
   useEffect(() => {
     function onStorage(event) {
@@ -185,9 +405,6 @@ function BookingPage() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const requestedRoomName = searchParams.get("room");
-  const requestedRoomAccess = searchParams.get("access");
-  const requestedLocation = searchParams.get("location");
   const visibleRooms = requestedRoomName
     ? ROOMS.map((room) => ({
         ...room,
@@ -207,13 +424,21 @@ function BookingPage() {
     currentBookings = bookings,
     venueId = selectedVenue.id,
   ) {
+    const requestedStart = Number(slot.slice(0, 2));
     return currentBookings.some(
-      (booking) =>
-        !isUnsuccessfulBooking(booking) &&
-        booking.roomId === roomId &&
-        booking.date === bookingDate &&
-        booking.slot === slot &&
-        (booking.venueId || VENUES[0].id) === venueId,
+      (booking) => {
+        if (
+          isUnsuccessfulBooking(booking)
+          || ["cancelled", "no_show"].includes(String(booking.bookingStatus || "").toLowerCase())
+          || booking.roomId !== roomId
+          || booking.date !== bookingDate
+          || (booking.venueId || VENUES[0].id) !== venueId
+        ) return false;
+
+        const bookingStart = Number(String(booking.slot).slice(0, 2));
+        const bookingEnd = bookingStart + Math.max(1, Number(booking.duration) || 1);
+        return requestedStart >= bookingStart && requestedStart < bookingEnd;
+      },
     );
   }
 
@@ -231,23 +456,45 @@ function BookingPage() {
     setMessage(null);
   }
 
-  function handleTimeChange(event) {
-    const slot = event.target.value;
-    if (!slot) {
-      setSelection(null);
-      setMessage(null);
+  function handleDurationChange(event) {
+    const value = event.target.value;
+    const numericValue = value.replace(/\s*hours?$/i, "").trim();
+    setDurationInput(value);
+    if (numericValue === "") {
+      setDuration("");
       return;
     }
-    selectSlot(ROOMS[0], slot);
+
+    const parsedDuration = Number(numericValue);
+    setDuration(Number.isInteger(parsedDuration) && parsedDuration >= 1 && parsedDuration <= 12
+      ? parsedDuration
+      : "");
   }
 
-  function handleDurationChange(event) {
-    setDuration(Number(event.target.value));
+  function focusDurationInput(event) {
+    const editableValue = event.currentTarget.value.replace(/\s*hours?$/i, "").trim();
+    setDurationInput(editableValue);
+  }
+
+  function formatDurationInput() {
+    if (duration === "") {
+      setDurationInput("");
+      return;
+    }
+    setDurationInput(`${duration} ${duration === 1 ? "hour" : "hours"}`);
+  }
+
+  function handleDurationKeyDown(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
   }
 
   function handleDateChange(event) {
     setDate(event.target.value);
     setSelection(null);
+    setDuration(1);
     setMessage(null);
   }
 
@@ -259,29 +506,14 @@ function BookingPage() {
       return;
     }
 
-    if (!MIDTRANS_CLIENT_KEY) {
-      showMessage("Client Key Midtrans belum diatur di file .env frontend.", "error");
-      return;
-    }
-
-    if (!window.snap) {
-      showMessage("Midtrans Snap sedang dimuat. Coba lagi beberapa detik.", "error");
-      return;
-    }
-
-    if (
-      selection.date < getJakartaDate() ||
-      isPast(selection.slot, selection.date)
-    ) {
+    if (selection.date < getJakartaDate() || isPast(selection.slot, selection.date)) {
       setSelection(null);
       showMessage("Slot ini sudah lewat. Silakan pilih waktu lain.", "error");
       return;
     }
 
     const latestBookings = readBookings();
-    if (
-      isBooked(selection.room.id, selection.slot, selection.date, latestBookings)
-    ) {
+    if (isBooked(selection.room.id, selection.slot, selection.date, latestBookings)) {
       setBookings(latestBookings);
       setSelection(null);
       showMessage("Slot ini baru saja dipesan. Silakan pilih waktu lain.", "error");
@@ -297,10 +529,11 @@ function BookingPage() {
       venue: selectedVenue.name,
       date: selection.date,
       slot: selection.slot,
+      duration,
       players,
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
-      amount: selection.room.hourlyRate,
+      amount: estimatedTotal,
       createdAt: new Date().toISOString(),
     };
 
@@ -308,67 +541,57 @@ function BookingPage() {
     setMessage(null);
 
     try {
-      const response = await fetch(`${API_URL}/app/payment/create-transaction`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          order_id: orderId,
-          gross_amount: selection.room.hourlyRate,
-          customer_details: {
-            first_name: booking.customerName,
-            phone: booking.customerPhone,
-          },
-          item_details: [
-            {
-              id: selection.room.id,
-              price: selection.room.hourlyRate,
-              quantity: 1,
-              name: `${selection.room.name} - ${selection.date} ${selection.slot}`,
-            },
-          ],
-        }),
+      const { data: result } = await paymentApi.post("/app/payment/create-qris-transaction", {
+        order_id: orderId,
+        gross_amount: estimatedTotal,
+        customer_phone: booking.customerPhone,
+        booking: {
+          venue_id: selectedVenue.id,
+          room_name: selection.room.name,
+          room_type_name: selection.room.typeLabel,
+          equipment_type_name: equipmentType,
+          players_count: players,
+          play_date: selection.date,
+          start_time: selection.slot,
+          duration_hours: duration,
+        },
       });
 
-      const result = await response.json();
-      if (!response.ok || !result.token) {
-        throw new Error(result.message || result.error || "Gagal membuat transaksi Midtrans.");
+      if (!result.qr_image) {
+        throw new Error(result.message || "Gagal membuat pembayaran QRIS.");
       }
 
-      window.snap.pay(result.token, {
-        onSuccess: () => {
-          try {
-            setBookings(saveBookingStatus(booking, "paid"));
-            setSelection(null);
-            setCustomerName("");
-            setCustomerPhone("");
-            showMessage("Pembayaran berhasil. Booking demo tersimpan di browser ini.", "success");
-          } catch {
-            showMessage("Pembayaran berhasil, tetapi booking demo gagal disimpan di browser.", "error");
-          }
-          setIsPaying(false);
-        },
-        onPending: () => {
-          setBookings(saveBookingStatus(booking, "pending"));
-          showMessage("Pembayaran masih menunggu. Selesaikan pembayaran sesuai instruksi Midtrans.", "success");
-          setIsPaying(false);
-        },
-        onError: () => {
-          setBookings(saveBookingStatus(booking, "failed"));
-          showMessage("Pembayaran gagal diproses. Silakan coba lagi.", "error");
-          setIsPaying(false);
-        },
-        onClose: () => {
-          setBookings(saveBookingStatus(booking, "pending"));
-          showMessage("Popup pembayaran ditutup. Booking belum dikonfirmasi.", "error");
-          setIsPaying(false);
-        },
-      });
+      const payment = {
+        ...result,
+        amount: estimatedTotal,
+        booking,
+        expires_at_client: Date.now() + 30 * 60 * 1000,
+      };
+      setPendingPayment(payment);
+      try {
+        window.sessionStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(payment));
+      } catch {
+        navigate("/booking/payment", { state: { payment } });
+        setIsPaying(false);
+        return;
+      }
+      navigate("/booking/payment");
+      setIsPaying(false);
     } catch (error) {
-      showMessage(error.message || "Terjadi kesalahan saat menghubungi server pembayaran.", "error");
+      showMessage(getPaymentError(error, "Terjadi kesalahan saat membuat pembayaran QRIS."), "error");
       setIsPaying(false);
     }
   }
 
+  function returnToBooking() {
+    window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+    setPendingPayment(null);
+    navigate("/booking");
+  }
+
+  if (location.pathname === "/booking/payment" && pendingPayment) {
+    return <QrisPaymentPage onReturn={returnToBooking} payment={pendingPayment} />;
+  }
   return (
     <div className="booking-page">
       <NavbarDashboardCustomer />
@@ -382,11 +605,14 @@ function BookingPage() {
               <div className="booking-divider" />
               <div className="booking-fields">
                 <label className="booking-field">
-                  <span>Username</span>
+                  <span>Name</span>
                   <input
                     autoComplete="name"
                     maxLength="100"
-                    onChange={(event) => setCustomerName(event.target.value)}
+                    onChange={(event) => {
+                      customerNameEdited.current = true;
+                      setCustomerName(event.target.value);
+                    }}
                     placeholder="Your name"
                     required
                     value={customerName}
@@ -412,7 +638,7 @@ function BookingPage() {
                 </label>
               </div>
               <p className="booking-helper">
-                Your username and email are filled from your profile. Please check them before continuing.
+                Your name and email are filled from your profile. You can edit your name before continuing.
               </p>
             </section>
 
@@ -432,28 +658,46 @@ function BookingPage() {
                     value={date}
                   />
                 </label>
-                <label className="booking-field">
-                  <span>Start time</span>
-                  <select onChange={handleTimeChange} required value={selection?.slot || ""}>
-                    <option value="">Pick a time</option>
+                <div className="booking-field booking-field--time">
+                  <span id="booking-time-label">Start time</span>
+                  <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.map((slot) => {
                       const booked = isBooked(ROOMS[0].id, slot);
                       const past = !booked && isPast(slot);
+                      const unavailable = booked || past;
+                      const selected = selection?.slot === slot;
                       return (
-                        <option disabled={booked || past} key={slot} value={slot}>
-                          {slot}{booked ? " · Booked" : past ? " · Passed" : " WIB"}
-                        </option>
+                        <button
+                          aria-label={`${slot} WIB${booked ? ", booked" : past ? ", passed" : ""}`}
+                          aria-pressed={selected}
+                          className={`booking-time-option${selected ? " is-selected" : ""}`}
+                          key={slot}
+                          disabled={unavailable}
+                          onClick={() => selectSlot(ROOMS[0], slot)}
+                          type="button"
+                        >
+                          <span>{slot}</span>
+                          <small>{booked ? "Booked" : past ? "Passed" : "WIB"}</small>
+                        </button>
                       );
                     })}
-                  </select>
-                </label>
+                  </div>
+                </div>
                 <label className="booking-field">
                   <span>Game Duration</span>
-                  <select onChange={handleDurationChange} value={duration}>
-                    {[1, 2, 3].map((hours) => (
-                      <option key={hours} value={hours}>{hours} {hours === 1 ? "hour" : "hours"}</option>
-                    ))}
-                  </select>
+                  <input
+                    autoComplete="off"
+                    inputMode="numeric"
+                    onBlur={formatDurationInput}
+                    onChange={handleDurationChange}
+                    onFocus={focusDurationInput}
+                    onKeyDown={handleDurationKeyDown}
+                    pattern="(?:[1-9]|1[0-2])(?: hours?)?"
+                    placeholder="Enter hours"
+                    required
+                    type="text"
+                    value={durationInput}
+                  />
                 </label>
                 <label className="booking-field">
                   <span>Players</span>
@@ -463,23 +707,6 @@ function BookingPage() {
                     ))}
                   </select>
                 </label>
-              </div>
-
-              <div className="booking-equipment">
-                <span className="booking-equipment-label">Equipment type</span>
-                <div aria-label="Equipment type" className="booking-equipment-options" role="group">
-                  {["Vision Standar", "Two Vision", "GDR Plus"].map((type) => (
-                    <button
-                      aria-pressed={equipmentType === type}
-                      className={`booking-equipment-option${equipmentType === type ? " is-selected" : ""}`}
-                      key={type}
-                      onClick={() => setEquipmentType(type)}
-                      type="button"
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="booking-policy-block">
@@ -540,32 +767,17 @@ function BookingPage() {
           </form>
 
           <aside aria-labelledby="venue-panel-title" className="booking-venue-card">
-            <h2 id="venue-panel-title">Selected venue</h2>
             <img
-              alt="Golf simulator lounge at a Golfzon venue"
+              alt={`${selection?.room.typeLabel || requestedRoomAccess || ROOMS[0].typeLabel} ${selection?.room.name || requestedRoomName || ROOMS[0].name}`}
               className="booking-venue-photo"
-              src="/golfzon-lounge.webp"
+              src={selectedRoomImage}
             />
-            <div aria-label={`Selected venue: ${selectedVenue.name}`} className="booking-venue-list" role="group">
-              <div className="booking-venue-option is-selected">
-                <span aria-hidden="true" className="booking-venue-pin">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.7" />
-                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.7" />
-                  </svg>
-                </span>
-                <span className="booking-venue-copy">
-                  <strong>{selectedVenue.name}</strong>
-                  <small>{selectedVenue.location}</small>
-                  <small className="booking-venue-hours">{selectedVenue.hours}</small>
-                </span>
-                <span aria-hidden="true" className="booking-venue-check">
-                  <svg viewBox="0 0 16 16" fill="none">
-                    <path d="m3.5 8 3 3 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-            </div>
-            </div>
+            <p className="booking-room-kicker">SIMULATOR INDOOR</p>
+            <h2 id="venue-panel-title">
+              {selection?.room.typeLabel || requestedRoomAccess || ROOMS[0].typeLabel}
+              {" | "}
+              {selection?.room.name || requestedRoomName || ROOMS[0].name}
+            </h2>
             <section aria-label="Price details" className="booking-notes">
               <div className="booking-price-heading">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -580,7 +792,7 @@ function BookingPage() {
               <div className="booking-price-lines">
                 <div className="booking-price-row">
                   <span>Room Price</span>
-                  <strong>{formatPrice(estimatedTotal)}</strong>
+                  <strong>{estimatedTotal === null ? "—" : formatPrice(estimatedTotal)}</strong>
                 </div>
                 <p className="booking-price-description">
                   (1x) {ROOMS[0].name} ({duration} {duration === 1 ? "hour" : "hours"})
@@ -595,13 +807,13 @@ function BookingPage() {
                   <strong>Total</strong>
                   <span>1 room, {duration} {duration === 1 ? "hour" : "hours"}</span>
                 </div>
-                <strong>{formatPrice(estimatedTotal)}</strong>
+                <strong>{estimatedTotal === null ? "—" : formatPrice(estimatedTotal)}</strong>
               </div>
               <button className="booking-price-continue" disabled={isPaying} form="booking-form" type="submit">
-                {isPaying ? "Processing payment..." : "Continue"}
+                {isPaying ? "Creating QRIS..." : "Continue to QRIS"}
               </button>
               <p className="booking-price-terms">
-                By continuing to payment, you agree to Golfzon's booking terms and cancellation policy.
+                Payment is made in full by QRIS. The status will update automatically after Midtrans confirms it.
               </p>
             </section>
           </aside>
