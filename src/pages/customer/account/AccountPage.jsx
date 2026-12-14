@@ -14,7 +14,7 @@ import {
 import { useAuth } from "../../../auth/AuthContext.jsx";
 import { authApi } from "../../../services/authApi.js";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
-import "./AccountPage.css";
+import "../../../styles/AccountPage.css";
 
 const PROFILE_STORAGE_KEY = "golfzon-user-profile";
 const BOOKING_STORAGE_KEY = "goldzon-demo-bookings-v1";

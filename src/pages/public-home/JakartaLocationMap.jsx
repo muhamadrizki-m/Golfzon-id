@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import "./JakartaLocationMap.css";
+import "../../styles/JakartaLocationMap.css";
 
 export default function JakartaLocationMap({ locations }) {
   const mapElement = useRef(null);

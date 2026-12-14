@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
 import GoogleSignInButton from '../../../components/auth/GoogleSignInButton'
-import './Login.css'
+import '../../../styles/Login.css'
 
 function Login({ onClose, onRegister }) {
   const navigate = useNavigate()

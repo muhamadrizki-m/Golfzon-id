@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
-import "./OurFacility.css";
+import "../../../styles/OurFacility.css";
 
 const locations = [
   {

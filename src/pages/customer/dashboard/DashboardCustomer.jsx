@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import { FACILITIES } from "../../../data/facilities.js";
-import "./DashboardCustomer.css";
+import "../../../styles/DashboardCustomer.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const CATEGORIES = ["Semua fasilitas", "Simulator indoor"];

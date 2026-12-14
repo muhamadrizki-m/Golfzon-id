@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import "./CustomerDatePicker.css";
+import "../../../styles/CustomerDatePicker.css";
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 

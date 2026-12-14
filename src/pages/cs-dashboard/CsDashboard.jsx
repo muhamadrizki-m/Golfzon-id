@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRightFromBracket, faMagnifyingGlass, faTicket } from "@fortawesome/free-solid-svg-icons";
 import { supportApi } from "../../services/supportApi.js";
-import "./CsDashboard.css";
+import "../../styles/CsDashboard.css";
 
 const TOKEN_KEY = "golfzon-cs-agent-token";
 const statusLabels = { open: "Baru", in_progress: "Diproses", resolved: "Selesai" };

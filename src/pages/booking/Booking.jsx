@@ -3,7 +3,7 @@ import axios from "axios";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
-import "./Booking.css";
+import "../../styles/Booking.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const API_URL = (

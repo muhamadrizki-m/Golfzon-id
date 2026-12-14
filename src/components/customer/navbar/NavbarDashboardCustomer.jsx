@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/AuthContext";
-import "./NavbarDashboardCustomer.css";
+import "../../../styles/NavbarDashboardCustomer.css";
 
 const PROFILE_STORAGE_KEY = "golfzon-user-profile";
 

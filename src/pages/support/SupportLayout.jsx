@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
-import "./SupportPages.css";
+import "../../styles/SupportPages.css";
 
 export default function SupportLayout({ eyebrow, title, description, children, pageTitle }) {
   useEffect(() => {

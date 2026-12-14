@@ -6,7 +6,7 @@ import {
   getUpcomingJakartaDates,
   isPastJakartaTime,
 } from "../../../utils/jakartaDate.js";
-import "./VisitScheduler.css";
+import "../../../styles/VisitScheduler.css";
 
 const TIMES = [
   "09:00",

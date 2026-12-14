@@ -14,7 +14,7 @@ import JakartaLocationMap from "./JakartaLocationMap.jsx";
 import Login from "../auth/login/Login.jsx";
 import Register from "../auth/register/Register.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
-import "./PublicHome.css";
+import "../../styles/PublicHome.css";
 
 const jakartaLocations = [
   {

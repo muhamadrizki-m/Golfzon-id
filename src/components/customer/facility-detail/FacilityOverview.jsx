@@ -1,4 +1,4 @@
-import "./FacilityOverview.css";
+import "../../../styles/FacilityOverview.css";
 
 const FEATURE_ICONS = {
   clock: (

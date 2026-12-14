@@ -5,7 +5,7 @@ import FacilityOverview from "../../../components/customer/facility-detail/Facil
 import VisitScheduler from "../../../components/customer/facility-detail/VisitScheduler.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import { getFacilityById } from "../../../data/facilities.js";
-import "./FacilityDetail.css";
+import "../../../styles/FacilityDetail.css";
 
 export default function FacilityDetail() {
   const { id } = useParams();

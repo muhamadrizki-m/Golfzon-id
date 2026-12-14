@@ -1,0 +1,117 @@
+{
+  "document_type": "admin_api_request",
+  "status": "draft",
+  "project": "Golfzon-Admin",
+  "purpose": "Meminta API untuk dashboard operasional admin",
+  "important_note": "Path endpoint dan nama field di bawah adalah usulan. Mohon backend mengonfirmasi atau menyesuaikannya.",
+  "authentication": {
+    "required": true,
+    "requirement": "Endpoint hanya dapat diakses oleh pengguna dengan hak admin.",
+    "please_confirm": "Mekanisme login dan pemeriksaan hak akses admin."
+  },
+  "date_rules": {
+    "booking_summary_and_filters": {
+      "date_field": "play_date",
+      "meaning": "Tanggal sesi bermain."
+    },
+    "successful_payment_summary": {
+      "date_field": "paid_at",
+      "meaning": "Waktu pembayaran QRIS dikonfirmasi berhasil."
+    },
+    "expired_payment_summary": {
+      "date_field": "UNCONFIRMED",
+      "please_confirm": "Untuk transaksi yang kedaluwarsa dan tidak memiliki paid_at, apakah periode menggunakan expires_at atau tanggal lain?"
+    }
+  },
+  "endpoints": [
+    {
+      "name": "Ringkasan dashboard",
+      "method": "GET",
+      "path": "/app/admin/dashboard/summary",
+      "query_parameters": {
+        "play_date_from": "YYYY-MM-DD",
+        "play_date_to": "YYYY-MM-DD",
+        "paid_at_from": "ISO-8601 datetime",
+        "paid_at_to": "ISO-8601 datetime",
+        "expired_at_from": "ISO-8601 datetime",
+        "expired_at_to": "ISO-8601 datetime"
+      },
+      "required_response_data": [
+        "Jumlah booking berdasarkan tanggal bermain dan status booking",
+        "Jumlah pembayaran berhasil berdasarkan paid_at",
+        "Total nominal pembayaran berhasil",
+        "Jumlah transaksi kedaluwarsa berdasarkan acuan tanggal yang disepakati"
+      ]
+    },
+    {
+      "name": "Daftar booking",
+      "method": "GET",
+      "path": "/app/admin/bookings",
+      "query_parameters": {
+        "play_date_from": "YYYY-MM-DD",
+        "play_date_to": "YYYY-MM-DD",
+        "outlet_id": "Opsional",
+        "booking_status": "Opsional",
+        "payment_status": "Opsional",
+        "page": "Nomor halaman",
+        "limit": "Jumlah data per halaman"
+      },
+      "required_response_fields": [
+        "booking_uuid",
+        "nama pelanggan",
+        "email pelanggan",
+        "nomor telepon pelanggan",
+        "nama lokasi",
+        "tanggal bermain",
+        "waktu mulai dan selesai",
+        "booking_status",
+        "payment_status"
+      ]
+    },
+    {
+      "name": "Detail booking",
+      "method": "GET",
+      "path": "/app/admin/bookings/{booking_uuid}",
+      "required_response_data": [
+        "Data pelanggan",
+        "Jadwal bermain",
+        "Lokasi dan ruang",
+        "Jumlah pemain",
+        "Status booking",
+        "Status pembayaran",
+        "Riwayat perubahan status beserta waktu dan catatannya"
+      ]
+    },
+    {
+      "name": "Daftar transaksi website",
+      "method": "GET",
+      "path": "/app/admin/transactions",
+      "query_parameters": {
+        "paid_at_from": "ISO-8601 datetime",
+        "paid_at_to": "ISO-8601 datetime",
+        "payment_status": "Opsional",
+        "source_channel": "web",
+        "page": "Nomor halaman",
+        "limit": "Jumlah data per halaman"
+      },
+      "required_response_fields": [
+        "payment_uuid",
+        "booking_uuid",
+        "source_channel",
+        "nominal transaksi",
+        "payment_method",
+        "payment_status",
+        "paid_at",
+        "expires_at"
+      ],
+      "requirement": "Hasil hanya berisi transaksi yang dibuat melalui website."
+    }
+  ],
+  "backend_questions": [
+    "Apa nilai status booking dan pembayaran yang valid?",
+    "Untuk transaksi kedaluwarsa, tanggal apa yang dipakai saat filter periode?",
+    "Bagaimana backend membedakan transaksi website dari sumber transaksi lain?",
+    "Field nominal mana yang sebaiknya ditampilkan untuk transaksi berhasil dan belum dibayar?",
+    "Mohon sertakan contoh response JSON dan format pagination."
+  ]
+}

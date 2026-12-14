@@ -1,4 +1,4 @@
-import "./FacilityGallery.css";
+import "../../../styles/FacilityGallery.css";
 
 export default function FacilityGallery({ image, title, outlet }) {
   return (

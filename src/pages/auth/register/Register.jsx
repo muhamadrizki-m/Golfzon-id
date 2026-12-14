@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/AuthContext";
 import GoogleSignInButton from "../../../components/auth/GoogleSignInButton";
-import "../login/Login.css";
-import "./Register.css";
+import "../../../styles/Login.css";
+import "../../../styles/Register.css";
 
 export default function Register({ onClose, onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
