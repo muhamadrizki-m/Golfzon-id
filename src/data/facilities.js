@@ -10,10 +10,10 @@ export const FACILITIES = [
       "Nikmati sesi golf indoor dengan simulator GOLFZON. Pilih tanggal dan jam kunjungan yang tersedia.",
     duration: "Sesuai kebijakan outlet",
     price: "Belum tersedia",
-    capacity: "Belum tersedia",
+    capacity: "Maksimal 6 orang",
     details: [
       { icon: "clock", label: "Sesi fleksibel" },
-      { icon: "people", label: "Maks. 4 orang" },
+      { icon: "people", label: "Maks. 6 orang" },
       { icon: "indoor", label: "Indoor" },
       { icon: "simulator", label: "Golf simulator" },
     ],

@@ -6,18 +6,8 @@ import {
   getUpcomingJakartaDates,
   isPastJakartaTime,
 } from "../../../utils/jakartaDate.js";
+import { BOOKING_TIME_SLOTS } from "../../../utils/bookingTimes.js";
 import "../../../styles/VisitScheduler.css";
-
-const TIMES = [
-  "09:00",
-  "10:00",
-  "11:00",
-  "12:00",
-  "13:00",
-  "14:00",
-  "15:00",
-  "16:00",
-];
 
 export default function VisitScheduler() {
   const navigate = useNavigate();
@@ -71,7 +61,7 @@ export default function VisitScheduler() {
         <span>WIB</span>
       </div>
       <div aria-label="Pilih jam kunjungan" className="visit-scheduler-times">
-        {TIMES.map((time) => {
+        {BOOKING_TIME_SLOTS.map((time) => {
           const expired = isPastJakartaTime(date, time);
           return (
             <button

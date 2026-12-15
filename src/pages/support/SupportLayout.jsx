@@ -3,7 +3,19 @@ import { Link } from "react-router-dom";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import "../../styles/SupportPages.css";
 
-export default function SupportLayout({ eyebrow, title, description, children, pageTitle }) {
+export default function SupportLayout({
+  eyebrow,
+  title,
+  description,
+  children,
+  pageTitle,
+  heroContent,
+  heroImage = "/golfzon-lounge.webp",
+  heroImageAlt = "Interior simulator golf GOLFZON",
+  heroImageAsBackground = false,
+  heroClassName = "",
+  pageClassName = "",
+}) {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("support-page-body");
@@ -15,15 +27,29 @@ export default function SupportLayout({ eyebrow, title, description, children, p
   }, [pageTitle]);
 
   return (
-    <div className="support-page">
+    <div className={`support-page${pageClassName ? ` ${pageClassName}` : ""}`}>
       <NavbarDashboardCustomer />
-      <header className="support-hero">
-        <img alt="Interior simulator golf GOLFZON" className="support-hero-image" src="/golfzon-lounge.webp" />
-        <div className="support-hero-shade" />
+      <header className={`support-hero${heroClassName ? ` ${heroClassName}` : ""}`}>
+        {!heroImageAsBackground && (
+          <img alt={heroImageAlt} className="support-hero-image" src={heroImage} />
+        )}
+        {heroImageAsBackground && (
+          <img
+            alt=""
+            aria-hidden="true"
+            className="support-hero-image support-hero-image--background"
+            fetchPriority="high"
+            height={724}
+            src={heroImage}
+            width={2172}
+          />
+        )}
+        {!heroImageAsBackground && <div className="support-hero-shade" />}
         <div className="support-hero-copy">
-          <p className="support-eyebrow">{eyebrow}</p>
+          {eyebrow && <p className="support-eyebrow">{eyebrow}</p>}
           <h1>{title}</h1>
-          <p className="support-hero-description">{description}</p>
+          {description && <p className="support-hero-description">{description}</p>}
+          {heroContent}
         </div>
       </header>
       <main className="support-main">

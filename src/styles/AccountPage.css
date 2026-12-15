@@ -627,6 +627,213 @@ body.account-page-body #root {
   }
 }
 
+@media (max-width: 700px) {
+  body.account-page-body {
+    background: #f4f3ec;
+    color: #202a30;
+    color-scheme: light;
+  }
+
+  .account-page {
+    min-height: 100svh;
+    background: #f4f3ec;
+    color: #202a30;
+  }
+
+  .account-page-main {
+    width: 100%;
+    min-height: 100svh;
+    padding: 0 0 112px;
+  }
+
+  .account-mobile-header {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    height: 114px;
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding: 42px 20px 0;
+    border-radius: 0 0 10px 10px;
+    background: #1b282d;
+    color: #fff;
+  }
+
+  .account-mobile-header::after {
+    position: absolute;
+    right: -8%;
+    bottom: -1px;
+    left: -8%;
+    height: 12px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: #f4f3ec;
+    content: "";
+    pointer-events: none;
+  }
+
+  .account-mobile-header strong {
+    position: relative;
+    z-index: 1;
+    padding-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .account-mobile-profile-back--header {
+    position: absolute;
+    z-index: 1;
+    bottom: 13px;
+    left: 20px;
+    margin: 0;
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .account-page-back { display: none; }
+  .account-page-layout { display: grid; width: 100%; grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .account-page-layout--mobile-hidden { display: none; }
+
+  .account-mobile-overview {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px 24px;
+    margin-top: -33px;
+  }
+
+  .account-mobile-profile-card {
+    display: flex;
+    min-height: 84px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e6e8e9;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(22 36 42 / 8%);
+  }
+
+  .account-mobile-avatar {
+    position: relative;
+    display: grid;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #e3e6e8;
+    border-radius: 50%;
+    background: #f8f9fa;
+    color: #687780;
+    font-size: 21px;
+  }
+
+  .account-mobile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .account-mobile-profile-copy { display: grid; min-width: 0; gap: 3px; }
+  .account-mobile-profile-copy strong { overflow: hidden; color: #18272e; font-size: 13px; font-weight: 750; letter-spacing: .18em; text-overflow: ellipsis; white-space: nowrap; }
+  .account-mobile-profile-copy span { color: #68757c; font-size: 11px; }
+  .account-mobile-profile-copy button { width: fit-content; padding: 2px 0 0; border: 0; background: transparent; color: #1b4c3b; font: 650 11px "DM Sans", Arial, sans-serif; text-align: left; cursor: pointer; }
+
+  .account-mobile-links,
+  .account-mobile-help {
+    overflow: hidden;
+    border: 1px solid #e6e8e9;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(22 36 42 / 8%);
+  }
+
+  .account-mobile-link,
+  .account-mobile-help {
+    display: flex;
+    width: 100%;
+    min-height: 72px;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 0;
+    border-bottom: 1px solid #e3e6e8;
+    background: #fff;
+    color: #1d2a30;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .account-mobile-link:last-child { border-bottom: 0; }
+  .account-mobile-link > span,
+  .account-mobile-help > span { display: grid; min-width: 0; flex: 1; gap: 3px; }
+  .account-mobile-link strong,
+  .account-mobile-help strong { color: #17252b; font-size: 14px; font-weight: 750; }
+  .account-mobile-link small,
+  .account-mobile-help small { color: #69767d; font-size: 12px; line-height: 1.4; }
+  .account-mobile-link-icon { width: 19px; flex: 0 0 19px; color: #526f63; font-size: 16px; }
+  .account-mobile-chevron { flex: 0 0 auto; margin-left: 8px; color: #0784ff; font-size: 14px; }
+  .account-mobile-help { min-height: 66px; border-bottom: 1px solid #e6e8e9; }
+  .account-mobile-help > svg:first-child { flex: 0 0 19px; color: #687780; font-size: 17px; }
+
+  .account-page-panel {
+    min-height: calc(100svh - 114px);
+    padding: 22px 17px 30px;
+    border: 0;
+    border-radius: 0;
+    background: #f4f3ec;
+    color: #202a30;
+  }
+
+  .account-profile-summary,
+  .account-info-form,
+  .account-page-storage-note { border-color: #e0e4e6; }
+  .account-page-panel-heading h2,
+  .account-info-subheading { color: #202a30; }
+  .account-mobile-profile-back {
+    display: block;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #1b4c3b;
+    font: 650 14px "DM Sans", Arial, sans-serif;
+    cursor: pointer;
+  }
+  .account-mobile-header .account-mobile-profile-back--header {
+    position: absolute;
+    bottom: 13px;
+    left: 20px;
+    margin: 0;
+    color: #fff;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 701px) {
+  .account-mobile-header,
+  .account-mobile-overview,
+  .account-mobile-profile-back { display: none; }
+}
+
+@media (max-width: 700px) {
+  html.account-page-no-zoom,
+  body.account-page-body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+
+  body.account-page-body,
+  .account-page { background: #f4f3ec; color: #202a30; color-scheme: light; }
+  .account-page-main { width: 100%; padding: 0 0 112px; }
+  .account-page-layout { grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .account-page-layout--mobile-hidden { display: none; }
+  .account-page-panel { min-height: calc(100svh - 114px); padding: 22px 17px 30px; border: 0; border-radius: 0; background: #f4f3ec; color: #202a30; }
+  .customer-nav.customer-nav--hide-mobile-top { height: 0; padding: 0; background: transparent; box-shadow: none; pointer-events: none; }
+}
+
 /* Profile settings layout */
 body.account-page-body {
   background: #f6f7f8;
@@ -916,8 +1123,8 @@ body.account-page-body {
   place-items: center;
   overflow-y: auto;
   padding: 20px;
-  background: rgb(15 22 25 / 55%);
-  backdrop-filter: blur(3px);
+  background: rgb(15 22 25 / 62%);
+  backdrop-filter: none;
 }
 
 .account-change-dialog {
@@ -1064,6 +1271,36 @@ body.account-page-body {
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
+.account-page-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.account-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px 10px;
+  color: #1b282d;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.account-page-back:hover {
+  color: #3b7d6d;
+  transform: translateX(-2px);
+}
+
+.account-page-back:focus-visible {
+  outline: 2px solid #3b7d6d;
+  outline-offset: 4px;
+}
+
+.account-page-panel {
+  grid-column: 1 / -1;
+}
+
 .account-info-form input[readonly]:hover {
   border-color: #b8c4bd;
   background: #f0f3f1;
@@ -1137,6 +1374,50 @@ body.account-page-body {
   }
 }
 
+@media (max-width: 640px) {
+  .account-page-back {
+    display: none;
+  }
+
+  .account-change-backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: stretch;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .account-change-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 36px 22px max(28px, env(safe-area-inset-bottom, 0px));
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    overscroll-behavior: contain;
+    animation: account-mobile-sheet-in 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .account-change-dialog::before {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(27 40 45 / 22%);
+    content: "";
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  @keyframes account-mobile-sheet-in {
+    from { opacity: 0.92; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .account-page *,
   .account-page *::before,
@@ -1149,4 +1430,37 @@ body.account-page-body {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 700px) {
+  body.account-page-body,
+  .account-page { background: #f4f3ec; color: #202a30; color-scheme: light; }
+  .account-page-main { width: 100%; min-height: 100svh; padding: 0 0 112px; }
+  .account-page-layout { grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .account-page-layout--mobile-hidden { display: none; }
+  .account-mobile-header { height: 124px; z-index: 1; }
+  .account-mobile-header strong { font-size: 17px; }
+  .account-mobile-overview { position: relative; z-index: 2; gap: 12px; padding-inline: 14px; margin-top: -38px; }
+  .account-mobile-profile-card { min-height: 112px; gap: 18px; padding: 16px 18px; }
+  .account-mobile-avatar { width: 76px; height: 76px; flex-basis: 76px; font-size: 28px; }
+  .account-mobile-profile-copy { gap: 6px; }
+  .account-mobile-profile-copy strong { font-size: 18px; }
+  .account-mobile-profile-copy span { font-size: 15px; }
+  .account-mobile-link { min-height: 82px; gap: 14px; padding: 15px 18px; }
+  .account-mobile-link strong { font-size: 16px; }
+  .account-mobile-link small { font-size: 14px; }
+  .account-mobile-chevron { font-size: 16px; }
+  .account-page-panel { min-height: calc(100svh - 124px); padding: 26px 20px 30px; border: 0; border-radius: 0; background: #f4f3ec; color: #202a30; }
+  .account-profile-summary { margin: 20px 0 24px; padding: 16px 18px; }
+  .account-profile-avatar { width: 62px; height: 62px; flex-basis: 62px; }
+  .account-profile-identity strong { font-size: 16px; }
+  .account-profile-identity span { font-size: 14px; }
+  .account-info-form { gap: 18px; padding: 20px; }
+  .account-info-subheading { font-size: 17px; }
+  .account-info-form label { font-size: 13px; }
+  .account-info-form input { min-height: 50px; font-size: 15px; }
+  .account-page .customer-nav-mobile-bottom { min-height: 80px; padding: 8px; }
+  .account-page .customer-nav-mobile-bottom-item { min-height: 62px; gap: 5px; font-size: 12px; }
+  .account-page .customer-nav-mobile-bottom-item svg { width: 24px; height: 24px; flex-basis: 24px; }
+  .customer-nav.customer-nav--hide-mobile-top { height: 0; padding: 0; background: transparent; box-shadow: none; pointer-events: none; }
 }

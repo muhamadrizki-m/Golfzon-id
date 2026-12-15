@@ -1,0 +1,104 @@
+.notifications-page {
+  min-height: 100svh;
+  background: #f4f3ec;
+  color: #1b282d;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.notifications-page .customer-nav,
+.notifications-page .customer-nav.is-scrolled {
+  background: #1b282d;
+}
+
+.notifications-page-main {
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 108px 0 80px;
+}
+
+.notifications-empty-state {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  padding: 32px 20px;
+  border: 1px solid #e3e6e1;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+
+.notifications-empty-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef0e5;
+  color: #1b4c3b;
+}
+
+.notifications-empty-icon svg { width: 25px; height: 25px; }
+.notifications-empty-state h2 { margin: 18px 0 7px; color: #1b282d; font-size: 18px; }
+.notifications-empty-state p { margin: 0; color: #69736f; font-size: 13px; }
+.notifications-inbox { overflow: hidden; border: 1px solid #e3e6e1; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(27 40 45 / 6%); }
+.notifications-inbox-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 25px; border-bottom: 1px solid #e8ebe6; }
+.notifications-inbox-heading p { margin: 0 0 5px; color: #587464; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.notifications-inbox-heading h1 { margin: 0; color: #1b282d; font: 750 25px/1.2 "Manrope", "DM Sans", Arial, sans-serif; }
+.notifications-inbox-heading button,.notifications-retry { padding: 9px 13px; border: 1px solid #d7dfd6; border-radius: 999px; background: #fff; color: #315843; font-size: 12px; font-weight: 700; cursor: pointer; }
+.notifications-inbox-heading button:disabled { opacity: .65; cursor: wait; }
+.notifications-list { display: grid; }
+.notification-card { position: relative; display: grid; grid-template-columns: 42px minmax(0,1fr) 8px; align-items: start; gap: 14px; padding: 20px 25px; border-bottom: 1px solid #edf0eb; }
+.notification-card:last-child { border-bottom: 0; }
+.notification-card.is-unread { background: #f7f9f4; }
+.notification-card-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #eaf0e8; color: #315843; }
+.notification-card-icon svg { width: 19px; height: 19px; }
+.notification-card-copy { min-width: 0; }
+.notification-card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.notification-card-title-row h2 { margin: 0; color: #1b282d; font-size: 14px; font-weight: 750; line-height: 1.4; }
+.notification-card-title-row time { flex: 0 0 auto; color: #77817c; font-size: 11px; }
+.notification-card-copy > p { margin: 7px 0 0; color: #5e6963; font-size: 13px; line-height: 1.6; }
+.notification-booking-code { display: inline-block; margin-top: 9px; color: #66736d; font-size: 12px; }
+.notification-booking-code strong { color: #1b4c3b; letter-spacing: .04em; }
+.notification-unread-dot { width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #52795d; }
+.notifications-inline-error { margin: 12px 25px; color: #9b3c30; font-size: 12px; }
+.notifications-retry { margin-top: 16px; }
+
+@media (max-width: 700px) {
+  .notifications-page {
+    position: relative;
+    isolation: isolate;
+    background: #f4f3ec;
+  }
+
+  .notifications-page::before {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 190px;
+    border-radius: 0 0 16px 16px;
+    background: #1b282d;
+    content: "";
+  }
+
+  .notifications-page-main {
+    position: relative;
+    z-index: 1;
+    width: calc(100% - 32px);
+    padding-top: 28px;
+    padding-bottom: 80px;
+  }
+
+  .notifications-empty-state { min-height: 250px; border-radius: 14px; }
+  .notifications-inbox { border-radius: 14px; }
+  .notifications-inbox-heading { align-items: flex-start; padding: 18px 16px; }
+  .notifications-inbox-heading h1 { font-size: 22px; }
+  .notifications-inbox-heading button { max-width: 145px; padding: 8px 10px; font-size: 10px; }
+  .notification-card { grid-template-columns: 36px minmax(0,1fr) 7px; gap: 10px; padding: 17px 14px; }
+  .notification-card-icon { width: 36px; height: 36px; }
+  .notification-card-title-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+}

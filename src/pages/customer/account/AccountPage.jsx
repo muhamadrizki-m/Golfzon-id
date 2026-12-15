@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faArrowLeft,
   faArrowRight,
   faCamera,
   faCalendarDays,
+  faChevronRight,
   faClock,
   faLocationDot,
   faReceipt,
@@ -80,31 +82,6 @@ function formatPrice(amount) {
   }).format(price);
 }
 
-function AccountNavigation({ activeSection, onSelect }) {
-  const sections = [
-    { id: "info", label: "Profile", icon: faUser },
-    { id: "history", label: "Booking History", icon: faReceipt },
-    { id: "active", label: "Active Bookings", icon: faClock },
-  ];
-
-  return (
-    <nav aria-label="Menu akun" className="account-page-menu">
-      {sections.map((section) => (
-        <button
-          aria-current={activeSection === section.id ? "page" : undefined}
-          className="account-page-menu-item"
-          key={section.id}
-          onClick={() => onSelect(section.id)}
-          type="button"
-        >
-          <FontAwesomeIcon aria-hidden="true" icon={section.icon} />
-          <span>{section.label}</span>
-        </button>
-      ))}
-    </nav>
-  );
-}
-
 function BookingRow({ booking }) {
   const paymentStatus = getPaymentStatus(booking);
 
@@ -136,8 +113,10 @@ function BookingRow({ booking }) {
 }
 
 export default function AccountPage() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const activeSection = ["info", "history", "active"].includes(searchParams.get("section"))
     ? searchParams.get("section")
     : "info";
@@ -165,7 +144,16 @@ export default function AccountPage() {
 
   useEffect(() => {
     const previousTitle = document.title;
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const previousViewportContent = viewportMeta?.content;
+    const isMobileViewport = window.matchMedia("(max-width: 700px)").matches;
     document.body.classList.add("account-page-body");
+    if (isMobileViewport) {
+      document.documentElement.classList.add("account-page-no-zoom");
+      if (viewportMeta) {
+        viewportMeta.content = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+      }
+    }
     document.title = "GOLFZON ID | Informasi Akun";
     const refreshBookings = () => setBookings(readBookings());
     window.addEventListener("storage", refreshBookings);
@@ -173,20 +161,13 @@ export default function AccountPage() {
 
     return () => {
       document.body.classList.remove("account-page-body");
+      document.documentElement.classList.remove("account-page-no-zoom");
+      if (viewportMeta && previousViewportContent) viewportMeta.content = previousViewportContent;
       document.title = previousTitle;
       window.removeEventListener("storage", refreshBookings);
       window.removeEventListener("focus", refreshBookings);
     };
   }, []);
-
-  function selectSection(section) {
-    setSavedMessage("");
-    if (section === "info") {
-      setSearchParams({}, { replace: false });
-      return;
-    }
-    setSearchParams({ section }, { replace: false });
-  }
 
   function saveProfile(event) {
     event.preventDefault();
@@ -323,15 +304,43 @@ export default function AccountPage() {
 
   return (
     <div className="account-page">
-      <NavbarDashboardCustomer />
+      <NavbarDashboardCustomer hideMobileTopBar />
       <main className="account-page-main">
-        <div className="account-page-layout">
-          <header className="account-page-heading">
-            <h1 id="account-info-title">Settings</h1>
-            <p>Manage your account preferences, personal information, and bookings.</p>
-          </header>
-          <AccountNavigation activeSection={activeSection} onSelect={selectSection} />
-
+        <div className="account-mobile-header">
+          <strong>My Account</strong>
+          {activeSection === "info" && mobileProfileOpen && (
+            <button className="account-mobile-profile-back account-mobile-profile-back--header" onClick={() => setMobileProfileOpen(false)} type="button">‹ Kembali ke akun</button>
+          )}
+        </div>
+        <Link className="account-page-back" to="/dashboard">
+          <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
+          Kembali ke Dashboard
+        </Link>
+        {activeSection === "info" && !mobileProfileOpen && (
+          <section aria-label="Ringkasan akun" className="account-mobile-overview">
+            <article className="account-mobile-profile-card">
+              <div aria-hidden="true" className="account-mobile-avatar">
+                <FontAwesomeIcon icon={faUser} />
+                {avatarUrl && <img alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} src={avatarUrl} />}
+              </div>
+              <div className="account-mobile-profile-copy">
+                <strong>{form.name || "Nama akun"}</strong>
+                <span>{form.email || user?.email || "Email"}</span>
+              </div>
+            </article>
+            <nav aria-label="Menu akun" className="account-mobile-links">
+              <button className="account-mobile-link" onClick={() => setMobileProfileOpen(true)} type="button"><span><strong>Profile Information</strong><small>Manage your personal information</small></span><FontAwesomeIcon aria-hidden="true" className="account-mobile-chevron" icon={faChevronRight} /></button>
+              <Link className="account-mobile-link" to="/"><span><strong>About Us</strong><small>Learn more about GOLFZON</small></span><FontAwesomeIcon aria-hidden="true" className="account-mobile-chevron" icon={faChevronRight} /></Link>
+              <Link className="account-mobile-link" to="/help-desk"><span><strong>Help Desk</strong><small>Find answers and support</small></span><FontAwesomeIcon aria-hidden="true" className="account-mobile-chevron" icon={faChevronRight} /></Link>
+              <Link className="account-mobile-link" to="/contact-us"><span><strong>Contact Us</strong><small>Get in touch with our team</small></span><FontAwesomeIcon aria-hidden="true" className="account-mobile-chevron" icon={faChevronRight} /></Link>
+              <button className="account-mobile-link" onClick={async () => { await logout().catch(() => {}); navigate("/", { replace: true }); }} type="button"><span><strong>Keluar</strong><small>Sign out of your account</small></span><FontAwesomeIcon aria-hidden="true" className="account-mobile-chevron" icon={faChevronRight} /></button>
+            </nav>
+          </section>
+        )}
+        {activeSection !== "info" && (
+          <button className="account-mobile-profile-back" onClick={() => { setSearchParams({ section: "info" }); setMobileProfileOpen(false); }} type="button">‹ My Account</button>
+        )}
+        <div className={`account-page-layout${activeSection === "info" && !mobileProfileOpen ? " account-page-layout--mobile-hidden" : ""}`}>
           {activeSection === "info" && (
             <section className="account-page-panel">
               <div className="account-profile-summary">
@@ -459,7 +468,7 @@ export default function AccountPage() {
                   <FontAwesomeIcon aria-hidden="true" icon={faClock} />
                   <h3>Belum ada transaksi berlangsung</h3>
                   <p>Status pembayaran booking akan tampil di sini.</p>
-                  <Link to="/booking">
+                  <Link to="/our-facility">
                     Buat booking <FontAwesomeIcon aria-hidden="true" icon={faArrowRight} />
                   </Link>
                 </div>

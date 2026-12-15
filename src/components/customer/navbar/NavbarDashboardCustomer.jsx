@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/AuthContext";
+import { API_BASE_URL } from "../../../config/api.js";
 import "../../../styles/NavbarDashboardCustomer.css";
 
 const PROFILE_STORAGE_KEY = "golfzon-user-profile";
-
 function readCustomerProfile() {
   try {
     const profile = JSON.parse(
@@ -22,7 +23,7 @@ function readCustomerProfile() {
   }
 }
 
-export default function NavbarDashboardCustomer() {
+export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const brandPath = user ? "/dashboard" : "/";
@@ -31,15 +32,19 @@ export default function NavbarDashboardCustomer() {
     { label: "Our Facility", to: "/our-facility" },
   ];
   const [isScrolled, setIsScrolled] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [profile, setProfile] = useState(readCustomerProfile);
+  const [notificationItems, setNotificationItems] = useState([]);
+  const unreadNotificationCount = notificationItems.filter((item) => !item.read_at).length;
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
-  const [supportView, setSupportView] = useState("menu");
-  const [profileNotice, setProfileNotice] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const profileRef = useRef(null);
   const notificationRef = useRef(null);
   const supportRef = useRef(null);
+  const mobileMenuRef = useRef(null);
+  const mobileBottomRef = useRef(null);
 
   useEffect(() => {
     const updateScrolledState = () => setIsScrolled(window.scrollY > 24);
@@ -54,22 +59,80 @@ export default function NavbarDashboardCustomer() {
   }, []);
 
   useEffect(() => {
-    if (!profileOpen && !notificationOpen && !supportOpen) return undefined;
+    if (!user) {
+      setNotificationItems([]);
+      return undefined;
+    }
+
+    let active = true;
+    const loadNotifications = async () => {
+      try {
+        const { data } = await axios.get(`${API_BASE_URL}/app/notifications`, {
+          timeout: 15000,
+          withCredentials: true,
+        });
+        if (active) setNotificationItems(Array.isArray(data.notifications) ? data.notifications : []);
+      } catch {
+        if (active) setNotificationItems([]);
+      }
+    };
+
+    const refreshNotifications = () => { void loadNotifications(); };
+    void loadNotifications();
+    const refreshInterval = window.setInterval(loadNotifications, 30_000);
+    window.addEventListener("focus", refreshNotifications);
+    window.addEventListener("golfzon:notifications-updated", refreshNotifications);
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+      window.removeEventListener("focus", refreshNotifications);
+      window.removeEventListener("golfzon:notifications-updated", refreshNotifications);
+    };
+  }, [user]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateKeyboardState = () => {
+      const activeElement = document.activeElement;
+      const isEditing = activeElement instanceof HTMLElement && (
+        activeElement.matches("input, textarea, select") || activeElement.isContentEditable
+      );
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const keyboardHeight = window.innerHeight - viewportHeight;
+      setKeyboardOpen(isEditing && keyboardHeight > 120);
+    };
+
+    updateKeyboardState();
+    viewport?.addEventListener("resize", updateKeyboardState);
+    viewport?.addEventListener("scroll", updateKeyboardState);
+    window.addEventListener("resize", updateKeyboardState);
+    document.addEventListener("focusin", updateKeyboardState);
+    document.addEventListener("focusout", updateKeyboardState);
+    return () => {
+      viewport?.removeEventListener("resize", updateKeyboardState);
+      viewport?.removeEventListener("scroll", updateKeyboardState);
+      window.removeEventListener("resize", updateKeyboardState);
+      document.removeEventListener("focusin", updateKeyboardState);
+      document.removeEventListener("focusout", updateKeyboardState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!profileOpen && !notificationOpen && !supportOpen && !mobileMenuOpen) return undefined;
     const closeOnOutsideClick = (event) => {
+      if (mobileMenuRef.current?.contains(event.target) || mobileBottomRef.current?.contains(event.target)) return;
       if (!profileRef.current?.contains(event.target)) setProfileOpen(false);
       if (!notificationRef.current?.contains(event.target))
         setNotificationOpen(false);
-      if (!supportRef.current?.contains(event.target)) {
-        setSupportOpen(false);
-        setSupportView("menu");
-      }
+      if (!supportRef.current?.contains(event.target)) setSupportOpen(false);
+      setMobileMenuOpen(false);
     };
     const closeOnEscape = (event) => {
       if (event.key !== "Escape") return;
       setProfileOpen(false);
       setNotificationOpen(false);
       setSupportOpen(false);
-      setSupportView("menu");
+      setMobileMenuOpen(false);
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
@@ -77,13 +140,14 @@ export default function NavbarDashboardCustomer() {
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [profileOpen, notificationOpen, supportOpen]);
+  }, [profileOpen, notificationOpen, supportOpen, mobileMenuOpen]);
 
   const profileName = user?.nama || profile?.name || "";
   const profileEmail = user?.email || profile?.email || "";
 
   return (
-    <header className={`customer-nav${isScrolled ? " is-scrolled" : ""}`}>
+    <>
+    <header className={`customer-nav${isScrolled ? " is-scrolled" : ""}${keyboardOpen ? " is-keyboard-open" : ""}${hideMobileTopBar ? " customer-nav--hide-mobile-top" : ""}`}>
       <Link
         aria-label="Golfzon ID halaman utama"
         className="customer-nav-brand"
@@ -118,7 +182,6 @@ export default function NavbarDashboardCustomer() {
             className="customer-nav-item customer-nav-support-trigger"
             onClick={() => {
               setSupportOpen((open) => !open);
-              setSupportView("menu");
               setProfileOpen(false);
               setNotificationOpen(false);
             }}
@@ -141,74 +204,28 @@ export default function NavbarDashboardCustomer() {
               className="customer-nav-support-menu"
               role="dialog"
             >
-              {supportView === "menu" ? (
-                <>
-                  <Link
-                    className="customer-nav-support-option"
-                    to="/booking#bantuan"
-                    onClick={() => setSupportOpen(false)}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="9"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                      />
-                      <path
-                        d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-.9.8-1.8 1.1-1.8 2.6M12 17h.01"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    Help Center
-                  </Link>
-                  <button
-                    className="customer-nav-support-option"
-                    onClick={() => setSupportView("contact")}
-                    type="button"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.6-.8L4 20l1.3-3.6A7.1 7.1 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M8 11h8m-8 3h5"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    Contact Us
-                  </button>
-                </>
-              ) : (
-                <div className="customer-nav-support-detail">
-                  <button
-                    className="customer-nav-support-back"
-                    onClick={() => setSupportView("menu")}
-                    type="button"
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="m14 18-6-6 6-6"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    Kembali
-                  </button>
-                  <strong>Contact Us</strong>
-                  <p>Informasi kontak support belum tersedia.</p>
-                </div>
-              )}
+              <Link
+                className="customer-nav-support-option"
+                to="/help-desk"
+                onClick={() => setSupportOpen(false)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-.9.8-1.8 1.1-1.8 2.6M12 17h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                Help Desk
+              </Link>
+              <Link
+                className="customer-nav-support-option"
+                to="/contact-us"
+                onClick={() => setSupportOpen(false)}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.6 8.6 0 0 1-3.6-.8L4 20l1.3-3.6A7.1 7.1 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                  <path d="M8 11h8m-8 3h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                Contact Us
+              </Link>
             </div>
           )}
         </div>
@@ -227,7 +244,7 @@ export default function NavbarDashboardCustomer() {
               <button
                 aria-expanded={notificationOpen}
                 aria-haspopup="dialog"
-                aria-label="Notifikasi"
+                aria-label={unreadNotificationCount ? `Notifikasi, ${unreadNotificationCount} belum dibaca` : "Notifikasi"}
                 className="customer-nav-icon-button"
                 onClick={() => {
                   setNotificationOpen((open) => !open);
@@ -235,15 +252,12 @@ export default function NavbarDashboardCustomer() {
                 }}
                 type="button"
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className="customer-nav-notification-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {unreadNotificationCount > 0 && <span aria-hidden="true" className="customer-nav-notification-badge">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+                </span>
               </button>
               {notificationOpen && (
                 <div
@@ -252,7 +266,26 @@ export default function NavbarDashboardCustomer() {
                   role="dialog"
                 >
                   <strong>Notifikasi</strong>
-                  <p>Belum ada notifikasi baru.</p>
+                  {notificationItems.length ? (
+                    <>
+                      <div className="customer-nav-notification-list">
+                        {notificationItems.slice(0, 4).map((item) => (
+                          <Link
+                            className={`customer-nav-notification-item${item.read_at ? " is-read" : ""}`}
+                            key={item.notification_uuid}
+                            onClick={() => setNotificationOpen(false)}
+                            to="/notifications"
+                          >
+                            <span>{item.title}</span>
+                            <small>{item.message}</small>
+                          </Link>
+                        ))}
+                      </div>
+                      <Link className="customer-nav-notification-all" onClick={() => setNotificationOpen(false)} to="/notifications">Lihat semua notifikasi</Link>
+                    </>
+                  ) : (
+                    <p>Belum ada notifikasi baru.</p>
+                  )}
                 </div>
               )}
             </div>
@@ -268,7 +301,6 @@ export default function NavbarDashboardCustomer() {
                 onClick={() => {
                   setProfileOpen((open) => !open);
                   setNotificationOpen(false);
-                  setProfileNotice("");
                 }}
                 type="button"
               >
@@ -342,18 +374,8 @@ export default function NavbarDashboardCustomer() {
                       </svg>
                       Informasi Akun
                     </Link>
-                    <button
-                      onClick={() => setProfileNotice("Riwayat pembayaran belum tersedia.")}
-                      type="button"
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.7" />
-                        <path d="M3 10h18M7 15h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                      </svg>
-                      Payments
-                    </button>
                     <Link
-                      to="/dashboard#upcoming-title"
+                      to="/my-booking"
                       onClick={() => setProfileOpen(false)}
                     >
                       <svg
@@ -402,17 +424,74 @@ export default function NavbarDashboardCustomer() {
                       Keluar
                     </button>
                   </div>
-                  {profileNotice && (
-                    <p className="customer-nav-profile-notice" role="status">
-                      {profileNotice}
-                    </p>
-                  )}
                 </div>
               )}
             </div>
           </>
         )}
       </div>
+
+      <div className="customer-nav-mobile" ref={mobileMenuRef}>
+        <button
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+          className="customer-nav-hamburger"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          type="button"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        {mobileMenuOpen && (
+          <nav aria-label="Menu pelanggan" className="customer-nav-mobile-menu">
+            <div className="customer-nav-mobile-menu-group">
+              <span className="customer-nav-mobile-menu-label">Navigasi</span>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/">Main</Link>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/our-facility">Our Facility</Link>
+              <span className="customer-nav-mobile-menu-label">Support</span>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/help-desk">Help Desk</Link>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/contact-us">Contact Us</Link>
+            </div>
+            <div className="customer-nav-mobile-menu-group">
+              <span className="customer-nav-mobile-menu-label">Akun</span>
+              {!user ? (
+                <Link onClick={() => setMobileMenuOpen(false)} to="/login">Masuk</Link>
+              ) : (
+                <>
+                  <Link onClick={() => setMobileMenuOpen(false)} to="/notifications">Notification</Link>
+                  <Link onClick={() => setMobileMenuOpen(false)} to="/account">Informasi Akun</Link>
+                  <Link onClick={() => setMobileMenuOpen(false)} to="/my-booking">My Booking</Link>
+                  <button onClick={async () => { await logout().catch(() => {}); setMobileMenuOpen(false); navigate("/", { replace: true }); }} type="button">Keluar</button>
+                </>
+              )}
+            </div>
+          </nav>
+        )}
+      </div>
     </header>
+
+      <nav aria-label="Navigasi mobile" className="customer-nav-mobile-bottom" ref={mobileBottomRef}>
+        <NavLink className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`} to="/our-facility">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M12 9h.01M16 9h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>Facility</span>
+        </NavLink>
+        <NavLink className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`} to="/my-booking">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.7" /><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m-3 3h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+          <span>My Booking</span>
+        </NavLink>
+        <NavLink className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`} to="/notifications">
+          <span className="customer-nav-notification-icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            {unreadNotificationCount > 0 && <span aria-hidden="true" className="customer-nav-notification-badge">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
+          </span>
+          <span>Notification</span>
+        </NavLink>
+        <NavLink className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`} to={user ? "/account" : "/login"}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" /><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+          <span>Account</span>
+        </NavLink>
+      </nav>
+    </>
   );
 }

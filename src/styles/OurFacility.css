@@ -27,6 +27,30 @@
 .facility-carousel-controls button:hover { border-color: #83d6a2; background: rgb(131 214 162 / 16%); }
 .facility-carousel-controls button:active { transform: scale(.94); box-shadow: 0 1px 4px rgb(27 40 45 / 12%); }
 .facility-room-grid { display: grid; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 18px; padding: 8px 5px 18px; }
+.facility-faq-banner { position: relative; isolation: isolate; display: flex; min-height: 208px; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden; margin: 26px 5px 8px; padding: 26px clamp(24px, 4vw, 54px); border: 1px solid rgb(210 213 194 / 24%); border-radius: 20px; background: linear-gradient(112deg, #1b282d 0%, #203936 66%, #2d5145 100%); color: #f4f3ec; text-decoration: none; box-shadow: 0 14px 34px rgb(27 40 45 / 14%); transition: transform .2s ease, box-shadow .2s ease; }
+.facility-faq-banner:hover { transform: translateY(-3px); box-shadow: 0 19px 38px rgb(27 40 45 / 20%); }
+.facility-faq-banner::after { position: absolute; z-index: -1; top: -95px; right: 6%; width: 280px; height: 280px; border: 1px solid rgb(210 213 194 / 16%); border-radius: 50%; box-shadow: 0 0 0 28px rgb(210 213 194 / 4%), 0 0 0 58px rgb(210 213 194 / 3%); content: ""; }
+.facility-faq-banner-copy { position: relative; z-index: 1; max-width: 580px; }
+.facility-faq-banner-copy h2 { margin: 0 0 7px; color: #f4f3ec; font: 750 clamp(20px, 2.4vw, 28px)/1.2 "Manrope", "DM Sans", Arial, sans-serif; letter-spacing: -.025em; }
+.facility-faq-banner-copy p { margin: 0 0 16px; color: #d3ddd5; font-size: 13px; line-height: 1.5; }
+.facility-faq-banner-copy strong { display: inline-flex; align-items: center; gap: 9px; color: #d2d5c2; font-size: 12px; font-weight: 800; }
+.facility-faq-banner-copy strong span { font-size: 19px; line-height: .7; transition: transform .2s ease; }
+.facility-faq-banner:hover .facility-faq-banner-copy strong span { transform: translateX(4px); }
+.facility-faq-banner > img { position: absolute; right: clamp(18px, 5vw, 64px); bottom: -32px; width: min(38%, 365px); max-height: 245px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 16px rgb(0 0 0 / 10%)); }
+
+@media (min-width: 761px) {
+  .facility-faq-banner {
+    width: calc(100% - 10px);
+    min-height: 224px;
+    margin: 30px 5px 8px;
+  }
+
+  .facility-faq-banner > img {
+    right: clamp(36px, 7vw, 96px);
+    width: min(35%, 390px);
+    max-height: 270px;
+  }
+}
 .facility-room-card { display: grid; box-sizing: border-box; min-width: 0; min-height: 0; grid-template-columns: 1fr; grid-template-rows: 260px 1fr; overflow: hidden; border: 1px solid #e2e5df; border-radius: 17px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 8px 24px rgb(27 40 45 / 9%); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .facility-room-card:hover { transform: translateY(-4px); border-color: #83b995; box-shadow: 0 16px 32px rgb(27 40 45 / 15%); }
 .facility-room-image { position: relative; min-height: 260px; overflow: hidden; background: #e8ebe4; }
@@ -43,6 +67,7 @@
 .facility-room-meta dt { margin: 0 0 3px; color: #718078; font-size: 10px; }
 .facility-room-meta dd { margin: 0; color: #24342d; font-size: 11px; font-weight: 750; line-height: 1.4; }
 .facility-room-meta .facility-room-price dd { color: #377249; font-size: 13px; }
+.facility-room-meta .facility-room-price dd span { display: block; font-size: 11px; line-height: 1.5; }
 .facility-room-access { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid #b7c7b8; border-radius: 999px; background: #edf2e9; color: #365342; font-size: 10px; font-weight: 650; white-space: nowrap; }
 .facility-room-access svg { width: 13px; height: 13px; }
 .facility-room-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: #2f6543; font-size: 11px; font-weight: 800; }
@@ -57,6 +82,442 @@
 .facility-total-link { z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 10px 14px; border: 1px solid rgb(119 225 151 / 55%); border-radius: 999px; color: #dff8e6; font-size: 12px; font-weight: 700; text-decoration: none; }
 .facility-total-link:hover { background: rgb(113 222 145 / 14%); }
 .our-facility-page :focus-visible { outline: 3px solid #9bf0b0; outline-offset: 3px; }
+
+.our-facility-page .customer-dashboard-hero {
+  position: relative;
+  min-height: 550px;
+  height: min(760px, 76svh);
+  overflow: hidden;
+  background: #1b282d;
+}
+
+.our-facility-page .customer-dashboard-hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(12 28 30 / 76%) 0%, rgb(12 28 30 / 32%) 52%, rgb(12 28 30 / 4%) 100%), linear-gradient(0deg, rgb(12 28 30 / 28%), transparent 45%);
+  content: "";
+}
+
+.our-facility-page .customer-dashboard-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.our-facility-page .customer-dashboard-hero-copy {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: max(7vw, calc((100vw - 1500px) / 2));
+  width: min(720px, 80%);
+  transform: translateY(-50%);
+}
+
+.our-facility-page .customer-dashboard-hero-copy h1 {
+  margin: 0;
+  color: #f4f3ec;
+  font: 800 clamp(42px, 6vw, 82px) / 0.99 "Manrope", "DM Sans", Arial, sans-serif;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.our-facility-auth-actions { display: none; }
+
+.our-facility-page .customer-marketplace-search {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(155px, 1.05fr) minmax(285px, 1.5fr) minmax(190px, 1.25fr) minmax(115px, 0.72fr) minmax(190px, 1fr) minmax(125px, 0.8fr) 142px;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 36px;
+  padding: 31px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.our-facility-page .quick-booking-heading {
+  margin: 0 0 7px;
+  color: #1b282d;
+  font: 750 clamp(24px, 2.7vw, 34px) / 1.15 "Manrope", "DM Sans", Arial, sans-serif;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.our-facility-page .quick-booking-subheading {
+  margin: 0 0 18px;
+  color: #68756e;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.our-facility-page .customer-marketplace-search::before {
+  position: absolute;
+  z-index: 0;
+  inset: 31px 0 0;
+  border: 1px solid #d8ddd5;
+  border-radius: 23px;
+  background: #fff;
+  box-shadow: 0 10px 32px rgb(27 40 45 / 9%);
+  content: "";
+}
+
+.our-facility-page .customer-marketplace-search > * {
+  position: relative;
+  z-index: 1;
+}
+
+.our-facility-page .customer-search-field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border-right: 1px solid #e2e6df;
+  color: #42554c;
+}
+
+.our-facility-page .customer-search-field--time.is-open {
+  z-index: 40;
+}
+
+.our-facility-page .customer-search-field > span {
+  position: absolute;
+  top: -24px;
+  left: 18px;
+  color: #52635a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.our-facility-page .customer-search-field > svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+}
+
+.our-facility-page .customer-search-field select,
+.our-facility-page .customer-search-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1b282d;
+  font: 600 14px "DM Sans", Arial, sans-serif;
+}
+
+.our-facility-page .customer-search-field--room-type select {
+  font-size: 13px;
+}
+
+.our-facility-page .customer-search-field input[type="number"] {
+  appearance: textfield;
+}
+
+.our-facility-page .customer-search-field input[type="number"]::-webkit-inner-spin-button,
+.our-facility-page .customer-search-field input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.our-facility-page .quick-booking-time-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1b282d;
+  cursor: pointer;
+  text-align: left;
+}
+
+.our-facility-page .quick-booking-time-trigger > svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+  color: #42554c;
+}
+
+.our-facility-page .quick-booking-time-trigger strong {
+  overflow: hidden;
+  flex: 1;
+  font: 600 14px "DM Sans", Arial, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.our-facility-page .quick-booking-time-trigger .quick-booking-time-chevron {
+  width: 15px;
+  height: 15px;
+}
+
+.our-facility-page .quick-booking-time-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid #d9ded8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgb(18 31 31 / 18%);
+  color: #1b282d;
+}
+
+.our-facility-page .quick-booking-time-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.our-facility-page .quick-booking-time-row {
+  display: grid;
+  grid-template-columns: minmax(82px, 1fr) 50px 72px 50px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.our-facility-page .customer-search-field .quick-booking-time-row > span {
+  position: static;
+  color: #263337;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.our-facility-page .quick-booking-time-row button {
+  display: grid;
+  width: 50px;
+  height: 46px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f6f6;
+  color: #0876bd;
+  font: 500 24px/1 "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.our-facility-page .quick-booking-time-row button:hover {
+  background: #e8f3fa;
+}
+
+.our-facility-page .customer-search-field .quick-booking-time-row input {
+  width: 72px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 3px;
+  border: 0;
+  border-bottom: 1px solid #cbd2d3;
+  border-radius: 0;
+  background: transparent;
+  color: #1b282d;
+  font: 500 18px "DM Sans", Arial, sans-serif;
+  text-align: center;
+}
+
+.our-facility-page .customer-search-field .quick-booking-time-row input:focus {
+  border-bottom-color: #1b282d;
+  outline: 0;
+}
+
+.our-facility-page .quick-booking-time-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.our-facility-page .quick-booking-time-actions button {
+  min-width: 92px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #1b282d;
+  color: #fff;
+  font: 700 14px "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.our-facility-page .quick-booking-time-actions button:hover {
+  background: #31464a;
+}
+
+.our-facility-page .customer-marketplace-search > button {
+  display: inline-flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 0 17px 17px 0;
+  background: #1b282d;
+  color: #f4f3ec;
+  transition: background 160ms ease;
+}
+
+.our-facility-page .customer-marketplace-search > button:hover {
+  background: #31464a;
+}
+
+.our-facility-page .customer-marketplace-search > button svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.our-facility-page .customer-marketplace-search-submit span {
+  font: 700 13px "DM Sans", Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.our-facility-page .customer-date-picker {
+  min-height: 68px;
+  justify-content: flex-start;
+  padding: 0 18px;
+}
+
+.our-facility-page .customer-date-picker:has(.customer-date-popover) {
+  z-index: 5;
+}
+
+.our-facility-page .customer-date-picker-label {
+  top: -24px;
+  color: #52635a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.our-facility-page .customer-date-picker-trigger {
+  font-size: 14px;
+}
+
+.our-facility-page .customer-marketplace-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.our-facility-page .customer-marketplace-categories button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 19px;
+  border: 1px solid #d4d9d1;
+  border-radius: 999px;
+  background: #fff;
+  color: #24342d;
+  font: 650 13px "DM Sans", Arial, sans-serif;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.our-facility-page .customer-marketplace-categories button:hover {
+  border-color: #1b282d;
+}
+
+.our-facility-page .customer-marketplace-categories button.is-active {
+  border-color: #1b282d;
+  background: #1b282d;
+  color: #f4f3ec;
+}
+
+.our-facility-page .facility-room-grid {
+  gap: 22px;
+  padding: 0 0 18px;
+}
+
+.our-facility-page .facility-room-card {
+  grid-template-rows: clamp(205px, 19vw, 270px) 1fr;
+  border-color: #e0e5dd;
+  border-radius: 18px;
+}
+
+.our-facility-page .facility-room-image,
+.our-facility-page .facility-room-image img {
+  min-height: 205px;
+}
+
+.our-facility-page .facility-room-outlet {
+  max-width: calc(100% - 28px);
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.our-facility-page .facility-room-copy {
+  padding: 20px clamp(17px, 1.8vw, 24px) 20px;
+}
+
+.our-facility-page .facility-room-details {
+  font-size: 13px;
+}
+
+.our-facility-page .facility-room-meta {
+  margin-top: auto;
+}
+
+@media (min-width: 761px) and (max-width: 1300px) {
+  .our-facility-page .customer-marketplace-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 0;
+  }
+
+  .our-facility-page .customer-marketplace-search::before {
+    inset: 0;
+  }
+
+  .our-facility-page .customer-search-field,
+  .our-facility-page .customer-date-picker {
+    min-height: 84px;
+    padding: 25px 12px 8px;
+    border-bottom: 1px solid #e2e6df;
+  }
+
+  .our-facility-page .customer-search-field > span,
+  .our-facility-page .customer-date-picker-label {
+    top: 8px;
+    left: 12px;
+    font-size: 11px;
+  }
+
+  .our-facility-page .customer-date-picker {
+    justify-content: flex-start;
+  }
+
+  .our-facility-page .customer-marketplace-search > :nth-child(3n) {
+    border-right: 0;
+  }
+
+  .our-facility-page .customer-marketplace-search > :nth-child(1),
+  .our-facility-page .customer-marketplace-search > :nth-child(2),
+  .our-facility-page .customer-marketplace-search > :nth-child(3) {
+    border-bottom: 1px solid #d8ddd5;
+  }
+
+  .our-facility-page .customer-marketplace-search > :nth-child(6) {
+    border-right: 0;
+  }
+
+  .our-facility-page .customer-marketplace-search-submit {
+    grid-column: 1 / -1;
+    min-height: 54px !important;
+    border-top: 1px solid #e2e6df;
+    border-radius: 0 0 17px 17px !important;
+  }
+}
 
 @media (max-width: 760px) {
   .our-facility-main { width: 100%; margin-top: -68px; padding: 30px 4px 38px; border-radius: 28px 28px 0 0; }
@@ -75,6 +536,189 @@
   .facility-total-copy span { display: block; max-width: 230px; font-size: 10px; }
   .facility-total-ball { display: none; }
   .facility-total-link { padding: 8px; font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .our-facility-page .customer-dashboard-hero {
+    min-height: 410px;
+    height: 54svh;
+    background: #152326;
+  }
+
+  .our-facility-page .customer-dashboard-hero-image {
+    object-position: center 48%;
+  }
+
+  .our-facility-page .customer-dashboard-hero::after {
+    background: linear-gradient(90deg, rgb(8 18 19 / 88%), rgb(8 18 19 / 48%) 62%, rgb(8 18 19 / 14%)), linear-gradient(0deg, rgb(8 18 19 / 38%), transparent 60%);
+  }
+
+  .our-facility-page .our-facility-main {
+    margin-top: -42px;
+    padding: 45px 20px 58px;
+    border-radius: 27px 27px 0 0;
+    background: #f4f3ec;
+  }
+
+  .our-facility-page .our-facility-search-wrap {
+    display: none;
+  }
+
+  .our-facility-auth-actions {
+    position: absolute;
+    z-index: 2;
+    top: 14px;
+    left: 24px;
+    display: flex;
+    width: min(100%, 360px);
+    max-width: calc(100% - 48px);
+    gap: 12px;
+  }
+
+  .our-facility-auth-actions a {
+    display: grid;
+    min-height: 46px;
+    flex: 1;
+    place-items: center;
+    border: 1px solid #46b4ed;
+    border-radius: 8px;
+    font: 700 14px "DM Sans", Arial, sans-serif;
+    text-decoration: none;
+  }
+
+  .our-facility-auth-actions a.our-facility-auth-login { border-color: #1b282d; background: #1b282d; color: #f4f3ec; }
+  .our-facility-auth-actions a.our-facility-auth-register { border-color: #1b282d; background: #f4f3ec; color: #1b282d; }
+
+  .our-facility-page .customer-marketplace-search {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding-top: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .our-facility-page .quick-booking-heading {
+    margin-bottom: 16px;
+  }
+
+  .our-facility-page .customer-marketplace-search::before {
+    inset: 0;
+    border-radius: 16px;
+  }
+
+  .our-facility-page .customer-search-field,
+  .our-facility-page .customer-date-picker {
+    min-height: 74px;
+    padding: 24px 12px 8px;
+    border-right: 1px solid #e2e6df;
+    border-bottom: 1px solid #e2e6df;
+  }
+
+  .our-facility-page .quick-booking-time-popover {
+    right: auto;
+    left: 0;
+    width: min(360px, calc(100vw - 32px));
+  }
+
+  .our-facility-page .customer-search-field > span,
+  .our-facility-page .customer-date-picker-label {
+    top: 8px;
+    left: 12px;
+    font-size: 10px;
+  }
+
+  .our-facility-page .customer-date-picker {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .our-facility-page .customer-date-picker-trigger > svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .our-facility-page .customer-marketplace-search > button {
+    min-height: 54px;
+    grid-column: 1 / -1;
+    border-radius: 0 0 15px 15px;
+  }
+
+  .our-facility-page .facility-room-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 8px 12px 18px 5px;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .our-facility-page .facility-room-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .our-facility-page .facility-room-card {
+    flex: 0 0 min(74%, 300px);
+    scroll-snap-align: start;
+    grid-template-rows: 160px 1fr;
+  }
+
+  .facility-faq-banner { min-height: 156px; margin: 15px 0 0; padding: 16px; border-radius: 16px; }
+  .facility-faq-banner-copy { max-width: 68%; }
+  .facility-faq-banner-copy h2 { font-size: 19px; }
+  .facility-faq-banner-copy p { max-width: 240px; font-size: 11px; }
+  .facility-faq-banner > img { right: -12px; bottom: -8px; width: 40%; max-height: 122px; }
+
+  .our-facility-page .facility-room-image,
+  .our-facility-page .facility-room-image img {
+    min-height: 160px;
+  }
+}
+
+@media (max-width: 520px) {
+  .our-facility-page .customer-marketplace-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .our-facility-page .customer-search-field,
+  .our-facility-page .customer-date-picker {
+    gap: 7px;
+    padding-right: 8px;
+    padding-left: 8px;
+    border-right: 0;
+  }
+
+  .our-facility-page .customer-search-field select,
+  .our-facility-page .customer-search-field input,
+  .our-facility-page .customer-date-picker-trigger {
+    font-size: 12px;
+  }
+
+  .our-facility-page .customer-marketplace-search > :nth-child(odd):not(:last-child) {
+    border-right: 1px solid #e2e6df;
+  }
+
+  .our-facility-page .customer-marketplace-search > .customer-date-picker {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  .our-facility-page .customer-marketplace-search-submit {
+    grid-column: 1 / -1;
+  }
+
+  .our-facility-page .facility-room-card {
+    grid-template-rows: 160px 1fr;
+  }
+
+  .our-facility-page .facility-room-image,
+  .our-facility-page .facility-room-image img {
+    min-height: 160px;
+  }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {

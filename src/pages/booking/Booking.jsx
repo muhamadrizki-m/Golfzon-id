@@ -3,14 +3,13 @@ import axios from "axios";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
+import { API_BASE_URL } from "../../config/api.js";
+import { BOOKING_TIME_SLOTS } from "../../utils/bookingTimes.js";
+import "../../styles/Login.css";
 import "../../styles/Booking.css";
 
 const STORAGE_KEY = "goldzon-demo-bookings-v1";
-const API_URL = (
-  import.meta.env.VITE_API_BASE_URL
-  || import.meta.env.VITE_API_URL
-  || "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+const API_URL = API_BASE_URL;
 const paymentApi = axios.create({ baseURL: API_URL, timeout: 20000, withCredentials: true });
 const PENDING_PAYMENT_KEY = "golfzon-pending-qris-v1";
 const FACILITY_IMAGES = new Set([
@@ -18,32 +17,21 @@ const FACILITY_IMAGES = new Set([
   "/golfzon-lounge.webp",
   "/dashboard-golf-hero.png",
 ]);
-const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
-
-// Sample data for the UI prototype. Replace it with the room and price list
-// approved by Golfzon before connecting this page to customers.
-const ROOMS = [
-  {
-    id: "room-premium",
-    name: "Premium Room",
-    typeLabel: "Private Room",
-    capacityLabel: "Maksimal 4 orang",
-    amenities: ["Golf Simulator", "AC", "Private Lounge"],
-    hourlyRate: 150000,
-  },
-];
+const SLOTS = BOOKING_TIME_SLOTS;
 
 const VENUES = [
   {
     id: "wijaya",
     name: "Golfzon Wijaya",
     location: "Melawai · Kebayoran Baru",
+    address: "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
     hours: "Every day 6:00 AM–11:00 PM",
   },
   {
     id: "ritz-carlton",
     name: "Golfzon Ritz-Carlton",
     location: "Mega Kuningan · South Jakarta",
+    address: "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
     hours: "Every day 6:00 AM–11:00 PM",
   },
 ];
@@ -59,6 +47,12 @@ function getJakartaDate() {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+function getPriceDayType(date) {
+  const [year, month, day] = date.split("-").map(Number);
+  const dayOfWeek = new Date(year, month - 1, day).getDay();
+  return dayOfWeek === 0 || dayOfWeek === 6 ? "weekend" : "weekday";
+}
+
 function readBookings() {
   try {
     const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
@@ -66,11 +60,6 @@ function readBookings() {
   } catch {
     return [];
   }
-}
-
-function isUnsuccessfulBooking(booking) {
-  const status = String(booking.paymentStatus || "").toLowerCase();
-  return status.includes("fail") || status.includes("cancel") || status.includes("expir");
 }
 
 function saveBookingStatus(booking, paymentStatus) {
@@ -148,7 +137,12 @@ function QrisPaymentPage({ payment, onReturn }) {
     (payment.booking_status || "PENDING").toLowerCase(),
   );
   const [isCancelling, setIsCancelling] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showCancelledModal, setShowCancelledModal] = useState(false);
+  const [isSuccessModalClosing, setIsSuccessModalClosing] = useState(false);
   const [statusMessage, setStatusMessage] = useState("Memeriksa pembayaran secara otomatis.");
+  const successModalShown = useRef(false);
+  const successModalCloseTimer = useRef(null);
   const [now, setNow] = useState(Date.now());
   const expiresAt = payment.expiry_time ? Date.parse(payment.expiry_time) : payment.expires_at_client;
   const remainingSeconds = Number.isFinite(expiresAt) ? Math.max(0, Math.floor((expiresAt - now) / 1000)) : 0;
@@ -175,6 +169,11 @@ function QrisPaymentPage({ payment, onReturn }) {
         const normalizedBookingStatus = String(result.booking_status || "PENDING").toLowerCase();
         setBookingStatus(normalizedBookingStatus);
         if (normalizedStatus === "PAID") {
+          if (!successModalShown.current) {
+            successModalShown.current = true;
+            setShowSuccessModal(true);
+            window.dispatchEvent(new Event("golfzon:notifications-updated"));
+          }
           settled = ["cancelled", "completed", "no_show"].includes(normalizedBookingStatus);
           const currentBookings = readBookings();
           const updatedBooking = {
@@ -231,6 +230,17 @@ function QrisPaymentPage({ payment, onReturn }) {
     };
   }, [payment.order_id, payment.transaction_id, payment.booking]);
 
+  useEffect(() => () => window.clearTimeout(successModalCloseTimer.current), []);
+
+  function closeSuccessModal() {
+    if (isSuccessModalClosing) return;
+    setIsSuccessModalClosing(true);
+    successModalCloseTimer.current = window.setTimeout(() => {
+      setShowSuccessModal(false);
+      setIsSuccessModalClosing(false);
+    }, 230);
+  }
+
   async function handleCancelBooking() {
     if (!window.confirm("Batalkan booking ini? Pembayaran yang sudah berhasil tidak otomatis dikembalikan.")) return;
     setIsCancelling(true);
@@ -241,6 +251,8 @@ function QrisPaymentPage({ payment, onReturn }) {
       setPaymentStatus(String(result.payment_status || "UNPAID").toLowerCase());
       setBookingStatus(String(result.booking_status || "CANCELLED").toLowerCase());
       setStatusMessage(result.message || "Booking dibatalkan.");
+      setShowCancelledModal(true);
+      window.dispatchEvent(new Event("golfzon:notifications-updated"));
       window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
       const nextBookings = readBookings().map((booking) => booking.orderId === payment.order_id
         ? { ...booking, bookingStatus: "cancelled" }
@@ -260,12 +272,6 @@ function QrisPaymentPage({ payment, onReturn }) {
     <div className="booking-page">
       <NavbarDashboardCustomer />
       <main className="qris-page">
-        <header className="qris-page-heading">
-          <span>PEMBAYARAN QRIS</span>
-          <h1>{bookingIsCancelled ? "Booking dibatalkan" : bookingIsNoShow ? "Booking no-show" : bookingStatus === "completed" ? "Check-in selesai" : paymentStatus === "paid" ? "Pembayaran berhasil" : paymentStatus === "expired" ? "QRIS kedaluwarsa" : paymentStatus === "cancelled" ? "Pembayaran dibatalkan" : paymentStatus === "failed" ? "Pembayaran gagal" : "Scan untuk membayar"}</h1>
-          <p>{bookingIsCancelled ? "Status pembayaran tetap ditampilkan terpisah dari status booking." : bookingIsNoShow ? "Pembayaran sudah diterima, tetapi check-in tidak tercatat sampai jam bermain dimulai." : bookingStatus === "completed" ? "Check-in sudah tercatat untuk booking ini." : paymentStatus === "paid" ? "Booking kamu sudah dibayar dan menunggu check-in." : paymentStatus === "expired" ? "Booking dibatalkan karena batas waktu pembayaran habis." : "Gunakan aplikasi bank atau dompet digital yang mendukung QRIS."}</p>
-        </header>
-
         <div className="qris-checkout-layout">
           <section aria-label="QRIS payment" className={`qris-code-card is-${paymentStatus}`}>
             {paymentStatus === "paid" ? (
@@ -311,6 +317,59 @@ function QrisPaymentPage({ payment, onReturn }) {
           </aside>
         </div>
       </main>
+      {showSuccessModal && (
+        <div
+          className={`auth-popup-backdrop qris-success-backdrop${isSuccessModalClosing ? " is-closing" : ""}`}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeSuccessModal();
+          }}
+        >
+          <section
+            aria-labelledby="qris-success-title"
+            aria-modal="true"
+            className="auth-popup auth-popup--login qris-success-dialog"
+            role="dialog"
+          >
+            <header className="auth-popup-header auth-popup-header--login qris-success-header">
+              <h1 id="qris-success-title">Yay! Pembayaran<br />Berhasil!</h1>
+              <img alt="" aria-hidden="true" className="qris-success-art" src="/booking-payment-success.png" />
+            </header>
+            <div className="auth-popup-content auth-popup-content--login qris-success-content">
+              <div aria-hidden="true" className="qris-success-mark">✓</div>
+              <p className="qris-success-message">
+                Booking kamu berhasil dikonfirmasi. Simpan kode booking ini dan tunjukkan kepada kasir saat check-in.
+              </p>
+              <div className="qris-success-booking-code">
+                <span>KODE BOOKING</span>
+                <strong>{payment.booking_code || payment.booking?.bookingCode || payment.booking?.booking_code || "Lihat di My Booking"}</strong>
+              </div>
+              <p className="qris-success-total">Total pembayaran <strong>{formatPrice(payment.amount)}</strong></p>
+              <button className="login-submit" onClick={closeSuccessModal} type="button">Selesai</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {showCancelledModal && (
+        <div className="auth-popup-backdrop qris-success-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setShowCancelledModal(false);
+        }}>
+          <section
+            aria-labelledby="qris-cancelled-title"
+            aria-modal="true"
+            className="auth-popup auth-popup--login qris-success-dialog qris-cancelled-dialog"
+            role="dialog"
+          >
+            <header className="auth-popup-header auth-popup-header--login qris-cancelled-header">
+              <h1 id="qris-cancelled-title">Yah, booking kamu berhasil dibatalkan.</h1>
+            </header>
+            <div className="auth-popup-content auth-popup-content--login qris-success-content qris-cancelled-content">
+              <p>Mungkin kali ini kita belum berjodoh. Tenang, GOLFZON akan selalu menantikan kedatanganmu. Sampai jumpa di sesi berikutnya!</p>
+              <button className="login-submit" onClick={() => setShowCancelledModal(false)} type="button">Mengerti</button>
+              <button className="qris-cancelled-book-again" onClick={onReturn} type="button">Cari jadwal lain</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
@@ -326,6 +385,7 @@ function BookingPage() {
     : today;
   const requestedSlot = searchParams.get("slot");
   const requestedPlayers = Number(searchParams.get("players"));
+  const requestedDuration = Number(searchParams.get("duration"));
   const requestedLocation = searchParams.get("location") || "";
   const cardVenue = /wijaya/i.test(requestedLocation)
     ? VENUES.find((venue) => venue.id === "wijaya")
@@ -337,41 +397,81 @@ function BookingPage() {
     || VENUES[0];
   const requestedRoomName = searchParams.get("room");
   const requestedRoomAccess = searchParams.get("access");
+  const requestedRoom = requestedRoomName
+    ? {
+        id: `requested-${requestedRoomName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name: requestedRoomName,
+        typeLabel: requestedRoomAccess || "",
+      }
+    : null;
   const requestedRoomImage = searchParams.get("image");
   const selectedRoomImage = FACILITY_IMAGES.has(requestedRoomImage)
     ? requestedRoomImage
     : "/golfzon-lounge.webp";
   const accountName = user?.nama || user?.name || user?.full_name || "";
   const accountEmail = user?.email || "";
-  const initialPlayers = Number.isInteger(requestedPlayers) && requestedPlayers > 0
+  const initialPlayers = Number.isInteger(requestedPlayers) && requestedPlayers > 0 && requestedPlayers <= 6
     ? requestedPlayers
     : 2;
+  const initialDuration = Number.isInteger(requestedDuration) && requestedDuration >= 1 && requestedDuration <= 12
+    ? requestedDuration
+    : 1;
   const [date, setDate] = useState(initialDate);
   const [players, setPlayers] = useState(initialPlayers);
-  const equipmentType = requestedRoomName || "Vision Standar";
-  const [duration, setDuration] = useState(1);
-  const [durationInput, setDurationInput] = useState("1 hour");
+  const [duration, setDuration] = useState(initialDuration);
+  const [durationInput, setDurationInput] = useState(`${initialDuration} ${initialDuration === 1 ? "hour" : "hours"}`);
   const selectedVenue = initialVenue;
-  const [bookings, setBookings] = useState(readBookings);
+  const [facilityOfferings, setFacilityOfferings] = useState([]);
+  const [pricingLoading, setPricingLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
   const [pendingPayment, setPendingPayment] = useState(() => readPendingPayment() || location.state?.payment || null);
   const [selection, setSelection] = useState(() => {
     if (!SLOTS.includes(requestedSlot)) return null;
     if (new Date(`${initialDate}T${requestedSlot}:00+07:00`).getTime() <= Date.now()) return null;
-    const exists = readBookings().some(
-      (booking) => !isUnsuccessfulBooking(booking)
-        && booking.roomId === ROOMS[0].id
-        && booking.date === initialDate
-        && booking.slot === requestedSlot
-        && (booking.venueId || VENUES[0].id) === initialVenue.id,
-    );
-    return exists ? null : { room: ROOMS[0], slot: requestedSlot, date: initialDate, venue: initialVenue };
+    if (!requestedRoom || !requestedRoomAccess) return null;
+    return { room: requestedRoom, slot: requestedSlot, date: initialDate, venue: initialVenue };
   });
-  const estimatedTotal = duration === "" ? null : ROOMS[0].hourlyRate * duration;
+  const venueOfferings = facilityOfferings.filter((offering) => {
+    const matchesOutlet = selectedVenue.id === "wijaya"
+      ? /wijaya/i.test(offering.outlet_name)
+      : /kuningan|ritz-carlton/i.test(offering.outlet_name);
+    return matchesOutlet;
+  });
+  const selectedOffering = venueOfferings.find((offering) =>
+    (!requestedRoomName || offering.equipment_type_name === requestedRoomName)
+    && (!requestedRoomAccess || offering.room_type_name === requestedRoomAccess),
+  ) || (!requestedRoomName && !requestedRoomAccess ? venueOfferings[0] : null) || null;
+  const databaseRoom = selectedOffering
+    ? {
+        id: selectedOffering.offering_uuid,
+        name: selectedOffering.equipment_type_name,
+        typeLabel: selectedOffering.room_type_name,
+      }
+    : null;
+  const requestedRoomResolved = requestedRoom
+    ? { ...requestedRoom, typeLabel: requestedRoom.typeLabel || databaseRoom?.typeLabel || "" }
+    : null;
+  const activeRoom = selection?.room || requestedRoomResolved || databaseRoom;
+  const roomForDetails = selection?.room || activeRoom;
+  const equipmentType = roomForDetails?.name || "";
+  const priceDayType = getPriceDayType(date);
+  const hourlyPrice = Number(
+    selectedOffering?.prices?.[priceDayType] ?? selectedOffering?.prices?.all_day,
+  );
+  const hasHourlyPrice = Number.isSafeInteger(hourlyPrice) && hourlyPrice > 0;
+  const estimatedTotal = duration === "" || !hasHourlyPrice ? null : hourlyPrice * duration;
+  const priceDisplay = estimatedTotal === null
+    ? pricingLoading ? "Loading price..." : "Price unavailable"
+    : formatPrice(estimatedTotal);
+  const selectedRoomName = roomForDetails?.name || "";
+  const selectedRoomType = roomForDetails?.typeLabel || "";
   const [customerName, setCustomerName] = useState(accountName);
   const customerNameEdited = useRef(false);
   const [customerPhone, setCustomerPhone] = useState("");
   const [message, setMessage] = useState(null);
+  const [availabilityDialog, setAvailabilityDialog] = useState(null);
+  const [checkingSlot, setCheckingSlot] = useState(false);
+  const availabilityCheckRef = useRef(0);
 
   useEffect(() => {
     if (!customerNameEdited.current && !customerName && accountName) setCustomerName(accountName);
@@ -388,72 +488,111 @@ function BookingPage() {
   }, []);
 
   useEffect(() => {
-    setBookings(readBookings());
+    let active = true;
+    paymentApi.get("/app/facility/offerings")
+      .then(({ data }) => {
+        if (active) setFacilityOfferings(Array.isArray(data.offerings) ? data.offerings : []);
+      })
+      .catch(() => {
+        if (active) setFacilityOfferings([]);
+      })
+      .finally(() => {
+        if (active) setPricingLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (location.pathname === "/booking/payment" && !pendingPayment) {
+    if (location.pathname.startsWith("/booking/payment/") && !pendingPayment) {
       navigate("/booking", { replace: true });
     }
   }, [location.pathname, navigate, pendingPayment]);
-
-  useEffect(() => {
-    function onStorage(event) {
-      if (event.key === STORAGE_KEY) setBookings(readBookings());
-    }
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
-
-  const visibleRooms = requestedRoomName
-    ? ROOMS.map((room) => ({
-        ...room,
-        id: `${room.id}-${requestedRoomName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-        name: requestedRoomName,
-        typeLabel: requestedRoomAccess || room.typeLabel,
-        amenities: requestedLocation
-          ? [...room.amenities, requestedLocation]
-          : room.amenities,
-      }))
-    : ROOMS;
-
-  function isBooked(
-    roomId,
-    slot,
-    bookingDate = date,
-    currentBookings = bookings,
-    venueId = selectedVenue.id,
-  ) {
-    const requestedStart = Number(slot.slice(0, 2));
-    return currentBookings.some(
-      (booking) => {
-        if (
-          isUnsuccessfulBooking(booking)
-          || ["cancelled", "no_show"].includes(String(booking.bookingStatus || "").toLowerCase())
-          || booking.roomId !== roomId
-          || booking.date !== bookingDate
-          || (booking.venueId || VENUES[0].id) !== venueId
-        ) return false;
-
-        const bookingStart = Number(String(booking.slot).slice(0, 2));
-        const bookingEnd = bookingStart + Math.max(1, Number(booking.duration) || 1);
-        return requestedStart >= bookingStart && requestedStart < bookingEnd;
-      },
-    );
-  }
 
   function isPast(slot, bookingDate = date) {
     return new Date(`${bookingDate}T${slot}:00+07:00`).getTime() <= Date.now();
   }
 
+  async function checkSlotAvailability(room, slot, bookingDate = date) {
+    const { data } = await paymentApi.get("/app/booking/availability", {
+      params: {
+        venue_id: selectedVenue.id,
+        room_type_name: room.typeLabel,
+        equipment_type_name: room.name,
+        play_date: bookingDate,
+        start_time: slot,
+        duration_hours: duration || 1,
+      },
+    });
+    return data;
+  }
+
+  function openFullRoomDialog(room, slot) {
+    setAvailabilityDialog({
+      title: "Room sudah penuh",
+      message: `${room.typeLabel} | ${room.name} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe room lain.`,
+    });
+  }
+
+  useEffect(() => {
+    if (!SLOTS.includes(requestedSlot) || !activeRoom || isPast(requestedSlot, initialDate)) return undefined;
+    let active = true;
+    const checkId = ++availabilityCheckRef.current;
+    const room = activeRoom;
+    setCheckingSlot(true);
+    checkSlotAvailability(room, requestedSlot, initialDate)
+      .then((result) => {
+        if (!active || checkId !== availabilityCheckRef.current) return;
+        if (!result.available) {
+          setSelection(null);
+          openFullRoomDialog(room, requestedSlot);
+        } else if (!selection) {
+          setSelection({ room, slot: requestedSlot, date: initialDate, venue: initialVenue });
+        }
+      })
+      .catch(() => {
+        if (active && checkId === availabilityCheckRef.current) {
+          showMessage("Ketersediaan slot belum bisa diperiksa. Coba pilih jam lagi sebentar.", "error");
+        }
+      })
+      .finally(() => {
+        if (active && checkId === availabilityCheckRef.current) setCheckingSlot(false);
+      });
+    return () => { active = false; };
+  }, [activeRoom?.id, activeRoom?.typeLabel]);
+
+  useEffect(() => {
+    if (!availabilityDialog) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [availabilityDialog]);
+
   function showMessage(text, type) {
     setMessage({ text, type });
   }
 
-  function selectSlot(room, slot) {
-    if (isBooked(room.id, slot) || isPast(slot)) return;
-    setSelection({ room, slot, date, venue: selectedVenue });
+  async function selectSlot(room, slot) {
+    if (isPast(slot)) return;
+    const checkId = ++availabilityCheckRef.current;
+    setCheckingSlot(true);
     setMessage(null);
+    try {
+      const result = await checkSlotAvailability(room, slot, date);
+      if (checkId !== availabilityCheckRef.current) return;
+      if (!result.available) {
+        setSelection(null);
+        openFullRoomDialog(room, slot);
+        return;
+      }
+      setAvailabilityDialog(null);
+      setSelection({ room, slot, date, venue: selectedVenue });
+    } catch {
+      if (checkId === availabilityCheckRef.current) {
+        showMessage("Ketersediaan slot belum bisa diperiksa. Coba lagi sebentar.", "error");
+      }
+    } finally {
+      if (checkId === availabilityCheckRef.current) setCheckingSlot(false);
+    }
   }
 
   function handleDurationChange(event) {
@@ -492,6 +631,9 @@ function BookingPage() {
   }
 
   function handleDateChange(event) {
+    availabilityCheckRef.current += 1;
+    setCheckingSlot(false);
+    setAvailabilityDialog(null);
     setDate(event.target.value);
     setSelection(null);
     setDuration(1);
@@ -500,6 +642,15 @@ function BookingPage() {
 
   async function handleBooking(event) {
     event.preventDefault();
+
+    if (pricingLoading) {
+      showMessage("Harga booking sedang dimuat. Coba lagi sebentar.", "error");
+      return;
+    }
+    if (estimatedTotal === null) {
+      showMessage("Harga untuk pilihan room ini belum tersedia.", "error");
+      return;
+    }
 
     if (!selection) {
       showMessage("Pilih ruangan dan slot waktu terlebih dahulu.", "error");
@@ -512,19 +663,11 @@ function BookingPage() {
       return;
     }
 
-    const latestBookings = readBookings();
-    if (isBooked(selection.room.id, selection.slot, selection.date, latestBookings)) {
-      setBookings(latestBookings);
-      setSelection(null);
-      showMessage("Slot ini baru saja dipesan. Silakan pilih waktu lain.", "error");
-      return;
-    }
-
     const orderId = `GZ-${Date.now()}`;
     const booking = {
       orderId,
       roomId: selection.room.id,
-      room: selection.room.name,
+      room: [selection.room.typeLabel, selection.room.name].filter(Boolean).join(" | "),
       venueId: selectedVenue.id,
       venue: selectedVenue.name,
       date: selection.date,
@@ -561,23 +704,32 @@ function BookingPage() {
         throw new Error(result.message || "Gagal membuat pembayaran QRIS.");
       }
 
+      const finalAmount = Number(result.gross_amount) || estimatedTotal;
+      const confirmedBooking = { ...booking, amount: finalAmount };
       const payment = {
         ...result,
-        amount: estimatedTotal,
-        booking,
+        amount: finalAmount,
+        booking: confirmedBooking,
         expires_at_client: Date.now() + 30 * 60 * 1000,
       };
+      const paymentRoute = `/booking/payment/${encodeURIComponent(payment.payment_uid)}`;
       setPendingPayment(payment);
       try {
         window.sessionStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(payment));
       } catch {
-        navigate("/booking/payment", { state: { payment } });
+        navigate(paymentRoute, { state: { payment } });
         setIsPaying(false);
         return;
       }
-      navigate("/booking/payment");
+      navigate(paymentRoute);
       setIsPaying(false);
     } catch (error) {
+      if (error.response?.status === 409 && error.response?.data?.code === "SLOT_FULL") {
+        setSelection(null);
+        openFullRoomDialog(selection.room, selection.slot);
+        setIsPaying(false);
+        return;
+      }
       showMessage(getPaymentError(error, "Terjadi kesalahan saat membuat pembayaran QRIS."), "error");
       setIsPaying(false);
     }
@@ -589,7 +741,7 @@ function BookingPage() {
     navigate("/booking");
   }
 
-  if (location.pathname === "/booking/payment" && pendingPayment) {
+  if (location.pathname.startsWith("/booking/payment/") && pendingPayment) {
     return <QrisPaymentPage onReturn={returnToBooking} payment={pendingPayment} />;
   }
   return (
@@ -662,22 +814,20 @@ function BookingPage() {
                   <span id="booking-time-label">Start time</span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.map((slot) => {
-                      const booked = isBooked(ROOMS[0].id, slot);
-                      const past = !booked && isPast(slot);
-                      const unavailable = booked || past;
+                      const past = isPast(slot);
                       const selected = selection?.slot === slot;
                       return (
                         <button
-                          aria-label={`${slot} WIB${booked ? ", booked" : past ? ", passed" : ""}`}
+                          aria-label={`${slot} WIB${past ? ", passed" : ""}`}
                           aria-pressed={selected}
                           className={`booking-time-option${selected ? " is-selected" : ""}`}
                           key={slot}
-                          disabled={unavailable}
-                          onClick={() => selectSlot(ROOMS[0], slot)}
+                          disabled={past || checkingSlot || !activeRoom}
+                          onClick={() => selectSlot(activeRoom, slot)}
                           type="button"
                         >
                           <span>{slot}</span>
-                          <small>{booked ? "Booked" : past ? "Passed" : "WIB"}</small>
+                          <small>{past ? "Passed" : "WIB"}</small>
                         </button>
                       );
                     })}
@@ -702,7 +852,7 @@ function BookingPage() {
                 <label className="booking-field">
                   <span>Players</span>
                   <select onChange={(event) => setPlayers(Number(event.target.value))} value={players}>
-                    {[1, 2, 3, 4].map((count) => (
+                    {[1, 2, 3, 4, 5, 6].map((count) => (
                       <option key={count} value={count}>{count}</option>
                     ))}
                   </select>
@@ -767,17 +917,19 @@ function BookingPage() {
           </form>
 
           <aside aria-labelledby="venue-panel-title" className="booking-venue-card">
-            <img
-              alt={`${selection?.room.typeLabel || requestedRoomAccess || ROOMS[0].typeLabel} ${selection?.room.name || requestedRoomName || ROOMS[0].name}`}
-              className="booking-venue-photo"
-              src={selectedRoomImage}
-            />
-            <p className="booking-room-kicker">SIMULATOR INDOOR</p>
-            <h2 id="venue-panel-title">
-              {selection?.room.typeLabel || requestedRoomAccess || ROOMS[0].typeLabel}
-              {" | "}
-              {selection?.room.name || requestedRoomName || ROOMS[0].name}
-            </h2>
+            <div className="booking-venue-summary">
+              <img
+                alt={`${selectedRoomType} ${selectedRoomName}`.trim()}
+                className="booking-venue-photo"
+                src={selectedRoomImage}
+              />
+              <p className="booking-room-kicker">SIMULATOR INDOOR</p>
+              <h2 id="venue-panel-title">
+                {selectedRoomType || (pricingLoading ? "Loading room…" : "Room unavailable")}
+                {selectedRoomName ? ` | ${selectedRoomName}` : ""}
+              </h2>
+              <p className="booking-venue-address">{selectedVenue.address}</p>
+            </div>
             <section aria-label="Price details" className="booking-notes">
               <div className="booking-price-heading">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -792,10 +944,10 @@ function BookingPage() {
               <div className="booking-price-lines">
                 <div className="booking-price-row">
                   <span>Room Price</span>
-                  <strong>{estimatedTotal === null ? "—" : formatPrice(estimatedTotal)}</strong>
+                  <strong>{priceDisplay}</strong>
                 </div>
                 <p className="booking-price-description">
-                  (1x) {ROOMS[0].name} ({duration} {duration === 1 ? "hour" : "hours"})
+                  (1x) {selectedRoomType || "Room"}{selectedRoomName ? ` | ${selectedRoomName}` : ""} ({duration} {duration === 1 ? "hour" : "hours"})
                 </p>
                 <div className="booking-price-row">
                   <span>Taxes and Fees</span>
@@ -807,10 +959,10 @@ function BookingPage() {
                   <strong>Total</strong>
                   <span>1 room, {duration} {duration === 1 ? "hour" : "hours"}</span>
                 </div>
-                <strong>{estimatedTotal === null ? "—" : formatPrice(estimatedTotal)}</strong>
+                <strong>{priceDisplay}</strong>
               </div>
-              <button className="booking-price-continue" disabled={isPaying} form="booking-form" type="submit">
-                {isPaying ? "Creating QRIS..." : "Continue to QRIS"}
+              <button className="booking-price-continue" disabled={isPaying || pricingLoading || estimatedTotal === null} form="booking-form" type="submit">
+                {isPaying ? "Creating QRIS..." : pricingLoading ? "Loading price..." : "Continue to QRIS"}
               </button>
               <p className="booking-price-terms">
                 Payment is made in full by QRIS. The status will update automatically after Midtrans confirms it.
@@ -818,8 +970,41 @@ function BookingPage() {
             </section>
           </aside>
         </div>
-
       </div>
+      {availabilityDialog && (
+        <div
+          className="auth-popup-backdrop booking-availability-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAvailabilityDialog(null);
+          }}
+        >
+          <section
+            aria-labelledby="booking-availability-title"
+            aria-modal="true"
+            className="auth-popup auth-popup--login booking-availability-dialog"
+            role="dialog"
+          >
+            <header className="auth-popup-header auth-popup-header--login booking-availability-header">
+              <h1 id="booking-availability-title">{availabilityDialog.title}</h1>
+              <img alt="" aria-hidden="true" className="booking-availability-art" src="/login-popup-close.png" />
+              <button aria-label="Tutup" className="auth-popup-close booking-availability-close" onClick={() => setAvailabilityDialog(null)} type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </header>
+            <div className="auth-popup-content auth-popup-content--login booking-availability-content">
+              <p>{availabilityDialog.message}</p>
+              <button className="login-submit" onClick={() => setAvailabilityDialog(null)} type="button">
+                Cari waktu lain
+              </button>
+              <button className="booking-availability-other" onClick={() => navigate("/our-facility")} type="button">
+                Pilih tipe room lain
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

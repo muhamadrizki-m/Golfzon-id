@@ -1,58 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/AuthContext.jsx";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
+import { API_BASE_URL } from "../../../config/api.js";
 import "../../../styles/OurFacility.css";
 
-const locations = [
-  {
-    name: "GOLFZON RITZ-CARLTON KUNINGAN",
-    badge: "GOLFZON RITZ-CARLTON KUNINGAN",
-    rooms: [
-      {
-        name: "GDR Plus",
-        count: 8,
-        access: "Open Bay",
-        image: "/work-official.jpg",
-        position: "30% 50%",
-      },
-      {
-        name: "Vision Standar",
-        count: 2,
-        access: "VIP Room",
-        image: "/golfzon-lounge.webp",
-        position: "84% 45%",
-      },
-      {
-        name: "Two Vision",
-        count: 1,
-        access: "VIP Room",
-        image: "/dashboard-golf-hero.png",
-        position: "72% 50%",
-      },
-    ],
-  },
-  {
-    name: "GOLFZON JALAN WIJAYA",
-    badge: "GOLFZON JALAN WIJAYA",
-    rooms: [
-      {
-        name: "GDR Plus",
-        count: 2,
-        access: "VIP Room",
-        image: "/golfzon-lounge.webp",
-        position: "78% 50%",
-      },
-      {
-        name: "Standar Vision",
-        count: 3,
-        access: "VIP Room",
-        image: "/dashboard-golf-hero.png",
-        position: "70% 50%",
-      },
-    ],
-  },
-];
+const API_URL = API_BASE_URL;
+const facilityApi = axios.create({ baseURL: API_URL, timeout: 15000 });
+const rupiahFormatter = new Intl.NumberFormat("id-ID");
+
+function getPriceDayType(date) {
+  const [year, month, day] = date.split("-").map(Number);
+  const dayOfWeek = new Date(year, month - 1, day).getDay();
+  return dayOfWeek === 0 || dayOfWeek === 6 ? "weekend" : "weekday";
+}
 
 function getJakartaDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -65,33 +28,102 @@ function getJakartaDate() {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-function FacilitySearchBar() {
+function normalizeQuickBookingTime(hourValue, minuteValue) {
+  const parsedHour = Number.parseInt(hourValue, 10);
+  const parsedMinute = Number.parseInt(minuteValue, 10);
+  const hour = Number.isFinite(parsedHour) ? parsedHour : 9;
+  const minute = Number.isFinite(parsedMinute) ? parsedMinute : 0;
+  const totalMinutes = Math.min(16 * 60, Math.max(9 * 60, hour * 60 + Math.round(minute / 15) * 15));
+  return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
+}
+
+function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
   const navigate = useNavigate();
-  const [facility, setFacility] = useState("Open bay ( GDR )");
-  const [playDate, setPlayDate] = useState(getJakartaDate);
+  const [location, setLocation] = useState("");
   const [players, setPlayers] = useState("2");
-  const [playTime, setPlayTime] = useState("09:00");
+  const [playHour, setPlayHour] = useState("09");
+  const [playMinute, setPlayMinute] = useState("00");
+  const [timePickerOpen, setTimePickerOpen] = useState(false);
+  const [duration, setDuration] = useState("1");
+  const [selectedOfferingId, setSelectedOfferingId] = useState("");
+  const timePickerRef = useRef(null);
+  const locationOfferings = useMemo(
+    () => offerings.filter((offering) => offering.outlet_name === location),
+    [offerings, location],
+  );
+
+  function setNormalizedPlayTime(hourValue = playHour, minuteValue = playMinute) {
+    const [hour, minute] = normalizeQuickBookingTime(hourValue, minuteValue).split(":");
+    setPlayHour(hour);
+    setPlayMinute(minute);
+  }
+
+  function shiftPlayTime(deltaMinutes) {
+    const [hour, minute] = normalizeQuickBookingTime(playHour, playMinute).split(":").map(Number);
+    const totalMinutes = Math.min(16 * 60, Math.max(9 * 60, hour * 60 + minute + deltaMinutes));
+    setNormalizedPlayTime(String(Math.floor(totalMinutes / 60)), String(totalMinutes % 60));
+  }
+
+  useEffect(() => {
+    if (!timePickerOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!timePickerRef.current?.contains(event.target)) setTimePickerOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setTimePickerOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [timePickerOpen]);
+
+  useEffect(() => {
+    if (!location && outlets.length) {
+      const preferredOutlet = outlets.find((outlet) => /kuningan/i.test(outlet.outlet_name));
+      setLocation((preferredOutlet || outlets[0]).outlet_name);
+    }
+  }, [location, outlets]);
+
+  useEffect(() => {
+    if (!locationOfferings.some((offering) => offering.offering_uuid === selectedOfferingId)) {
+      setSelectedOfferingId(locationOfferings[0]?.offering_uuid || "");
+    }
+  }, [locationOfferings, selectedOfferingId]);
 
   return (
     <form
       className="customer-marketplace-search"
       onSubmit={(event) => {
         event.preventDefault();
+        const playTime = normalizeQuickBookingTime(playHour, playMinute);
+        setNormalizedPlayTime(playHour, playMinute);
         const query = new URLSearchParams({
           date: playDate,
           slot: playTime,
           players,
-          facility,
+          duration,
+          location,
         });
+        const chosenOffering = locationOfferings.find(
+          (offering) => offering.offering_uuid === selectedOfferingId,
+        );
+        if (chosenOffering) {
+          query.set("room", chosenOffering.equipment_type_name);
+          query.set("access", chosenOffering.room_type_name);
+          query.set("image", chosenOffering.image_path);
+        }
         navigate(`/booking?${query.toString()}`);
       }}
       role="search"
     >
       <label
         className="customer-search-field customer-search-field--facility"
-        htmlFor="facility-type-our"
+        htmlFor="facility-location-our"
       >
-        <span>Tipe fasilitas</span>
+        <span>Lokasi</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <path
             d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"
@@ -107,18 +139,44 @@ function FacilitySearchBar() {
           />
         </svg>
         <select
-          id="facility-type-our"
-          onChange={(event) => setFacility(event.target.value)}
-          value={facility}
+          id="facility-location-our"
+          onChange={(event) => setLocation(event.target.value)}
+          value={location}
+          required
         >
-          <option value="Open bay ( GDR )">Open bay ( GDR )</option>
-          <option value="Round">Round</option>
-          <option value="VIP">VIP</option>
+          <option value="" disabled>Pilih lokasi</option>
+          {outlets.map((outlet) => (
+            <option key={outlet.outlet_uuid} value={outlet.outlet_name}>
+              {/wijaya/i.test(outlet.outlet_name) ? "Wijaya" : "Kuningan"}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label
+        className="customer-search-field customer-search-field--room-type"
+        htmlFor="room-type-quick-booking"
+      >
+        <span>Tipe room</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M8 5V3m8 2V3M4 10h16m-8 4v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+        <select
+          id="room-type-quick-booking"
+          onChange={(event) => setSelectedOfferingId(event.target.value)}
+          value={selectedOfferingId}
+          required
+        >
+          {locationOfferings.map((offering) => (
+            <option key={offering.offering_uuid} value={offering.offering_uuid}>
+              {offering.room_type_name} | {offering.equipment_type_name}
+            </option>
+          ))}
         </select>
       </label>
       <CustomerDatePicker
         minDate={getJakartaDate()}
-        onChange={setPlayDate}
+        onChange={onPlayDateChange}
         value={playDate}
       />
       <label
@@ -138,55 +196,83 @@ function FacilitySearchBar() {
         <input
           id="player-count-our"
           min="1"
+          max="6"
           onChange={(event) => setPlayers(event.target.value)}
           type="number"
           value={players}
           required
         />
       </label>
-      <label
-        className="customer-search-field customer-search-field--time"
-        htmlFor="play-time-our"
-      >
+      <div className={`customer-search-field customer-search-field--time${timePickerOpen ? " is-open" : ""}`} ref={timePickerRef}>
         <span>Jam bermain</span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M12 7v5l3.5 2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <select
-          id="play-time-our"
-          onChange={(event) => setPlayTime(event.target.value)}
-          value={playTime}
+        <button
+          aria-controls="quick-booking-time-popover"
+          aria-expanded={timePickerOpen}
+          aria-haspopup="dialog"
+          className="quick-booking-time-trigger"
+          onClick={() => setTimePickerOpen((open) => !open)}
+          type="button"
         >
-          {[
-            "09:00",
-            "10:00",
-            "11:00",
-            "12:00",
-            "13:00",
-            "14:00",
-            "15:00",
-            "16:00",
-          ].map((time) => (
-            <option key={time} value={time}>
-              {time} WIB
-            </option>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <strong>{normalizeQuickBookingTime(playHour, playMinute)} WIB</strong>
+          <svg aria-hidden="true" className="quick-booking-time-chevron" viewBox="0 0 16 16" fill="none">
+            <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {timePickerOpen && (
+          <div aria-label="Pilih waktu bermain" className="quick-booking-time-popover" id="quick-booking-time-popover" role="dialog">
+            <div className="quick-booking-time-controls">
+              <div className="quick-booking-time-row">
+                <span>Jam</span>
+                <button aria-label="Kurangi jam" onClick={() => shiftPlayTime(-60)} type="button">−</button>
+                <input
+                  aria-label="Jam mulai"
+                  inputMode="numeric"
+                  maxLength={2}
+                  onBlur={() => setNormalizedPlayTime()}
+                  onChange={(event) => setPlayHour(event.target.value.replace(/\D/g, "").slice(0, 2))}
+                  required
+                  value={playHour}
+                />
+                <button aria-label="Tambah jam" onClick={() => shiftPlayTime(60)} type="button">+</button>
+              </div>
+              <div className="quick-booking-time-row">
+                <span>Menit</span>
+                <button aria-label="Kurangi 15 menit" onClick={() => shiftPlayTime(-15)} type="button">−</button>
+                <input
+                  aria-label="Menit mulai"
+                  inputMode="numeric"
+                  maxLength={2}
+                  onBlur={() => setNormalizedPlayTime()}
+                  onChange={(event) => setPlayMinute(event.target.value.replace(/\D/g, "").slice(0, 2))}
+                  required
+                  value={playMinute}
+                />
+                <button aria-label="Tambah 15 menit" onClick={() => shiftPlayTime(15)} type="button">+</button>
+              </div>
+            </div>
+            <div className="quick-booking-time-actions">
+              <button onClick={() => { setNormalizedPlayTime(); setTimePickerOpen(false); }} type="button">Selesai</button>
+            </div>
+          </div>
+        )}
+      </div>
+      <label className="customer-search-field customer-search-field--duration" htmlFor="play-duration-our">
+        <span>Durasi bermain</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <select id="play-duration-our" onChange={(event) => setDuration(event.target.value)} value={duration}>
+          {Array.from({ length: 12 }, (_, index) => index + 1).map((hours) => (
+            <option key={hours} value={hours}>{hours} jam</option>
           ))}
         </select>
       </label>
-      <button type="submit" aria-label="Cari sesi">
+      <button className="customer-marketplace-search-submit" type="submit">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle
             cx="10.8"
@@ -202,16 +288,44 @@ function FacilitySearchBar() {
             strokeLinecap="round"
           />
         </svg>
+        <span>Booking</span>
       </button>
     </form>
   );
 }
 
-export function OurFacilitySection() {
-  const [category, setCategory] = useState("Semua fasilitas");
-  const visibleLocations = locations.filter(
-    () => category === "Semua fasilitas" || category === "Simulator indoor",
-  );
+export function OurFacilitySection({ offerings, loading, error }) {
+  const [category, setCategory] = useState("");
+  const selectedDayType = getPriceDayType(getJakartaDate());
+  const locations = offerings.reduce((result, offering) => {
+    let location = result.find((item) => item.outletUuid === offering.outlet_uuid);
+    if (!location) {
+      location = {
+        outletUuid: offering.outlet_uuid,
+        name: offering.outlet_name,
+        rooms: [],
+      };
+      result.push(location);
+    }
+    location.rooms.push({
+      id: offering.offering_uuid,
+      type: offering.facility_type,
+      name: offering.equipment_type_name,
+      count: offering.available_count,
+      roomType: offering.room_type_name,
+      image: offering.image_path,
+      position: offering.image_position,
+      description: offering.description,
+      prices: offering.prices || {},
+    });
+    return result;
+  }, []);
+  const visibleLocations = locations.filter((location) => {
+    if (!category) return true;
+    return category === "Wijaya"
+      ? /wijaya/i.test(location.name)
+      : /kuningan|ritz-carlton/i.test(location.name);
+  });
 
   return (
     <section
@@ -220,10 +334,10 @@ export function OurFacilitySection() {
       id="our-facility"
     >
       <div
-        aria-label="Kategori fasilitas"
+        aria-label="Pilih lokasi"
         className="customer-marketplace-categories"
       >
-        {["Semua fasilitas", "Simulator indoor"].map((item) => (
+        {["Wijaya", "Kuningan"].map((item) => (
           <button
             aria-pressed={category === item}
             className={category === item ? "is-active" : ""}
@@ -240,16 +354,20 @@ export function OurFacilitySection() {
         className="facility-room-grid"
         role="list"
       >
+        {loading && <p role="status">Memuat daftar fasilitas…</p>}
+        {!loading && error && <p role="alert">{error}</p>}
+        {!loading && !error && visibleLocations.length === 0 && (
+          <p role="status">Belum ada fasilitas yang tersedia.</p>
+        )}
         {visibleLocations.flatMap((location) =>
           location.rooms.map((room) => {
-            const cardKey = `${location.name}-${room.name}`;
             return (
               <Link
-                aria-label={`Booking ${room.access} ${room.name}, ${room.count} room, ${location.name}`}
+                aria-label={`Booking ${room.roomType} ${room.name}, ${room.count} room, ${location.name}`}
                 className="facility-room-card"
-                key={cardKey}
+                key={room.id}
                 role="listitem"
-                to={`/booking?${new URLSearchParams({ room: room.name, access: room.access, location: location.name, image: room.image }).toString()}`}
+                to={`/booking?${new URLSearchParams({ room: room.name, access: room.roomType, location: location.name, image: room.image }).toString()}`}
               >
                 <div className="facility-room-image">
                   <img
@@ -257,26 +375,29 @@ export function OurFacilitySection() {
                     src={room.image}
                     style={{ objectPosition: room.position }}
                   />
-                  <span className="facility-room-outlet">{location.badge}</span>
+                  <span className="facility-room-outlet">{location.name}</span>
                 </div>
                 <div className="facility-room-copy">
-                  <p className="facility-room-kicker">SIMULATOR INDOOR</p>
+                  <p className="facility-room-kicker">{room.type.replaceAll("_", " ")}</p>
                   <h3>
-                    {room.access} | {room.name}
+                    {room.roomType} | {room.name}
                   </h3>
 
-                  <p className="facility-room-details">
-                    Nikmati sesi golf indoor dengan simulator GOLFZON. Pilih
-                    tanggal dan jam kunjungan yang tersedia.
-                  </p>
+                  <p className="facility-room-details">{room.description}</p>
                   <dl className="facility-room-meta">
                     <div>
                       <dt>Tersedia</dt>
                       <dd>{room.count} room</dd>
                     </div>
                     <div className="facility-room-price">
-                      <dt>Harga mulai dari</dt>
-                      <dd>Belum tersedia</dd>
+                      <dt>Harga per jam</dt>
+                      <dd>
+                        {room.prices[selectedDayType] != null
+                          ? <span>Rp {rupiahFormatter.format(Number(room.prices[selectedDayType]))}</span>
+                          : room.prices.all_day != null
+                            ? <span>Rp {rupiahFormatter.format(Number(room.prices.all_day))}</span>
+                            : <span>Harga belum tersedia</span>}
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -285,10 +406,25 @@ export function OurFacilitySection() {
           }),
         )}
       </div>
+      <Link aria-label="Buka FAQ GOLFZON" className="facility-faq-banner" to="/help-desk">
+        <div className="facility-faq-banner-copy">
+          <h2>Ada yang ingin ditanyakan?</h2>
+          <p>Temukan jawaban seputar fasilitas, booking, dan pembayaran GOLFZON.</p>
+          <strong>Jelajahi FAQ <span aria-hidden="true">→</span></strong>
+        </div>
+        <img alt="" aria-hidden="true" src="/facility-faq-banner.png" />
+      </Link>
     </section>
   );
 }
 export default function OurFacility() {
+  const { user, loading: authLoading } = useAuth();
+  const showGuestActions = !authLoading && !user;
+  const [offerings, setOfferings] = useState([]);
+  const [facilitiesLoading, setFacilitiesLoading] = useState(true);
+  const [facilitiesError, setFacilitiesError] = useState("");
+  const [playDate, setPlayDate] = useState(getJakartaDate);
+
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("customer-dashboard-body");
@@ -299,8 +435,49 @@ export default function OurFacility() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    let initialLoad = true;
+    let requestInFlight = false;
+    const refreshOfferings = async () => {
+      if (requestInFlight) return;
+      requestInFlight = true;
+      try {
+        const { data } = await facilityApi.get("/app/facility/offerings");
+        if (active) {
+          setOfferings(Array.isArray(data.offerings) ? data.offerings : []);
+          setFacilitiesError("");
+        }
+      } catch {
+        if (active && initialLoad) {
+          setFacilitiesError("Daftar fasilitas gagal dimuat. Coba muat ulang halaman.");
+        }
+      } finally {
+        requestInFlight = false;
+        if (active && initialLoad) setFacilitiesLoading(false);
+        initialLoad = false;
+      }
+    };
+
+    refreshOfferings();
+    const refreshInterval = window.setInterval(refreshOfferings, 30_000);
+    window.addEventListener("focus", refreshOfferings);
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+      window.removeEventListener("focus", refreshOfferings);
+    };
+  }, []);
+
+  const outlets = offerings.reduce((result, offering) => {
+    if (!result.some((outlet) => outlet.outlet_uuid === offering.outlet_uuid)) {
+      result.push({ outlet_uuid: offering.outlet_uuid, outlet_name: offering.outlet_name });
+    }
+    return result;
+  }, []);
+
   return (
-    <div className="our-facility-page">
+    <div className={`our-facility-page${showGuestActions ? " our-facility-page--guest" : ""}`}>
       <NavbarDashboardCustomer />
       <section
         aria-label="Area simulator indoor GOLFZON"
@@ -314,6 +491,12 @@ export default function OurFacility() {
           src="/golfzon-lounge.webp"
           width="2400"
         />
+        {showGuestActions && (
+          <div aria-label="Akses akun" className="our-facility-auth-actions">
+            <Link className="our-facility-auth-login" to="/login">Log In</Link>
+            <Link className="our-facility-auth-register" to="/register">Register</Link>
+          </div>
+        )}
         <div className="customer-dashboard-hero-copy">
           <h1>
             Waktu bermain,
@@ -325,9 +508,22 @@ export default function OurFacility() {
       <main className="our-facility-main">
         <div className="our-facility-content">
           <div className="our-facility-search-wrap">
-            <FacilitySearchBar />
+            <h2 className="quick-booking-heading">Quick Booking</h2>
+            <p className="quick-booking-subheading">
+              Rencanakan permainan golf berikutnya dalam beberapa langkah mudah.
+            </p>
+            <FacilitySearchBar
+              offerings={offerings}
+              outlets={outlets}
+              onPlayDateChange={setPlayDate}
+              playDate={playDate}
+            />
           </div>
-          <OurFacilitySection />
+          <OurFacilitySection
+            error={facilitiesError}
+            loading={facilitiesLoading}
+            offerings={offerings}
+          />
         </div>
       </main>
     </div>

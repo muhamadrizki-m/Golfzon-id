@@ -1,8 +1,35 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
 import GoogleSignInButton from '../../../components/auth/GoogleSignInButton'
 import '../../../styles/Login.css'
+
+const LOGIN_OTP_SESSION_KEY = 'golfzon-login-otp-session'
+
+function readPendingLoginOtp() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(LOGIN_OTP_SESSION_KEY) || 'null')
+    return typeof saved?.email === 'string' ? saved.email : ''
+  } catch {
+    return ''
+  }
+}
+
+function savePendingLoginOtp(email) {
+  try {
+    sessionStorage.setItem(LOGIN_OTP_SESSION_KEY, JSON.stringify({ email }))
+  } catch {
+    // Keep OTP flow usable when browser storage is unavailable.
+  }
+}
+
+function clearPendingLoginOtp() {
+  try {
+    sessionStorage.removeItem(LOGIN_OTP_SESSION_KEY)
+  } catch {
+    // Ignore storage errors and continue closing the dialog.
+  }
+}
 
 function Login({ onClose, onRegister }) {
   const navigate = useNavigate()
@@ -10,8 +37,9 @@ function Login({ onClose, onRegister }) {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState(location.state?.message || '')
   const [submitting, setSubmitting] = useState(false)
-  const [otpStepOpen, setOtpStepOpen] = useState(false)
-  const [otpEmail, setOtpEmail] = useState('')
+  const [otpEmail, setOtpEmail] = useState(readPendingLoginOtp)
+  const [otpStepOpen, setOtpStepOpen] = useState(() => Boolean(readPendingLoginOtp()))
+  const loginRequestInFlight = useRef(false)
   const { login, verifyLoginOtp, resendLoginOtp, googleLogin } = useAuth()
 
   function goToRegister() {
@@ -29,6 +57,8 @@ function Login({ onClose, onRegister }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (loginRequestInFlight.current) return
+    loginRequestInFlight.current = true
     setMessage('')
     setSubmitting(true)
     const formData = new FormData(event.currentTarget)
@@ -37,13 +67,16 @@ function Login({ onClose, onRegister }) {
       if (result.user) {
         navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
       } else {
-        setOtpEmail(result.email || formData.get('email').trim().toLowerCase())
+        const email = result.email || formData.get('email').trim().toLowerCase()
+        setOtpEmail(email)
         setOtpStepOpen(true)
+        savePendingLoginOtp(email)
         setMessage('')
       }
     } catch (error) {
       setMessage(error.message)
     } finally {
+      loginRequestInFlight.current = false
       setSubmitting(false)
     }
   }
@@ -55,6 +88,7 @@ function Login({ onClose, onRegister }) {
     setSubmitting(true)
     try {
       await verifyLoginOtp(otpEmail, code)
+      clearPendingLoginOtp()
       navigate(location.state?.from?.pathname || '/dashboard', { replace: true })
     } catch (error) {
       setMessage(error.message)
@@ -64,6 +98,8 @@ function Login({ onClose, onRegister }) {
   }
 
   async function handleResendLoginOtp() {
+    if (loginRequestInFlight.current) return
+    loginRequestInFlight.current = true
     setMessage('')
     setSubmitting(true)
     try {
@@ -72,8 +108,16 @@ function Login({ onClose, onRegister }) {
     } catch (error) {
       setMessage(error.message)
     } finally {
+      loginRequestInFlight.current = false
       setSubmitting(false)
     }
+  }
+
+  function closeOtpDialog() {
+    clearPendingLoginOtp()
+    setOtpStepOpen(false)
+    setOtpEmail('')
+    setMessage('')
   }
 
   async function handleGoogleCredential(credential) {
@@ -91,19 +135,40 @@ function Login({ onClose, onRegister }) {
 
   return (
     <section
-      aria-labelledby="login-title"
+      aria-labelledby={otpStepOpen ? 'login-otp-title' : 'login-title'}
       aria-modal="true"
-      className="auth-popup auth-popup--login"
+      className={`auth-popup ${otpStepOpen ? 'auth-popup--register' : 'auth-popup--login'}`}
       role="dialog"
     >
-      <header className="auth-popup-header auth-popup-header--login">
-        <h1 id="login-title">We've Got the Perfect Swing<br />for You!</h1>
-        <button aria-label="Tutup" className="auth-popup-close" onClick={onClose} type="button">
-          <img alt="" aria-hidden="true" src="/login-popup-close.png" />
-        </button>
+      <header className={`auth-popup-header ${otpStepOpen ? 'auth-popup-header--register' : 'auth-popup-header--login'}`}>
+        {otpStepOpen ? (
+          <h1 id="login-otp-title">Masukkan kode OTP</h1>
+        ) : (
+          <h1 id="login-title">We've Got the Perfect Swing<br />for You!</h1>
+        )}
+        <img alt="" aria-hidden="true" className={otpStepOpen ? 'register-otp-art' : 'login-popup-art'} src="/login-popup-close.png" />
       </header>
 
-      <div className="auth-popup-content auth-popup-content--login">
+      <div className={`auth-popup-content ${otpStepOpen ? 'auth-popup-content--register' : 'auth-popup-content--login'}`}>
+        {otpStepOpen ? (
+          <>
+            <p className="register-step-intro">Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.</p>
+            <div className="register-email-correction">
+              <span>Bukan email Anda?</span>
+              <button className="register-change-email" onClick={closeOtpDialog} type="button">Ubah email</button>
+            </div>
+            <form onSubmit={handleVerifyLoginOtp}>
+              <div className="form-field">
+                <label htmlFor="login-otp">Kode OTP</label>
+                <input autoComplete="one-time-code" autoFocus id="login-otp" inputMode="numeric" maxLength="6" minLength="6" name="otp" pattern="[0-9]{6}" placeholder="000000" required />
+              </div>
+              <p aria-live="polite" className="form-message" role="status">{message}</p>
+              <button className="login-submit" disabled={submitting} type="submit">{submitting ? 'Memverifikasi…' : 'Verifikasi dan masuk'}</button>
+              <button className="register-resend-otp" disabled={submitting} onClick={handleResendLoginOtp} type="button">Kirim ulang kode</button>
+            </form>
+          </>
+        ) : (
+          <>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="email">Email</label>
@@ -162,27 +227,9 @@ function Login({ onClose, onRegister }) {
           <span>Belum punya akun?</span>
           <button onClick={goToRegister} type="button">Daftar</button>
         </div>
+          </>
+        )}
       </div>
-
-      {otpStepOpen && (
-        <div className="login-otp-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setOtpStepOpen(false) }}>
-          <section aria-labelledby="login-otp-title" aria-modal="true" className="login-otp-dialog" role="dialog">
-            <button aria-label="Tutup" className="login-otp-close" onClick={() => setOtpStepOpen(false)} type="button">×</button>
-            <p className="form-eyebrow">VERIFIKASI LOGIN</p>
-            <h2 id="login-otp-title">Masukkan kode OTP</h2>
-            <p className="form-intro">Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.</p>
-            <form onSubmit={handleVerifyLoginOtp}>
-              <div className="form-field">
-                <label htmlFor="login-otp">Kode OTP</label>
-                <input autoComplete="one-time-code" autoFocus id="login-otp" inputMode="numeric" maxLength="6" minLength="6" name="otp" pattern="[0-9]{6}" placeholder="000000" required />
-              </div>
-              <button className="login-submit" disabled={submitting} type="submit">{submitting ? 'Memverifikasi…' : 'Verifikasi dan masuk'}</button>
-              <button className="login-otp-resend" disabled={submitting} onClick={handleResendLoginOtp} type="button">Kirim ulang kode</button>
-              <p aria-live="polite" className="form-message" role="status">{message}</p>
-            </form>
-          </section>
-        </div>
-      )}
     </section>
   )
 }

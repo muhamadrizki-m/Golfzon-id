@@ -128,20 +128,6 @@ export default function Register({ onClose, onLogin }) {
           {otpStepOpen ? "Masukkan kode OTP" : passwordStepOpen ? "Buat password" : "Create Your GOLFZON Account"}
         </h1>
         <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
-        <button
-          aria-label={otpStepOpen ? "Kembali ke form daftar" : passwordStepOpen ? "Kembali ke form daftar" : "Tutup"}
-          className="auth-popup-close auth-popup-close--icon"
-          onClick={() => {
-            if (otpStepOpen) { setOtpStepOpen(false); setMessage(""); }
-            else if (passwordStepOpen) setPasswordStepOpen(false);
-            else onClose?.();
-          }}
-          type="button"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
       </header>
 
       <div className="auth-popup-content auth-popup-content--register">

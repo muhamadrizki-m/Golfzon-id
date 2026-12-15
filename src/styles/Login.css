@@ -337,66 +337,6 @@ button {
   letter-spacing: 0.04em;
 }
 
-.login-otp-backdrop {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgb(4 10 12 / 66%);
-}
-.login-otp-dialog {
-  position: relative;
-  width: min(100%, 460px);
-  padding: 34px;
-  border: 1px solid rgb(235 238 231 / 24%);
-  background: #172226;
-  box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
-}
-.login-otp-dialog h2 {
-  margin: 0;
-  color: #fff;
-  font: 500 27px/1.2 "Manrope", sans-serif;
-  letter-spacing: -0.04em;
-}
-.login-otp-dialog .form-intro {
-  margin: 12px 0 25px;
-}
-.login-otp-dialog .form-intro strong {
-  color: #fff;
-  overflow-wrap: anywhere;
-}
-.login-otp-close {
-  position: absolute;
-  top: 12px;
-  right: 15px;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  background: transparent;
-  color: #e7e9e5;
-  font-size: 27px;
-}
-.login-otp-resend {
-  display: block;
-  margin: 16px auto 0;
-  border: 0;
-  background: transparent;
-  color: #e0e9cc;
-  font-size: 13px;
-  font-weight: 600;
-}
-.login-otp-resend:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-.login-otp-close:focus-visible,
-.login-otp-resend:focus-visible {
-  outline: 2px solid #e0e9cc;
-  outline-offset: 3px;
-}
-
 @media (max-width: 900px) {
   .login-panel {
     width: 54%;
@@ -468,9 +408,6 @@ button {
   .panel-footer {
     margin-top: 30px;
     font-size: 8px;
-  }
-  .login-otp-dialog {
-    padding: 30px 24px 24px;
   }
 }
 
@@ -902,6 +839,39 @@ button {
   color: #f4f3ec;
 }
 
+.auth-popup--login .login-popup-art {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: block;
+  width: 140px;
+  height: 93px;
+  object-fit: contain;
+  pointer-events: none;
+  visibility: visible;
+  opacity: 1;
+}
+
+.auth-popup--login .auth-popup-close--icon {
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border: 1px solid rgb(27 40 45 / 12%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 92%);
+  color: #1b282d;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.auth-popup--login .auth-popup-close--icon:hover {
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 18%);
+}
+
 .auth-popup--login .auth-popup-close img {
   display: block;
   width: 100%;
@@ -922,10 +892,13 @@ button {
   z-index: 1;
   top: 0;
   right: 0;
+  display: block;
   width: 140px;
   height: 93px;
   object-fit: contain;
   pointer-events: none;
+  visibility: visible;
+  opacity: 1;
 }
 
 .auth-popup--register .auth-popup-close--icon {
@@ -1231,5 +1204,86 @@ button {
 
   .auth-popup-content--register {
     padding-bottom: 28px;
+  }
+}
+
+/* Mobile dialogs use the same bottom-sheet presentation across the app. */
+@media (max-width: 640px) {
+  .auth-popup-backdrop {
+    align-items: flex-end;
+    justify-content: stretch;
+    overflow: hidden;
+    padding: 0;
+    background: rgb(5 10 12 / 62%);
+  }
+
+  .auth-popup {
+    width: 100%;
+    max-height: min(92dvh, 860px);
+    margin: 0;
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .auth-popup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .auth-popup::before {
+    position: absolute;
+    z-index: 8;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(27 40 45 / 28%);
+    content: "";
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .auth-popup--login,
+  .auth-popup--register {
+    height: auto;
+    min-height: min(58dvh, 560px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 26px 26px 0 0;
+    animation: mobile-sheet-in 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .auth-popup-header,
+  .auth-popup-header--login,
+  .auth-popup--login .auth-popup-header--login,
+  .auth-popup--register .auth-popup-header--register {
+    border-radius: 25px 25px 0 0;
+  }
+
+  .auth-popup--login .auth-popup-header--login,
+  .auth-popup--register .auth-popup-header--register {
+    padding-top: 28px;
+  }
+
+  .auth-popup-content--login,
+  .auth-popup-content--register {
+    flex: 0 0 auto;
+    padding-bottom: max(26px, env(safe-area-inset-bottom, 0px));
+  }
+
+  @keyframes mobile-sheet-in {
+    from { opacity: 0.92; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-popup-backdrop,
+  .auth-popup {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
   }
 }

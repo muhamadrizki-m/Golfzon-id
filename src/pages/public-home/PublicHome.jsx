@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
@@ -81,7 +81,7 @@ function AwardIcon() {
   );
 }
 
-export default function PublicHome({ initialAuthMode = "login" }) {
+export default function PublicHome({ initialAuthMode = null }) {
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -393,6 +393,8 @@ export default function PublicHome({ initialAuthMode = "login" }) {
                 <a href="#about">Company profile</a>
                 <a href="#locations-title">Lokasi Jakarta</a>
                 <a href="#why">Teknologi</a>
+                <Link to="/help-desk">Help Desk</Link>
+                <Link to="/contact-us">Contact Us</Link>
               </nav>
             </div>
           </div>

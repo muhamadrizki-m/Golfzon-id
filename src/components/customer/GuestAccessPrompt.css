@@ -1,0 +1,90 @@
+.customer-guest-access {
+  display: flex;
+  min-height: min(620px, calc(100svh - 190px));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px 42px;
+  background: #fff;
+  text-align: center;
+}
+
+.customer-guest-access > img {
+  display: block;
+  width: min(210px, 62vw);
+  height: auto;
+  margin: 0 auto 18px;
+  object-fit: contain;
+}
+
+.customer-guest-access h1 {
+  margin: 0 0 10px;
+  color: #1b282d;
+  font: 750 18px/1.35 "Manrope", "DM Sans", Arial, sans-serif;
+}
+
+.customer-guest-access p {
+  max-width: 390px;
+  margin: 0;
+  color: #1b282d;
+  font: 400 14px/1.55 "DM Sans", Arial, sans-serif;
+}
+
+.customer-guest-access-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 9px;
+}
+
+.customer-guest-access-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d0d4d4;
+}
+
+.customer-guest-access-dots span.is-active { background: #1b4c3b; }
+
+.customer-guest-access-actions {
+  display: grid;
+  width: min(100%, 380px);
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.customer-guest-access-actions a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  font: 700 14px "DM Sans", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.customer-guest-login { background: #1b282d; color: #f4f3ec; }
+.customer-guest-register { border: 1px solid #1b282d; background: #f4f3ec; color: #1b282d; }
+
+.customer-guest-access .customer-guest-about-copy {
+  margin-top: 22px;
+  color: #69736f;
+  font-size: 12px;
+}
+
+.customer-guest-about-copy a {
+  color: #1b4c3b;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .customer-guest-access {
+    min-height: calc(100svh - 148px);
+    padding: 24px 18px 100px;
+  }
+
+  .customer-guest-access > img { width: min(205px, 64vw); margin-bottom: 18px; }
+  .customer-guest-access h1 { font-size: 16px; }
+  .customer-guest-access p { font-size: 14px; }
+}

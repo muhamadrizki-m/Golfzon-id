@@ -24,6 +24,8 @@ src/
 
 Jalankan `npm run dev`, lalu buka `http://localhost:5173`.
 
+Room Chat Customer Service menerima pembaruan melalui Supabase Realtime. Isi pesan tetap dimuat lewat API backend dengan validasi akses tiket. Siapkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` di `.env` frontend agar browser dapat berlangganan ke channel Realtime. Tanpa konfigurasi itu, inbox memakai refresh berkala sebagai fallback.
+
 Data ruangan dan tarif masih contoh. Booking demo disimpan di `localStorage` browser untuk menunjukkan perubahan status slot; gunakan API dan pengecekan konflik di server sebelum dipakai customer.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
