@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
   faBullseye,
   faDisplay,
   faGolfBallTee,
+  faHouse,
   faLocationDot,
   faMountainSun,
+  faQuoteRight,
 } from "@fortawesome/free-solid-svg-icons";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import JakartaLocationMap from "./JakartaLocationMap.jsx";
@@ -67,6 +69,24 @@ const technologies = [
     icon: faDisplay,
   },
 ];
+
+const testimonial = {
+  author: "Sung Jae-Im",
+  excerpts: [
+    {
+      icon: faHouse,
+      text: "GOLFZON membantu saya menjaga feeling golf meskipun berlatih di rumah.",
+    },
+    {
+      icon: faBolt,
+      text: "Saya bisa terus berlatih tanpa terpengaruh cuaca atau kondisi di luar, dengan umpan balik real-time dari sistem mereka.",
+    },
+    {
+      icon: faBullseye,
+      text: "Meski bermain di dalam ruangan, saya dapat mengayun dengan presisi kapan saja.",
+    },
+  ],
+};
 
 function AwardIcon() {
   return (
@@ -145,11 +165,7 @@ export default function PublicHome({ initialAuthMode = null }) {
         ".public-home-heading-row h2",
         ".public-home-location",
         ".public-home-why-heading > *",
-        ".public-home-technology-icon",
-        ".public-home-technology h3",
-        ".public-home-technology p",
         ".public-home-testimonial-copy > *",
-        ".public-home-testimonial-art img",
       ].join(","),
     );
     if (!revealItems.length) return undefined;
@@ -157,7 +173,7 @@ export default function PublicHome({ initialAuthMode = null }) {
     revealItems.forEach((item) => {
       const siblings = [...item.parentElement.children].filter((sibling) =>
         sibling.matches(
-          ".public-home-hero-inner > *, .public-home-profile-photo, .public-home-profile-copy > *, .public-home-location, .public-home-technology-icon, .public-home-technology h3, .public-home-technology p, .public-home-testimonial-copy > *",
+          ".public-home-hero-inner > *, .public-home-profile-photo, .public-home-profile-copy > *, .public-home-location, .public-home-testimonial-copy > *",
         ),
       );
       item.style.setProperty(
@@ -353,81 +369,52 @@ export default function PublicHome({ initialAuthMode = null }) {
           <div className="public-home-why-heading">
             <h2 id="why-title">Teknologi di balik setiap ayunan</h2>
           </div>
-          <div className="public-home-technology-list">
-            {technologies.map((technology) => (
-              <article
-                className="public-home-technology"
-                key={technology.title}
-              >
-                <span
-                  className="public-home-technology-icon"
-                  aria-hidden="true"
-                >
-                  <FontAwesomeIcon icon={technology.icon} />
+          <ul className="public-home-technology-list" role="list">
+            {technologies.map(({ title, text, icon }) => (
+              <li className="public-home-technology" key={title}>
+                <div className="public-home-technology-card">
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+                <span className="public-home-technology-icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={icon} />
                 </span>
-                <h3>{technology.title}</h3>
-                <p>{technology.text}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <section
           className="public-home-testimonial"
-          aria-label="Testimoni Sung Jae-Im"
+          aria-labelledby="testimonial-title"
         >
           <div className="public-home-testimonial-copy">
-            <p className="public-home-section-label">What Our Clients Say</p>
+            <h2 id="testimonial-title">What Our Clients Say</h2>
+            <p>Pengalaman berlatih golf di rumah dengan simulator GOLFZON.</p>
+          </div>
+          <figure className="public-home-testimonial-figure">
             <blockquote>
-              GOLFZON membantu saya menjaga feeling golf meskipun berlatih di
-              rumah. Saya bisa terus berlatih tanpa terpengaruh cuaca atau
-              kondisi di luar, dengan umpan balik real-time dari sistem mereka.
-              Meski bermain di dalam ruangan, saya dapat mengayun dengan presisi
-              kapan saja.
+              {testimonial.excerpts.map(({ icon, text }) => (
+                <div className="public-home-testimonial-card" key={text}>
+                  <span className="public-home-testimonial-icon" aria-hidden="true">
+                    <FontAwesomeIcon icon={icon} />
+                  </span>
+                  <p>{text}</p>
+                  <FontAwesomeIcon className="public-home-testimonial-quote" icon={faQuoteRight} aria-hidden="true" />
+                </div>
+              ))}
             </blockquote>
-            <p className="public-home-attribution">Sung Jae-Im</p>
-          </div>
-          <div className="public-home-testimonial-art">
-            <img
-              src="/testimonial-golfer.png"
-              alt="Pegolf sedang mengayun stik golf"
-              loading="lazy"
-            />
-          </div>
+            <figcaption>{testimonial.author}</figcaption>
+          </figure>
         </section>
       </main>
       <footer className="public-home-footer">
         <div className="public-home-footer-main">
-          <div className="public-home-footer-primary">
-            <div className="public-home-footer-brand">
-              <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">
-                GOLFZON <span>INDONESIA</span>
-              </a>
-              <p>
-                Pengalaman simulasi golf untuk bermain dan berlatih di dalam
-                ruang.
-              </p>
-            </div>
-            <div className="public-home-footer-navigation">
-              <h2>Jelajahi</h2>
-              <nav aria-label="Navigasi footer">
-                <a href="#home">Beranda</a>
-                <a href="#about">Company profile</a>
-                <a href="#locations-title">Lokasi Jakarta</a>
-                <a href="#why">Teknologi</a>
-                <Link to="/help-desk">Help Desk</Link>
-                <Link to="/contact-us">Contact Us</Link>
-              </nav>
-            </div>
-          </div>
-          <div className="public-home-footer-locations">
-            <h2>Lokasi Jakarta</h2>
-            {jakartaLocations.map((location) => (
-              <div className="public-home-footer-location" key={location.id}>
-                <strong>{location.name}</strong>
-                <p>{location.address}</p>
-              </div>
-            ))}
+          <div className="public-home-footer-brand">
+            <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">
+              <img src="/golfzon-logo.svg" alt="" width="270" height="97" loading="lazy" />
+            </a>
+            <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
           </div>
           <JakartaLocationMap locations={jakartaLocations} />
         </div>

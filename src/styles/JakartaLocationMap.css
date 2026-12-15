@@ -1,14 +1,19 @@
-.public-home-leaflet-map {
-  width: 100%;
-  height: 240px;
+.public-home-footer-map {
+  position: relative;
+  z-index: 0;
+  height: clamp(220px,27vw,320px);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #425a55;
+  border-radius: 12px;
   background: #263b3b;
-  font-family: "DM Sans", Arial, sans-serif;
 }
 
-.public-home-footer-map {
-  align-self: start;
-  height: 242px;
-  min-height: 0;
+.public-home-leaflet-map {
+  width: 100%;
+  height: 100%;
+  background: #263b3b;
+  font-family: "DM Sans", Arial, sans-serif;
 }
 
 .public-home-leaflet-map .leaflet-popup-content-wrapper,
