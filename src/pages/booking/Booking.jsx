@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
 import { API_BASE_URL } from "../../config/api.js";
+import { ASSET_BASE_URL, assetUrl } from "../../config/assets.js";
 import { BOOKING_TIME_SLOTS } from "../../utils/bookingTimes.js";
 import "../../styles/Login.css";
 import "../../styles/Booking.css";
@@ -12,11 +13,13 @@ const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const API_URL = API_BASE_URL;
 const paymentApi = axios.create({ baseURL: API_URL, timeout: 20000, withCredentials: true });
 const PENDING_PAYMENT_KEY = "golfzon-pending-qris-v1";
-const FACILITY_IMAGES = new Set([
-  "/work-official.jpg",
-  "/golfzon-lounge.webp",
-  "/dashboard-golf-hero.png",
-]);
+// Links made before the Storage migration still carry a local path.
+const LEGACY_FACILITY_IMAGES = {
+  "/work-official.jpg": assetUrl("facilities/work-official.jpg"),
+  "/golfzon-lounge.webp": assetUrl("facilities/golfzon-lounge.webp"),
+  "/dashboard-golf-hero.png": assetUrl("facilities/dashboard-golf-hero.png"),
+};
+const DEFAULT_FACILITY_IMAGE = assetUrl("facilities/golfzon-lounge.webp");
 const SLOTS = BOOKING_TIME_SLOTS;
 
 const VENUES = [
@@ -47,11 +50,6 @@ function getJakartaDate() {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-function getPriceDayType(date) {
-  const [year, month, day] = date.split("-").map(Number);
-  const dayOfWeek = new Date(year, month - 1, day).getDay();
-  return dayOfWeek === 0 || dayOfWeek === 6 ? "weekend" : "weekday";
-}
 
 function readBookings() {
   try {
@@ -405,9 +403,6 @@ function BookingPage() {
       }
     : null;
   const requestedRoomImage = searchParams.get("image");
-  const selectedRoomImage = FACILITY_IMAGES.has(requestedRoomImage)
-    ? requestedRoomImage
-    : "/golfzon-lounge.webp";
   const accountName = user?.nama || user?.name || user?.full_name || "";
   const accountEmail = user?.email || "";
   const initialPlayers = Number.isInteger(requestedPlayers) && requestedPlayers > 0 && requestedPlayers <= 6
@@ -422,6 +417,11 @@ function BookingPage() {
   const [durationInput, setDurationInput] = useState(`${initialDuration} ${initialDuration === 1 ? "hour" : "hours"}`);
   const selectedVenue = initialVenue;
   const [facilityOfferings, setFacilityOfferings] = useState([]);
+  const selectedRoomImage = LEGACY_FACILITY_IMAGES[requestedRoomImage]
+    || (requestedRoomImage?.startsWith(`${ASSET_BASE_URL}/`)
+      || facilityOfferings.some((offering) => offering.image_url === requestedRoomImage)
+      ? requestedRoomImage
+      : DEFAULT_FACILITY_IMAGE);
   const [pricingLoading, setPricingLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
   const [pendingPayment, setPendingPayment] = useState(() => readPendingPayment() || location.state?.payment || null);
@@ -454,10 +454,7 @@ function BookingPage() {
   const activeRoom = selection?.room || requestedRoomResolved || databaseRoom;
   const roomForDetails = selection?.room || activeRoom;
   const equipmentType = roomForDetails?.name || "";
-  const priceDayType = getPriceDayType(date);
-  const hourlyPrice = Number(
-    selectedOffering?.prices?.[priceDayType] ?? selectedOffering?.prices?.all_day,
-  );
+  const hourlyPrice = Number(selectedOffering?.price_per_hour ?? selectedOffering?.prices?.all_day);
   const hasHourlyPrice = Number.isSafeInteger(hourlyPrice) && hourlyPrice > 0;
   const estimatedTotal = duration === "" || !hasHourlyPrice ? null : hourlyPrice * duration;
   const priceDisplay = estimatedTotal === null

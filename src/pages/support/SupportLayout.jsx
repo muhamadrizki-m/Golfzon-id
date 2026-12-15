@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
+import { useSiteMedia } from "../../services/siteMedia.js";
 import "../../styles/SupportPages.css";
 
 export default function SupportLayout({
@@ -10,12 +11,15 @@ export default function SupportLayout({
   children,
   pageTitle,
   heroContent,
-  heroImage = "/golfzon-lounge.webp",
+  heroImage: heroImageProp,
   heroImageAlt = "Interior simulator golf GOLFZON",
   heroImageAsBackground = false,
   heroClassName = "",
   pageClassName = "",
 }) {
+  const siteImage = useSiteMedia();
+  const heroImage = heroImageProp || siteImage("support.hero");
+
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("support-page-body");

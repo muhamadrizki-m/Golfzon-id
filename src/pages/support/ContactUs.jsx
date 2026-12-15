@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faCircleCheck, faCircleInfo, faGlobe, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUp, faCircleCheck, faCircleInfo, faGlobe, faPlus, faThumbsDown, faThumbsUp } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import SupportLayout from "./SupportLayout.jsx";
 import { supportApi } from "../../services/supportApi.js";
@@ -51,12 +51,102 @@ function formatTicketDate(value) {
 
 function toTicketMessage(message) {
   const isAgent = message.sender === "agent";
+  const isSystem = message.sender === "system";
   return {
-    id: isAgent ? `agent-${message.id}` : `ticket-${message.id}`,
+    id: isAgent ? `agent-${message.id}` : isSystem ? `system-${message.id}` : `ticket-${message.id}`,
     sender: isAgent ? "assistant" : message.sender,
-    sender_name: isAgent ? "Customer Service" : message.sender === "assistant" ? "GOLFZON Assist" : undefined,
+    sender_name: isAgent ? "Customer Service" : isSystem ? "GOLFZON" : message.sender === "assistant" ? "GOLFZON Assist" : undefined,
     text: message.text,
   };
+}
+
+// Adds CS replies and automatic messages from the server that this device has not shown yet.
+function withServerMessages(current, transcript = []) {
+  const knownIds = new Set(current.flatMap((message) => {
+    const id = String(message.id);
+    return [id, id.replace(/^(agent|system)-/, "")];
+  }));
+  const additions = transcript
+    .filter((message) => (message.sender === "agent" || message.sender === "system") && !knownIds.has(String(message.id)))
+    .map(toTicketMessage);
+  return additions.length ? [...current, ...additions] : current;
+}
+
+const CLOSURE_TEXT = {
+  customer: (code) => `Anda telah menutup tiket ${code}.`,
+  agent: (code) => `Tim Customer Service telah menyelesaikan tiket ${code}.`,
+};
+
+// "Apakah Anda terbantu?" thumbs up / down for a closed ticket. The customer may change their answer.
+function TicketRating({ ticket, onRate, onStartNew }) {
+  const [saving, setSaving] = useState(null);
+  const [error, setError] = useState("");
+  const questionId = `support-rating-question-${ticket.ticket_id}`;
+
+  async function rate(value) {
+    if (saving !== null || ticket.rating === value) return;
+    setSaving(value);
+    setError("");
+    try {
+      await onRate(value);
+    } catch (failure) {
+      setError(failure.message || "Penilaian belum tersimpan. Silakan coba lagi.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  return (
+    <div className="support-rating-block">
+      <p className="support-closed-question" id={questionId}>
+        {typeof ticket.rating === "boolean" ? "Penilaian Anda" : "Apakah Anda terbantu?"}
+      </p>
+      <div aria-labelledby={questionId} className="support-rating" role="group">
+        <button
+          aria-pressed={ticket.rating === true}
+          className={`support-rating-button support-rating-button--up${ticket.rating === true ? " is-selected" : ""}`}
+          disabled={saving !== null}
+          onClick={() => rate(true)}
+          type="button"
+        >
+          <FontAwesomeIcon aria-hidden="true" icon={faThumbsUp} />
+          {saving === true ? "Menyimpan…" : "Ya, terbantu"}
+        </button>
+        <button
+          aria-pressed={ticket.rating === false}
+          className={`support-rating-button support-rating-button--down${ticket.rating === false ? " is-selected" : ""}`}
+          disabled={saving !== null}
+          onClick={() => rate(false)}
+          type="button"
+        >
+          <FontAwesomeIcon aria-hidden="true" icon={faThumbsDown} />
+          {saving === false ? "Menyimpan…" : "Belum terbantu"}
+        </button>
+      </div>
+      <p aria-live="polite" className={`support-rating-feedback${error ? " is-error" : ""}`} role="status">
+        {error || (ticket.rating === true
+          ? "Senang bisa membantu! Terima kasih atas penilaian Anda."
+          : ticket.rating === false
+            ? "Maaf kami belum bisa membantu sepenuhnya. Masukan Anda akan kami gunakan untuk menjadi lebih baik."
+            : "")}
+      </p>
+      <button className="support-closed-new" onClick={onStartNew} type="button">Masih ada pertanyaan? Mulai percakapan baru</button>
+    </div>
+  );
+}
+
+// Fallback for tickets closed before automatic messages existed.
+function TicketClosedCard({ ticket, onRate, onStartNew }) {
+  const code = ticket.ticket_code || "ini";
+  const closureText = (CLOSURE_TEXT[ticket.closed_by] || ((value) => `Tiket ${value} sudah ditutup.`))(code);
+  return (
+    <section aria-label="Tiket ditutup" className="support-closed-card">
+      <span aria-hidden="true" className="support-closed-icon"><FontAwesomeIcon icon={faCircleCheck} /></span>
+      <h3>Terima kasih sudah menghubungi kami!</h3>
+      <p className="support-closed-text">{closureText}</p>
+      <TicketRating onRate={onRate} onStartNew={onStartNew} ticket={ticket} />
+    </section>
+  );
 }
 
 export default function ContactUs() {
@@ -114,22 +204,13 @@ export default function ContactUs() {
           setMessages((response.ticket.transcript || []).map(toTicketMessage));
           ticketHydratedRef.current = true;
         } else {
-          const agentMessages = (response.ticket.transcript || []).filter((message) => message.sender === "agent");
-          setMessages((current) => {
-            const knownIds = new Set(current.flatMap((message) => {
-              const id = String(message.id);
-              return [id, id.replace(/^agent-/, "")];
-            }));
-            const additions = agentMessages
-              .filter((message) => !knownIds.has(String(message.id)))
-              .map((message) => ({ ...message, id: `agent-${message.id}`, sender: "assistant", sender_name: "Customer Service" }));
-            return additions.length ? [...current, ...additions] : current;
-          });
+          setMessages((current) => withServerMessages(current, response.ticket.transcript));
         }
         setTicket((current) => {
           if (!current) return current;
           const serverTicket = response.ticket;
-          if (current.ticket_code && current.status === serverTicket.status) return current;
+          if (current.ticket_code && current.status === serverTicket.status
+            && current.closed_by === serverTicket.closed_by && current.rating === serverTicket.rating) return current;
           return { ...current, ...serverTicket, access_token: current.access_token || null };
         });
       } catch {
@@ -195,11 +276,30 @@ export default function ContactUs() {
     if (!ticket || ticket.status === "resolved") return;
     setTicketError("");
     try {
-      await supportApi.closeCustomerTicket(ticket.ticket_id, ticket.access_token);
-      setTicket((current) => current ? { ...current, status: "resolved", updated_at: new Date().toISOString() } : current);
+      const response = await supportApi.closeCustomerTicket(ticket.ticket_id, ticket.access_token);
+      if (response.ticket?.transcript) setMessages((current) => withServerMessages(current, response.ticket.transcript));
+      const now = new Date().toISOString();
+      setTicket((current) => current ? {
+        ...current,
+        status: "resolved",
+        closed_by: response.ticket?.closed_by ?? "customer",
+        closed_at: response.ticket?.closed_at ?? now,
+        rating: response.ticket?.rating ?? null,
+        updated_at: response.ticket?.updated_at ?? now,
+      } : current);
     } catch (error) {
       setTicketError(error.message || "Tiket belum dapat ditutup. Silakan coba lagi.");
     }
+  }
+
+  async function rateTicket(value) {
+    if (!ticket) return;
+    const response = await supportApi.rateCustomerTicket(ticket.ticket_id, ticket.access_token, value);
+    setTicket((current) => current?.ticket_id === ticket.ticket_id ? {
+      ...current,
+      rating: response.ticket?.rating ?? value,
+      rated_at: response.ticket?.rated_at ?? new Date().toISOString(),
+    } : current);
   }
 
   function startNewConversation() {
@@ -304,6 +404,8 @@ export default function ContactUs() {
     }
   }
 
+  const lastSystemIndex = messages.findLastIndex((message) => message.sender === "system");
+
   return (
     <SupportLayout
       pageTitle="GOLFZON ID | Contact Us"
@@ -368,20 +470,27 @@ export default function ContactUs() {
 
           <div aria-live="polite" aria-relevant="additions" className="support-room-messages" ref={messageListRef} role="log">
             <p className="support-room-date">TODAY</p>
-            {messages.map((message) => (
+            {messages.map((message, index) => (
               <article className={`support-chat-message support-chat-message--${message.sender}`} key={message.id}>
-                {message.sender === "assistant" && <span className="support-chat-message-avatar">G</span>}
+                {(message.sender === "assistant" || message.sender === "system") && <span className="support-chat-message-avatar">G</span>}
                 <div className="support-chat-bubble-wrap">
                   {message.sender === "assistant" && <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>}
+                  {message.sender === "system" && <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>}
                   <div className="support-chat-bubble">
                     {message.relatedQuestion && <strong className="support-chat-related">{message.relatedQuestion}</strong>}
                     <p>{message.text}</p>
+                    {ticket?.status === "resolved" && index === lastSystemIndex && (
+                      <TicketRating onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
+                    )}
                   </div>
                   {message.askIfHelpful && <div className="support-chat-feedback"><button onClick={markHelpful} type="button"><FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu</button><button disabled={Boolean(ticket) || ticketCreating} onClick={createSupportTicket} type="button">{ticketCreating ? "Membuat tiket…" : ticket ? `Tiket ${ticket.ticket_code}` : "Belum terbantu · hubungi CS"}</button></div>}
                   {message.showHandoff && <button className="support-chat-handoff-link" disabled={Boolean(ticket) || ticketCreating} onClick={createSupportTicket} type="button">{ticketCreating ? "Membuat tiket…" : ticket ? `Tiket ${ticket.ticket_code}` : "Teruskan percakapan ke CS"} <span aria-hidden="true">→</span></button>}
                 </div>
               </article>
             ))}
+            {ticket?.status === "resolved" && lastSystemIndex === -1 && (
+              <TicketClosedCard key={ticket.ticket_id} onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
+            )}
             {isTyping && <div className="support-chat-typing"><span /><span /><span /><small>GOLFZON Assist sedang mengetik</small></div>}
           </div>
 

@@ -1,3 +1,5 @@
+import { assetUrl } from "../config/assets.js";
+
 export const FACILITIES = [
   {
     id: "simulator-jakarta",
@@ -5,7 +7,7 @@ export const FACILITIES = [
     category: "Simulator indoor",
     spaceType: "VIP Room",
     outlet: "GOLFZON Jakarta",
-    image: "/golfzon-lounge.webp",
+    image: assetUrl("facilities/golfzon-lounge.webp"),
     description:
       "Nikmati sesi golf indoor dengan simulator GOLFZON. Pilih tanggal dan jam kunjungan yang tersedia.",
     duration: "Sesuai kebijakan outlet",

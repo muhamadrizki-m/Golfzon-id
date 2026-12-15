@@ -5,17 +5,13 @@ import { useAuth } from "../../../auth/AuthContext.jsx";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import { API_BASE_URL } from "../../../config/api.js";
+import { useSiteMedia } from "../../../services/siteMedia.js";
 import "../../../styles/OurFacility.css";
 
 const API_URL = API_BASE_URL;
 const facilityApi = axios.create({ baseURL: API_URL, timeout: 15000 });
 const rupiahFormatter = new Intl.NumberFormat("id-ID");
 
-function getPriceDayType(date) {
-  const [year, month, day] = date.split("-").map(Number);
-  const dayOfWeek = new Date(year, month - 1, day).getDay();
-  return dayOfWeek === 0 || dayOfWeek === 6 ? "weekend" : "weekday";
-}
 
 function getJakartaDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -113,7 +109,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         if (chosenOffering) {
           query.set("room", chosenOffering.equipment_type_name);
           query.set("access", chosenOffering.room_type_name);
-          query.set("image", chosenOffering.image_path);
+          query.set("image", chosenOffering.image_url || chosenOffering.image_path);
         }
         navigate(`/booking?${query.toString()}`);
       }}
@@ -296,7 +292,6 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
 
 export function OurFacilitySection({ offerings, loading, error }) {
   const [category, setCategory] = useState("");
-  const selectedDayType = getPriceDayType(getJakartaDate());
   const locations = offerings.reduce((result, offering) => {
     let location = result.find((item) => item.outletUuid === offering.outlet_uuid);
     if (!location) {
@@ -309,14 +304,13 @@ export function OurFacilitySection({ offerings, loading, error }) {
     }
     location.rooms.push({
       id: offering.offering_uuid,
-      type: offering.facility_type,
       name: offering.equipment_type_name,
       count: offering.available_count,
       roomType: offering.room_type_name,
-      image: offering.image_path,
+      image: offering.image_url || offering.image_path,
       position: offering.image_position,
       description: offering.description,
-      prices: offering.prices || {},
+      price: offering.price_per_hour ?? offering.prices?.all_day ?? null,
     });
     return result;
   }, []);
@@ -378,7 +372,7 @@ export function OurFacilitySection({ offerings, loading, error }) {
                   <span className="facility-room-outlet">{location.name}</span>
                 </div>
                 <div className="facility-room-copy">
-                  <p className="facility-room-kicker">{room.type.replaceAll("_", " ")}</p>
+                  <p className="facility-room-kicker">Simulator Indoor</p>
                   <h3>
                     {room.roomType} | {room.name}
                   </h3>
@@ -392,11 +386,9 @@ export function OurFacilitySection({ offerings, loading, error }) {
                     <div className="facility-room-price">
                       <dt>Harga per jam</dt>
                       <dd>
-                        {room.prices[selectedDayType] != null
-                          ? <span>Rp {rupiahFormatter.format(Number(room.prices[selectedDayType]))}</span>
-                          : room.prices.all_day != null
-                            ? <span>Rp {rupiahFormatter.format(Number(room.prices.all_day))}</span>
-                            : <span>Harga belum tersedia</span>}
+                        {room.price != null
+                          ? <span>Rp {rupiahFormatter.format(Number(room.price))}</span>
+                          : <span>Harga belum tersedia</span>}
                       </dd>
                     </div>
                   </dl>
@@ -421,6 +413,7 @@ export default function OurFacility() {
   const { user, loading: authLoading } = useAuth();
   const showGuestActions = !authLoading && !user;
   const [offerings, setOfferings] = useState([]);
+  const siteImage = useSiteMedia();
   const [facilitiesLoading, setFacilitiesLoading] = useState(true);
   const [facilitiesError, setFacilitiesError] = useState("");
   const [playDate, setPlayDate] = useState(getJakartaDate);
@@ -488,7 +481,7 @@ export default function OurFacility() {
           className="customer-dashboard-hero-image"
           fetchPriority="high"
           height="1350"
-          src="/golfzon-lounge.webp"
+          src={siteImage("our-facility.hero")}
           width="2400"
         />
         {showGuestActions && (

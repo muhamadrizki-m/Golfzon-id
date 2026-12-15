@@ -6,12 +6,14 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../config/api.js";
+import { useSiteMedia } from "../../services/siteMedia.js";
 import SupportLayout from "./SupportLayout.jsx";
 
 const ALL_FAQS = "Semua pertanyaan";
 
 export default function HelpDesk() {
   const [category, setCategory] = useState(ALL_FAQS);
+  const siteImage = useSiteMedia();
   const [supportQuestions, setSupportQuestions] = useState([]);
   const [supportCategories, setSupportCategories] = useState([ALL_FAQS]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +96,7 @@ export default function HelpDesk() {
       description="Cari jawaban seputar akun, fasilitas, booking, dan pembayaran GOLFZON."
       heroClassName="support-hero--helpdesk"
       heroContent={heroContent}
-      heroImage="/helpdesk-faq-hero.png"
+      heroImage={siteImage("help-desk.hero")}
       heroImageAlt="Ilustrasi FAQ GOLFZON dengan pegolf yang sedang mencari jawaban"
       heroImageAsBackground
       pageClassName="support-page--helpdesk"

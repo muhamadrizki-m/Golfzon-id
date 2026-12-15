@@ -41,6 +41,10 @@ export const supportApi = {
     method: "PATCH",
     body: JSON.stringify({ access_token: accessToken }),
   }),
+  rateCustomerTicket: (ticketId, accessToken, rating) => request(`/app/support/tickets/${encodeURIComponent(ticketId)}/rating`, {
+    method: "PUT",
+    body: JSON.stringify({ access_token: accessToken, rating }),
+  }),
   getCsTickets: (token) => request("/app/support/cs/tickets", {
     headers: { Authorization: `Bearer ${token}` },
   }),

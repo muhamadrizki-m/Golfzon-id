@@ -14,13 +14,17 @@ import JakartaLocationMap from "./JakartaLocationMap.jsx";
 import Login from "../auth/login/Login.jsx";
 import Register from "../auth/register/Register.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
+import { API_BASE_URL } from "../../config/api.js";
+import { assetUrl } from "../../config/assets.js";
+import { useSiteMedia } from "../../services/siteMedia.js";
 import "../../styles/PublicHome.css";
 
 const jakartaLocations = [
   {
     id: "golfzon-wijaya",
     name: "Golfzon Wijaya",
-    image: "/golfzon-location-card.png",
+    sourceOutletId: "GZ-WJ",
+    fallbackImage: assetUrl("outlets/golfzon-wijaya.png"),
     address:
       "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
     coordinates: [-6.25262, 106.79925],
@@ -28,7 +32,8 @@ const jakartaLocations = [
   {
     id: "golfzon-ritz-carlton",
     name: "Golfzon Ritz-Carlton",
-    image: "/golfzon-ritz-location-card.png",
+    sourceOutletId: "GZ-MK-RC",
+    fallbackImage: assetUrl("outlets/golfzon-ritz-carlton.png"),
     address:
       "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
     coordinates: [-6.22861, 106.827139],
@@ -89,7 +94,24 @@ export default function PublicHome({ initialAuthMode = null }) {
     location.state?.authDismissed ? null : initialAuthMode,
   );
   const [isAuthClosing, setIsAuthClosing] = useState(false);
+  const [outletImages, setOutletImages] = useState(null);
+  const siteImage = useSiteMedia();
   const authCloseTimerRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API_BASE_URL}/app/facility/outlets`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then(({ outlets = [] }) => {
+        setOutletImages(Object.fromEntries(outlets
+          .filter((outlet) => outlet.image_url)
+          .map((outlet) => [outlet.source_outlet_id, outlet.image_url])));
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") setOutletImages({});
+      });
+    return () => controller.abort();
+  }, []);
 
   const closeAuthPopup = useCallback(() => {
     if (isAuthClosing) return;
@@ -206,7 +228,7 @@ export default function PublicHome({ initialAuthMode = null }) {
         >
           <img
             className="public-home-hero-image"
-            src="/dashboard-golf-hero.png"
+            src={siteImage("home.hero")}
             alt="Pegolf sedang menyelesaikan ayunan di dalam simulator GOLFZON."
           />
           <div className="public-home-hero-inner">
@@ -238,21 +260,21 @@ export default function PublicHome({ initialAuthMode = null }) {
             >
               <figure className="public-home-profile-photo public-home-profile-photo--main">
                 <img
-                  src="/golfzon-lounge.webp"
+                  src={siteImage("home.gallery.main")}
                   alt="Area simulator indoor GOLFZON dengan beberapa bay permainan."
                   loading="lazy"
                 />
               </figure>
               <figure className="public-home-profile-photo public-home-profile-photo--course">
                 <img
-                  src="/dashboard-golf-hero.png"
+                  src={siteImage("home.gallery.course")}
                   alt="Pemain menikmati simulator golf GOLFZON."
                   loading="lazy"
                 />
               </figure>
               <figure className="public-home-profile-photo public-home-profile-photo--wide">
                 <img
-                  src="/register-golfzon-bg-hq.webp"
+                  src={siteImage("home.gallery.wide")}
                   alt="Pemain berlatih di beberapa bay simulator GOLFZON."
                   loading="lazy"
                 />
@@ -308,7 +330,7 @@ export default function PublicHome({ initialAuthMode = null }) {
               >
                 <img
                   className="public-home-location-image"
-                  src={location.image}
+                  src={outletImages?.[location.sourceOutletId] || location.fallbackImage}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
