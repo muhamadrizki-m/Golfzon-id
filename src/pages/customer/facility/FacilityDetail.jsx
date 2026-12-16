@@ -34,7 +34,9 @@ export default function FacilityDetail() {
     <div className="facility-detail-page">
       <NavbarDashboardCustomer />
       <main className="facility-detail-main">
-        <Link className="facility-detail-back" to="/">← Kembali ke fasilitas</Link>
+        <Link className="facility-detail-back" to="/">
+          ← Kembali ke fasilitas
+        </Link>
         <div className="facility-detail-layout">
           <section aria-label="Informasi fasilitas" className="facility-detail-content">
             <FacilityGallery image={facility.image} title={facility.title} outlet={facility.outlet} />

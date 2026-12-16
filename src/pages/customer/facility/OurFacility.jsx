@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../../auth/AuthContext.jsx";
+import { useAuth } from "../../../auth/useAuth.js";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import { API_BASE_URL } from "../../../config/api.js";
@@ -11,7 +11,6 @@ import "../../../styles/OurFacility.css";
 const API_URL = API_BASE_URL;
 const facilityApi = axios.create({ baseURL: API_URL, timeout: 15000 });
 const rupiahFormatter = new Intl.NumberFormat("id-ID");
-
 
 function getJakartaDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -126,13 +125,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
             stroke="currentColor"
             strokeWidth="1.8"
           />
-          <circle
-            cx="12"
-            cy="9"
-            r="2.4"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
+          <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8" />
         </svg>
         <select
           id="facility-location-our"
@@ -140,7 +133,9 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           value={location}
           required
         >
-          <option value="" disabled>Pilih lokasi</option>
+          <option value="" disabled>
+            Pilih lokasi
+          </option>
           {outlets.map((outlet) => (
             <option key={outlet.outlet_uuid} value={outlet.outlet_name}>
               {/wijaya/i.test(outlet.outlet_name) ? "Wijaya" : "Kuningan"}
@@ -155,7 +150,12 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         <span>Tipe room</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M8 5V3m8 2V3M4 10h16m-8 4v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M8 5V3m8 2V3M4 10h16m-8 4v3"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
         <select
           id="room-type-quick-booking"
@@ -170,15 +170,8 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           ))}
         </select>
       </label>
-      <CustomerDatePicker
-        minDate={getJakartaDate()}
-        onChange={onPlayDateChange}
-        value={playDate}
-      />
-      <label
-        className="customer-search-field customer-search-field--players"
-        htmlFor="player-count-our"
-      >
+      <CustomerDatePicker minDate={getJakartaDate()} onChange={onPlayDateChange} value={playDate} />
+      <label className="customer-search-field customer-search-field--players" htmlFor="player-count-our">
         <span>Jumlah orang</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
@@ -199,7 +192,10 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           required
         />
       </label>
-      <div className={`customer-search-field customer-search-field--time${timePickerOpen ? " is-open" : ""}`} ref={timePickerRef}>
+      <div
+        className={`customer-search-field customer-search-field--time${timePickerOpen ? " is-open" : ""}`}
+        ref={timePickerRef}
+      >
         <span>Jam bermain</span>
         <button
           aria-controls="quick-booking-time-popover"
@@ -211,19 +207,38 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M12 7v5l3.5 2"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           <strong>{normalizeQuickBookingTime(playHour, playMinute)} WIB</strong>
           <svg aria-hidden="true" className="quick-booking-time-chevron" viewBox="0 0 16 16" fill="none">
-            <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="m4 6 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         {timePickerOpen && (
-          <div aria-label="Pilih waktu bermain" className="quick-booking-time-popover" id="quick-booking-time-popover" role="dialog">
+          <div
+            aria-label="Pilih waktu bermain"
+            className="quick-booking-time-popover"
+            id="quick-booking-time-popover"
+            role="dialog"
+          >
             <div className="quick-booking-time-controls">
               <div className="quick-booking-time-row">
                 <span>Jam</span>
-                <button aria-label="Kurangi jam" onClick={() => shiftPlayTime(-60)} type="button">−</button>
+                <button aria-label="Kurangi jam" onClick={() => shiftPlayTime(-60)} type="button">
+                  −
+                </button>
                 <input
                   aria-label="Jam mulai"
                   inputMode="numeric"
@@ -233,11 +248,15 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
                   required
                   value={playHour}
                 />
-                <button aria-label="Tambah jam" onClick={() => shiftPlayTime(60)} type="button">+</button>
+                <button aria-label="Tambah jam" onClick={() => shiftPlayTime(60)} type="button">
+                  +
+                </button>
               </div>
               <div className="quick-booking-time-row">
                 <span>Menit</span>
-                <button aria-label="Kurangi 15 menit" onClick={() => shiftPlayTime(-15)} type="button">−</button>
+                <button aria-label="Kurangi 15 menit" onClick={() => shiftPlayTime(-15)} type="button">
+                  −
+                </button>
                 <input
                   aria-label="Menit mulai"
                   inputMode="numeric"
@@ -247,11 +266,21 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
                   required
                   value={playMinute}
                 />
-                <button aria-label="Tambah 15 menit" onClick={() => shiftPlayTime(15)} type="button">+</button>
+                <button aria-label="Tambah 15 menit" onClick={() => shiftPlayTime(15)} type="button">
+                  +
+                </button>
               </div>
             </div>
             <div className="quick-booking-time-actions">
-              <button onClick={() => { setNormalizedPlayTime(); setTimePickerOpen(false); }} type="button">Selesai</button>
+              <button
+                onClick={() => {
+                  setNormalizedPlayTime();
+                  setTimePickerOpen(false);
+                }}
+                type="button"
+              >
+                Selesai
+              </button>
             </div>
           </div>
         )}
@@ -260,29 +289,26 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         <span>Durasi bermain</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M12 7v5l3.5 2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         <select id="play-duration-our" onChange={(event) => setDuration(event.target.value)} value={duration}>
           {Array.from({ length: 12 }, (_, index) => index + 1).map((hours) => (
-            <option key={hours} value={hours}>{hours} jam</option>
+            <option key={hours} value={hours}>
+              {hours} jam
+            </option>
           ))}
         </select>
       </label>
       <button className="customer-marketplace-search-submit" type="submit">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="10.8"
-            cy="10.8"
-            r="6.8"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="m16 16 4.2 4.2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
+          <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <span>Booking</span>
       </button>
@@ -290,7 +316,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
   );
 }
 
-export function OurFacilitySection({ offerings, loading, error }) {
+function OurFacilitySection({ offerings, loading, error }) {
   const [category, setCategory] = useState("");
   const locations = offerings.reduce((result, offering) => {
     let location = result.find((item) => item.outletUuid === offering.outlet_uuid);
@@ -322,15 +348,8 @@ export function OurFacilitySection({ offerings, loading, error }) {
   });
 
   return (
-    <section
-      aria-label="Our Facility"
-      className="our-facility-panel"
-      id="our-facility"
-    >
-      <div
-        aria-label="Pilih lokasi"
-        className="customer-marketplace-categories"
-      >
+    <section aria-label="Our Facility" className="our-facility-panel" id="our-facility">
+      <div aria-label="Pilih lokasi" className="customer-marketplace-categories">
         {["Wijaya", "Kuningan"].map((item) => (
           <button
             aria-pressed={category === item}
@@ -343,11 +362,7 @@ export function OurFacilitySection({ offerings, loading, error }) {
           </button>
         ))}
       </div>
-      <div
-        aria-label="Daftar fasilitas"
-        className="facility-room-grid"
-        role="list"
-      >
+      <div aria-label="Daftar fasilitas" className="facility-room-grid" role="list">
         {loading && <p role="status">Memuat daftar fasilitas…</p>}
         {!loading && error && <p role="alert">{error}</p>}
         {!loading && !error && visibleLocations.length === 0 && (
@@ -380,15 +395,17 @@ export function OurFacilitySection({ offerings, loading, error }) {
                   <p className="facility-room-details">{room.description}</p>
                   <dl className="facility-room-meta">
                     <div>
-                      <dt>Tersedia</dt>
+                      <dt>Kosong saat ini</dt>
                       <dd>{room.count} room</dd>
                     </div>
                     <div className="facility-room-price">
                       <dt>Harga per jam</dt>
                       <dd>
-                        {room.price != null
-                          ? <span>Rp {rupiahFormatter.format(Number(room.price))}</span>
-                          : <span>Harga belum tersedia</span>}
+                        {room.price != null ? (
+                          <span>Rp {rupiahFormatter.format(Number(room.price))}</span>
+                        ) : (
+                          <span>Harga belum tersedia</span>
+                        )}
                       </dd>
                     </div>
                   </dl>
@@ -402,7 +419,9 @@ export function OurFacilitySection({ offerings, loading, error }) {
         <div className="facility-faq-banner-copy">
           <h2>Ada yang ingin ditanyakan?</h2>
           <p>Temukan jawaban seputar fasilitas, booking, dan pembayaran GOLFZON.</p>
-          <strong>Jelajahi FAQ <span aria-hidden="true">→</span></strong>
+          <strong>
+            Jelajahi FAQ <span aria-hidden="true">→</span>
+          </strong>
         </div>
         <img alt="" aria-hidden="true" src="/facility-faq-banner.png" />
       </Link>
@@ -472,10 +491,7 @@ export default function OurFacility() {
   return (
     <div className={`our-facility-page${showGuestActions ? " our-facility-page--guest" : ""}`}>
       <NavbarDashboardCustomer />
-      <section
-        aria-label="Area simulator indoor GOLFZON"
-        className="customer-dashboard-hero"
-      >
+      <section aria-label="Area simulator indoor GOLFZON" className="customer-dashboard-hero">
         <img
           alt="Area simulator indoor GOLFZON dengan beberapa bay dan layar golf"
           className="customer-dashboard-hero-image"
@@ -486,8 +502,12 @@ export default function OurFacility() {
         />
         {showGuestActions && (
           <div aria-label="Akses akun" className="our-facility-auth-actions">
-            <Link className="our-facility-auth-login" to="/login">Log In</Link>
-            <Link className="our-facility-auth-register" to="/register">Register</Link>
+            <Link className="our-facility-auth-login" to="/login">
+              Log In
+            </Link>
+            <Link className="our-facility-auth-register" to="/register">
+              Register
+            </Link>
           </div>
         )}
         <div className="customer-dashboard-hero-copy">
@@ -512,11 +532,7 @@ export default function OurFacility() {
               playDate={playDate}
             />
           </div>
-          <OurFacilitySection
-            error={facilitiesError}
-            loading={facilitiesLoading}
-            offerings={offerings}
-          />
+          <OurFacilitySection error={facilitiesError} loading={facilitiesLoading} offerings={offerings} />
         </div>
       </main>
     </div>

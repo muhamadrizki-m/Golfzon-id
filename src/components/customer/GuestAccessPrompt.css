@@ -20,14 +20,21 @@
 .customer-guest-access h1 {
   margin: 0 0 10px;
   color: #1b282d;
-  font: 750 18px/1.35 "Manrope", "DM Sans", Arial, sans-serif;
+  font:
+    750 18px/1.35 "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .customer-guest-access p {
   max-width: 390px;
   margin: 0;
   color: #1b282d;
-  font: 400 14px/1.55 "DM Sans", Arial, sans-serif;
+  font:
+    400 14px/1.55 "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .customer-guest-access-dots {
@@ -44,7 +51,9 @@
   background: #d0d4d4;
 }
 
-.customer-guest-access-dots span.is-active { background: #1b4c3b; }
+.customer-guest-access-dots span.is-active {
+  background: #1b4c3b;
+}
 
 .customer-guest-access-actions {
   display: grid;
@@ -58,12 +67,22 @@
   min-height: 44px;
   place-items: center;
   border-radius: 8px;
-  font: 700 14px "DM Sans", Arial, sans-serif;
+  font:
+    700 14px "DM Sans",
+    Arial,
+    sans-serif;
   text-decoration: none;
 }
 
-.customer-guest-login { background: #1b282d; color: #f4f3ec; }
-.customer-guest-register { border: 1px solid #1b282d; background: #f4f3ec; color: #1b282d; }
+.customer-guest-login {
+  background: #1b282d;
+  color: #f4f3ec;
+}
+.customer-guest-register {
+  border: 1px solid #1b282d;
+  background: #f4f3ec;
+  color: #1b282d;
+}
 
 .customer-guest-access .customer-guest-about-copy {
   margin-top: 22px;
@@ -84,7 +103,14 @@
     padding: 24px 18px 100px;
   }
 
-  .customer-guest-access > img { width: min(205px, 64vw); margin-bottom: 18px; }
-  .customer-guest-access h1 { font-size: 16px; }
-  .customer-guest-access p { font-size: 14px; }
+  .customer-guest-access > img {
+    width: min(205px, 64vw);
+    margin-bottom: 18px;
+  }
+  .customer-guest-access h1 {
+    font-size: 16px;
+  }
+  .customer-guest-access p {
+    font-size: 14px;
+  }
 }

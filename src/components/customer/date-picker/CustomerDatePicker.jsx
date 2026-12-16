@@ -39,10 +39,15 @@ function MonthCalendar({ month, selectedDate, minDate, onSelect }) {
   });
 
   return (
-    <section aria-label={new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month)} className="customer-date-month">
+    <section
+      aria-label={new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month)}
+      className="customer-date-month"
+    >
       <h3>{new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month)}</h3>
       <div className="customer-date-weekdays" aria-hidden="true">
-        {WEEKDAYS.map((weekday) => <span key={weekday}>{weekday}</span>)}
+        {WEEKDAYS.map((weekday) => (
+          <span key={weekday}>{weekday}</span>
+        ))}
       </div>
       <div className="customer-date-days">
         {cells.map((day, index) => {
@@ -111,7 +116,15 @@ export default function CustomerDatePicker({ value, onChange, minDate }) {
         onClick={openPicker}
         type="button"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" strokeWidth="1.8"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h2m4 0h2m-8 4h2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h2m4 0h2m-8 4h2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
         <span>{formatSelectedDate(value)}</span>
       </button>
       {isOpen && (
@@ -128,10 +141,30 @@ export default function CustomerDatePicker({ value, onChange, minDate }) {
                 onClick={() => setVisibleMonth((month) => shiftMonth(month, -1))}
                 type="button"
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="m15 18-6-6 6-6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
-              <button aria-label="Bulan berikutnya" onClick={() => setVisibleMonth((month) => shiftMonth(month, 1))} type="button">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <button
+                aria-label="Bulan berikutnya"
+                onClick={() => setVisibleMonth((month) => shiftMonth(month, 1))}
+                type="button"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="m9 18 6-6-6-6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </div>
           </header>

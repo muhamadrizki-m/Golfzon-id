@@ -82,8 +82,13 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.register-resend-otp:disabled { opacity: 0.55; cursor: wait; }
-.auth-popup--register .form-message { color: #ad3939; }
+.register-resend-otp:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.auth-popup--register .form-message {
+  color: #ad3939;
+}
 .register-form-wrap .login-help a {
   color: #fff;
   font-weight: 700;
@@ -111,4 +116,3 @@
     margin-block: 0 24px;
   }
 }
-

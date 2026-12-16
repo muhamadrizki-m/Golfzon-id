@@ -42,12 +42,7 @@ button {
   overflow: hidden;
   padding: 40px clamp(30px, 4vw, 64px) 28px;
   background:
-    linear-gradient(
-      90deg,
-      rgb(20 31 36 / 16%) 0%,
-      rgb(15 25 30 / 24%) 48%,
-      rgb(10 16 19 / 64%) 100%
-    ),
+    linear-gradient(90deg, rgb(20 31 36 / 16%) 0%, rgb(15 25 30 / 24%) 48%, rgb(10 16 19 / 64%) 100%),
     linear-gradient(0deg, rgb(8 14 17 / 36%), transparent 48%),
     url("/login-bridge-bg.png") center center / cover no-repeat;
 }
@@ -57,12 +52,7 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgb(12 20 24 / 8%),
-    transparent 42%,
-    rgb(8 15 18 / 22%)
-  );
+  background: linear-gradient(180deg, rgb(12 20 24 / 8%), transparent 42%, rgb(8 15 18 / 22%));
 }
 
 .brand-lockup {
@@ -291,9 +281,14 @@ button {
   color: #263238;
   font-size: 13px;
   font-weight: 600;
-  transition: background-color .15s ease, transform .15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
-.google-login-button svg { width: 19px; height: 19px; }
+.google-login-button svg {
+  width: 19px;
+  height: 19px;
+}
 .google-login-icon {
   display: flex;
   width: 37px;
@@ -302,16 +297,32 @@ button {
   justify-content: flex-start;
   border-right: 1px solid #edf0f1;
 }
-.google-login-icon svg { width: 20px; height: 20px; }
+.google-login-icon svg {
+  width: 20px;
+  height: 20px;
+}
 .google-login-label {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
 }
-.google-login-button:hover { background: #f1f3f1; }
-.google-login-button:active { transform: translateY(1px); }
-.google-login-button:focus-visible { outline: 3px solid #e0e9cc; outline-offset: 3px; }
-.google-signin-host { display: flex; width: 100%; min-height: 48px; justify-content: center; overflow: hidden; }
+.google-login-button:hover {
+  background: #f1f3f1;
+}
+.google-login-button:active {
+  transform: translateY(1px);
+}
+.google-login-button:focus-visible {
+  outline: 3px solid #e0e9cc;
+  outline-offset: 3px;
+}
+.google-signin-host {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  overflow: hidden;
+}
 .form-message {
   min-height: 23px;
   margin: 12px 0 0;
@@ -470,7 +481,10 @@ button {
   max-width: 470px;
   margin: 0;
   color: #f4f3ec;
-  font: 700 25px/1.25 "Manrope", "DM Sans", sans-serif;
+  font:
+    700 25px/1.25 "Manrope",
+    "DM Sans",
+    sans-serif;
   letter-spacing: -0.035em;
 }
 
@@ -529,7 +543,10 @@ button {
 .auth-popup-content h2 {
   margin: 0;
   color: #f4f3ec;
-  font: 700 29px/1.22 "Manrope", "DM Sans", sans-serif;
+  font:
+    700 29px/1.22 "Manrope",
+    "DM Sans",
+    sans-serif;
   letter-spacing: -0.04em;
   text-align: left;
 }
@@ -1275,8 +1292,14 @@ button {
   }
 
   @keyframes mobile-sheet-in {
-    from { opacity: 0.92; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0.92;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 

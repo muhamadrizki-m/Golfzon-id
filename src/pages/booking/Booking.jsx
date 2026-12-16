@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { cancelBooking } from "../../services/cancelBooking.js";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import axios from "axios";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../../auth/AuthContext";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../auth/useAuth.js";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
 import { API_BASE_URL } from "../../config/api.js";
 import { ASSET_BASE_URL, assetUrl } from "../../config/assets.js";
@@ -9,7 +10,6 @@ import { BOOKING_TIME_SLOTS } from "../../utils/bookingTimes.js";
 import "../../styles/Login.css";
 import "../../styles/Booking.css";
 
-const STORAGE_KEY = "goldzon-demo-bookings-v1";
 const API_URL = API_BASE_URL;
 const paymentApi = axios.create({ baseURL: API_URL, timeout: 20000, withCredentials: true });
 const PENDING_PAYMENT_KEY = "golfzon-pending-qris-v1";
@@ -34,7 +34,8 @@ const VENUES = [
     id: "ritz-carlton",
     name: "Golfzon Ritz-Carlton",
     location: "Mega Kuningan · South Jakarta",
-    address: "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
+    address:
+      "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
     hours: "Every day 6:00 AM–11:00 PM",
   },
 ];
@@ -48,41 +49,6 @@ function getJakartaDate() {
   }).formatToParts(new Date());
   const part = (type) => parts.find((item) => item.type === type).value;
   return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
-
-function readBookings() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveBookingStatus(booking, paymentStatus) {
-  const currentBookings = readBookings();
-  const existingIndex = currentBookings.findIndex(
-    (item) => item.orderId === booking.orderId,
-  );
-  const existingBooking = currentBookings[existingIndex];
-
-  // A late close callback must not replace a confirmed payment.
-  if (existingBooking?.paymentStatus === "paid" && paymentStatus !== "paid") {
-    return currentBookings;
-  }
-
-  const updatedBooking = { ...existingBooking, ...booking, paymentStatus };
-  const nextBookings = [...currentBookings];
-
-  if (existingIndex === -1) {
-    nextBookings.push(updatedBooking);
-  } else {
-    nextBookings[existingIndex] = updatedBooking;
-  }
-
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
-  return nextBookings;
 }
 
 function formatPrice(value) {
@@ -128,17 +94,14 @@ function getPaymentError(error, fallback) {
 }
 
 function QrisPaymentPage({ payment, onReturn }) {
-  const [paymentStatus, setPaymentStatus] = useState(
-    (payment.payment_status || "UNPAID").toLowerCase(),
-  );
-  const [bookingStatus, setBookingStatus] = useState(
-    (payment.booking_status || "PENDING").toLowerCase(),
-  );
+  const [paymentStatus, setPaymentStatus] = useState((payment.payment_status || "UNPAID").toLowerCase());
+  const [bookingStatus, setBookingStatus] = useState((payment.booking_status || "PENDING").toLowerCase());
   const [isCancelling, setIsCancelling] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showCancelledModal, setShowCancelledModal] = useState(false);
   const [isSuccessModalClosing, setIsSuccessModalClosing] = useState(false);
   const [statusMessage, setStatusMessage] = useState("Memeriksa pembayaran secara otomatis.");
+  const cancelled = useRef(false);
   const successModalShown = useRef(false);
   const successModalCloseTimer = useRef(null);
   const [now, setNow] = useState(Date.now());
@@ -157,45 +120,34 @@ function QrisPaymentPage({ payment, onReturn }) {
     let settled = false;
 
     async function checkPaymentStatus() {
-      if (checking || settled || !active) return;
+      if (checking || settled || !active || cancelled.current) return;
       checking = true;
       try {
-        const { data: result } = await paymentApi.get(`/app/payment/status/${encodeURIComponent(payment.order_id)}`);
-        if (!active) return;
+        const { data: result } = await paymentApi.get(
+          `/app/payment/status/${encodeURIComponent(payment.order_id)}`,
+        );
+        if (!active || cancelled.current) return;
 
         const normalizedStatus = String(result.payment_status || "").toUpperCase();
         const normalizedBookingStatus = String(result.booking_status || "PENDING").toLowerCase();
         setBookingStatus(normalizedBookingStatus);
         if (normalizedStatus === "PAID") {
-          if (!successModalShown.current) {
+          if (normalizedBookingStatus === "confirmed" && !successModalShown.current) {
             successModalShown.current = true;
             setShowSuccessModal(true);
             window.dispatchEvent(new Event("golfzon:notifications-updated"));
           }
           settled = ["cancelled", "completed", "no_show"].includes(normalizedBookingStatus);
-          const currentBookings = readBookings();
-          const updatedBooking = {
-              ...payment.booking,
-              paymentStatus: "paid",
-              bookingStatus: normalizedBookingStatus,
-              paymentTransactionId: payment.transaction_id,
-              paidAt: new Date().toISOString(),
-            };
-          const hasBooking = currentBookings.some((booking) => booking.orderId === payment.order_id);
-          const nextBookings = hasBooking
-            ? currentBookings.map((booking) => booking.orderId === payment.order_id
-              ? { ...booking, ...updatedBooking }
-              : booking)
-            : [...currentBookings, updatedBooking];
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
           setPaymentStatus("paid");
-          setStatusMessage(normalizedBookingStatus === "cancelled"
-            ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak otomatis dikembalikan."
-            : normalizedBookingStatus === "no_show"
-              ? "Pembayaran tercatat dan booking berstatus NO SHOW."
-              : normalizedBookingStatus === "completed"
-                ? "Check-in sudah tercatat untuk booking ini."
-              : "Pembayaran berhasil dikonfirmasi Midtrans.");
+          setStatusMessage(
+            normalizedBookingStatus === "cancelled"
+              ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak dikembalikan."
+              : normalizedBookingStatus === "no_show"
+                ? "Pembayaran tercatat dan booking berstatus NO SHOW."
+                : normalizedBookingStatus === "completed"
+                  ? "Check-in sudah tercatat untuk booking ini."
+                  : "Pembayaran berhasil dikonfirmasi Midtrans.",
+          );
           window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
         } else if (normalizedStatus === "EXPIRED") {
           settled = true;
@@ -214,7 +166,8 @@ function QrisPaymentPage({ payment, onReturn }) {
           setStatusMessage("UNPAID · Belum dibayar. Status diperiksa otomatis.");
         }
       } catch (error) {
-        if (active) setStatusMessage(getPaymentError(error, "Status pembayaran sedang dicoba kembali."));
+        if (active && !cancelled.current)
+          setStatusMessage(getPaymentError(error, "Status pembayaran sedang dicoba kembali."));
       } finally {
         checking = false;
       }
@@ -226,7 +179,7 @@ function QrisPaymentPage({ payment, onReturn }) {
       active = false;
       window.clearInterval(interval);
     };
-  }, [payment.order_id, payment.transaction_id, payment.booking]);
+  }, [payment.order_id]);
 
   useEffect(() => () => window.clearTimeout(successModalCloseTimer.current), []);
 
@@ -240,22 +193,17 @@ function QrisPaymentPage({ payment, onReturn }) {
   }
 
   async function handleCancelBooking() {
-    if (!window.confirm("Batalkan booking ini? Pembayaran yang sudah berhasil tidak otomatis dikembalikan.")) return;
     setIsCancelling(true);
     try {
-      const { data: result } = await paymentApi.post(
-        `/app/payment/cancel/${encodeURIComponent(payment.order_id)}`,
-      );
+      const result = await cancelBooking(paymentApi, payment.order_id);
+      if (!result) return;
       setPaymentStatus(String(result.payment_status || "UNPAID").toLowerCase());
       setBookingStatus(String(result.booking_status || "CANCELLED").toLowerCase());
       setStatusMessage(result.message || "Booking dibatalkan.");
+      cancelled.current = true;
+      setShowSuccessModal(false);
       setShowCancelledModal(true);
-      window.dispatchEvent(new Event("golfzon:notifications-updated"));
       window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
-      const nextBookings = readBookings().map((booking) => booking.orderId === payment.order_id
-        ? { ...booking, bookingStatus: "cancelled" }
-        : booking);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextBookings));
     } catch (error) {
       setStatusMessage(getPaymentError(error, "Booking belum dapat dibatalkan."));
     } finally {
@@ -272,17 +220,33 @@ function QrisPaymentPage({ payment, onReturn }) {
       <main className="qris-page">
         <div className="qris-checkout-layout">
           <section aria-label="QRIS payment" className={`qris-code-card is-${paymentStatus}`}>
-            {paymentStatus === "paid" ? (
-              <div aria-hidden="true" className="qris-success-mark">✓</div>
-            ) : paymentStatus === "expired" || paymentStatus === "cancelled" || paymentStatus === "failed" || bookingIsCancelled || bookingIsNoShow ? (
-              <div aria-hidden="true" className="qris-expired-mark">!</div>
+            {paymentStatus === "paid" && !bookingIsCancelled && !bookingIsNoShow ? (
+              <div aria-hidden="true" className="qris-success-mark">
+                ✓
+              </div>
+            ) : paymentStatus === "expired" ||
+              paymentStatus === "cancelled" ||
+              paymentStatus === "failed" ||
+              bookingIsCancelled ||
+              bookingIsNoShow ? (
+              <div aria-hidden="true" className="qris-expired-mark">
+                !
+              </div>
             ) : (
-              <img alt="QRIS untuk pembayaran booking Golfzon" className="qris-code-image" src={payment.qr_image} />
+              <img
+                alt="QRIS untuk pembayaran booking Golfzon"
+                className="qris-code-image"
+                src={payment.qr_image}
+              />
             )}
             <strong className="qris-payment-amount">{formatPrice(payment.amount)}</strong>
-            <p aria-live="polite" className="qris-status-message" role="status">{statusMessage}</p>
+            <p aria-live="polite" className="qris-status-message" role="status">
+              {statusMessage}
+            </p>
             {paymentStatus === "unpaid" && !bookingIsCancelled && (
-              <p className="qris-countdown">Berlaku selama <strong>{countdown}</strong></p>
+              <p className="qris-countdown">
+                Berlaku selama <strong>{countdown}</strong>
+              </p>
             )}
           </section>
 
@@ -292,23 +256,77 @@ function QrisPaymentPage({ payment, onReturn }) {
               <strong>QRIS</strong>
             </div>
             <dl className="qris-order-details">
-              <div><dt>Status pembayaran</dt><dd><span aria-live="polite" className={`qris-payment-status is-${paymentStatus}`} role="status">{paymentStatus.toUpperCase()}</span></dd></div>
-              <div><dt>Status booking</dt><dd><strong>{getBookingStatusLabel(bookingStatus)}</strong></dd></div>
-              {payment.booking_code && <div><dt>Booking Code</dt><dd><strong>{payment.booking_code}</strong></dd></div>}
-              <div><dt>Order ID</dt><dd>{payment.order_id}</dd></div>
-              <div><dt>Venue</dt><dd>{payment.booking.venue}</dd></div>
-              <div><dt>Room</dt><dd>{payment.booking.room}</dd></div>
-              <div><dt>Tanggal</dt><dd>{payment.booking.date}</dd></div>
-              <div><dt>Jam bermain</dt><dd>{payment.booking.slot} WIB</dd></div>
-              <div><dt>Durasi</dt><dd>{payment.booking.duration} jam</dd></div>
+              <div>
+                <dt>Status pembayaran</dt>
+                <dd>
+                  <span
+                    aria-live="polite"
+                    className={`qris-payment-status is-${paymentStatus}`}
+                    role="status"
+                  >
+                    {paymentStatus.toUpperCase()}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Status booking</dt>
+                <dd>
+                  <strong>{getBookingStatusLabel(bookingStatus)}</strong>
+                </dd>
+              </div>
+              {payment.booking_code && (
+                <div>
+                  <dt>Booking Code</dt>
+                  <dd>
+                    <strong>{payment.booking_code}</strong>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Order ID</dt>
+                <dd>{payment.order_id}</dd>
+              </div>
+              <div>
+                <dt>Venue</dt>
+                <dd>{payment.booking.venue}</dd>
+              </div>
+              <div>
+                <dt>Room</dt>
+                <dd>{payment.booking.room}</dd>
+              </div>
+              <div>
+                <dt>Tanggal</dt>
+                <dd>{payment.booking.date}</dd>
+              </div>
+              <div>
+                <dt>Jam bermain</dt>
+                <dd>{payment.booking.slot} WIB</dd>
+              </div>
+              <div>
+                <dt>Durasi</dt>
+                <dd>{payment.booking.duration} jam</dd>
+              </div>
             </dl>
-            <div className="qris-total-row"><span>Total pembayaran</span><strong>{formatPrice(payment.amount)}</strong></div>
-            <p className="qris-scan-hint">Buka aplikasi pembayaran, pilih Scan QR, lalu pastikan nama merchant dan nominal cocok sebelum membayar.</p>
+            <div className="qris-total-row">
+              <span>Total pembayaran</span>
+              <strong>{formatPrice(payment.amount)}</strong>
+            </div>
+            <p className="qris-scan-hint">
+              Buka aplikasi pembayaran, pilih Scan QR, lalu pastikan nama merchant dan nominal cocok sebelum
+              membayar.
+            </p>
             {(paymentStatus !== "unpaid" || bookingIsCancelled || bookingIsNoShow) && (
-              <button className="qris-return-button" onClick={onReturn} type="button">Kembali ke booking</button>
+              <button className="qris-return-button" onClick={onReturn} type="button">
+                Kembali ke booking
+              </button>
             )}
-            {!["cancelled", "completed", "no_show"].includes(bookingStatus) && !bookingIsCancelled && !bookingIsNoShow && (
-              <button className="qris-cancel-button" disabled={isCancelling} onClick={handleCancelBooking} type="button">
+            {!["cancelled", "completed", "no_show"].includes(bookingStatus) && (
+              <button
+                className="qris-cancel-button"
+                disabled={isCancelling}
+                onClick={handleCancelBooking}
+                type="button"
+              >
                 {isCancelling ? "Membatalkan…" : "Batalkan booking"}
               </button>
             )}
@@ -329,28 +347,52 @@ function QrisPaymentPage({ payment, onReturn }) {
             role="dialog"
           >
             <header className="auth-popup-header auth-popup-header--login qris-success-header">
-              <h1 id="qris-success-title">Yay! Pembayaran<br />Berhasil!</h1>
-              <img alt="" aria-hidden="true" className="qris-success-art" src="/booking-payment-success.png" />
+              <h1 id="qris-success-title">
+                Yay! Pembayaran
+                <br />
+                Berhasil!
+              </h1>
+              <img
+                alt=""
+                aria-hidden="true"
+                className="qris-success-art"
+                src="/booking-payment-success.png"
+              />
             </header>
             <div className="auth-popup-content auth-popup-content--login qris-success-content">
-              <div aria-hidden="true" className="qris-success-mark">✓</div>
+              <div aria-hidden="true" className="qris-success-mark">
+                ✓
+              </div>
               <p className="qris-success-message">
-                Booking kamu berhasil dikonfirmasi. Simpan kode booking ini dan tunjukkan kepada kasir saat check-in.
+                Booking kamu berhasil dikonfirmasi. Simpan kode booking ini dan tunjukkan kepada kasir saat
+                check-in.
               </p>
               <div className="qris-success-booking-code">
                 <span>KODE BOOKING</span>
-                <strong>{payment.booking_code || payment.booking?.bookingCode || payment.booking?.booking_code || "Lihat di My Booking"}</strong>
+                <strong>
+                  {payment.booking_code ||
+                    payment.booking?.bookingCode ||
+                    payment.booking?.booking_code ||
+                    "Lihat di My Booking"}
+                </strong>
               </div>
-              <p className="qris-success-total">Total pembayaran <strong>{formatPrice(payment.amount)}</strong></p>
-              <button className="login-submit" onClick={closeSuccessModal} type="button">Selesai</button>
+              <p className="qris-success-total">
+                Total pembayaran <strong>{formatPrice(payment.amount)}</strong>
+              </p>
+              <button className="login-submit" onClick={closeSuccessModal} type="button">
+                Selesai
+              </button>
             </div>
           </section>
         </div>
       )}
       {showCancelledModal && (
-        <div className="auth-popup-backdrop qris-success-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setShowCancelledModal(false);
-        }}>
+        <div
+          className="auth-popup-backdrop qris-success-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowCancelledModal(false);
+          }}
+        >
           <section
             aria-labelledby="qris-cancelled-title"
             aria-modal="true"
@@ -361,9 +403,17 @@ function QrisPaymentPage({ payment, onReturn }) {
               <h1 id="qris-cancelled-title">Yah, booking kamu berhasil dibatalkan.</h1>
             </header>
             <div className="auth-popup-content auth-popup-content--login qris-success-content qris-cancelled-content">
-              <p>Mungkin kali ini kita belum berjodoh. Tenang, GOLFZON akan selalu menantikan kedatanganmu. Sampai jumpa di sesi berikutnya!</p>
-              <button className="login-submit" onClick={() => setShowCancelledModal(false)} type="button">Mengerti</button>
-              <button className="qris-cancelled-book-again" onClick={onReturn} type="button">Cari jadwal lain</button>
+              <p>
+                {paymentStatus === "paid"
+                  ? "Pembayaran tidak dikembalikan. Slot sudah dilepas."
+                  : "Slot sudah dilepas."}
+              </p>
+              <button className="login-submit" onClick={() => setShowCancelledModal(false)} type="button">
+                Mengerti
+              </button>
+              <button className="qris-cancelled-book-again" onClick={onReturn} type="button">
+                Cari jadwal lain
+              </button>
             </div>
           </section>
         </div>
@@ -375,12 +425,14 @@ function BookingPage() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const { paymentUid } = useParams();
   const navigate = useNavigate();
   const today = getJakartaDate();
   const requestedDate = searchParams.get("date");
-  const initialDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= today
-    ? requestedDate
-    : today;
+  const initialDate =
+    requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= today
+      ? requestedDate
+      : today;
   const requestedSlot = searchParams.get("slot");
   const requestedPlayers = Number(searchParams.get("players"));
   const requestedDuration = Number(searchParams.get("duration"));
@@ -390,9 +442,8 @@ function BookingPage() {
     : /kuningan|ritz-carlton/i.test(requestedLocation)
       ? VENUES.find((venue) => venue.id === "ritz-carlton")
       : null;
-  const initialVenue = cardVenue
-    || VENUES.find((venue) => venue.id === searchParams.get("venue"))
-    || VENUES[0];
+  const initialVenue =
+    cardVenue || VENUES.find((venue) => venue.id === searchParams.get("venue")) || VENUES[0];
   const requestedRoomName = searchParams.get("room");
   const requestedRoomAccess = searchParams.get("access");
   const requestedRoom = requestedRoomName
@@ -405,42 +456,49 @@ function BookingPage() {
   const requestedRoomImage = searchParams.get("image");
   const accountName = user?.nama || user?.name || user?.full_name || "";
   const accountEmail = user?.email || "";
-  const initialPlayers = Number.isInteger(requestedPlayers) && requestedPlayers > 0 && requestedPlayers <= 6
-    ? requestedPlayers
-    : 2;
-  const initialDuration = Number.isInteger(requestedDuration) && requestedDuration >= 1 && requestedDuration <= 12
-    ? requestedDuration
-    : 1;
+  const initialPlayers =
+    Number.isInteger(requestedPlayers) && requestedPlayers > 0 && requestedPlayers <= 6
+      ? requestedPlayers
+      : 2;
+  const initialDuration =
+    Number.isInteger(requestedDuration) && requestedDuration >= 1 && requestedDuration <= 12
+      ? requestedDuration
+      : 1;
   const [date, setDate] = useState(initialDate);
   const [players, setPlayers] = useState(initialPlayers);
   const [duration, setDuration] = useState(initialDuration);
-  const [durationInput, setDurationInput] = useState(`${initialDuration} ${initialDuration === 1 ? "hour" : "hours"}`);
+  const [durationInput, setDurationInput] = useState(
+    `${initialDuration} ${initialDuration === 1 ? "hour" : "hours"}`,
+  );
   const selectedVenue = initialVenue;
   const [facilityOfferings, setFacilityOfferings] = useState([]);
-  const selectedRoomImage = LEGACY_FACILITY_IMAGES[requestedRoomImage]
-    || (requestedRoomImage?.startsWith(`${ASSET_BASE_URL}/`)
-      || facilityOfferings.some((offering) => offering.image_url === requestedRoomImage)
+  const selectedRoomImage =
+    LEGACY_FACILITY_IMAGES[requestedRoomImage] ||
+    (requestedRoomImage?.startsWith(`${ASSET_BASE_URL}/`) ||
+    facilityOfferings.some((offering) => offering.image_url === requestedRoomImage)
       ? requestedRoomImage
       : DEFAULT_FACILITY_IMAGE);
   const [pricingLoading, setPricingLoading] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
-  const [pendingPayment, setPendingPayment] = useState(() => readPendingPayment() || location.state?.payment || null);
-  const [selection, setSelection] = useState(() => {
-    if (!SLOTS.includes(requestedSlot)) return null;
-    if (new Date(`${initialDate}T${requestedSlot}:00+07:00`).getTime() <= Date.now()) return null;
-    if (!requestedRoom || !requestedRoomAccess) return null;
-    return { room: requestedRoom, slot: requestedSlot, date: initialDate, venue: initialVenue };
-  });
+  const [savedPayment, setPendingPayment] = useState(() => location.state?.payment ?? readPendingPayment());
+  const pendingPayment =
+    savedPayment?.booking && savedPayment.payment_uid === paymentUid ? savedPayment : null;
+  const [selection, setSelection] = useState(null);
   const venueOfferings = facilityOfferings.filter((offering) => {
-    const matchesOutlet = selectedVenue.id === "wijaya"
-      ? /wijaya/i.test(offering.outlet_name)
-      : /kuningan|ritz-carlton/i.test(offering.outlet_name);
+    const matchesOutlet =
+      selectedVenue.id === "wijaya"
+        ? /wijaya/i.test(offering.outlet_name)
+        : /kuningan|ritz-carlton/i.test(offering.outlet_name);
     return matchesOutlet;
   });
-  const selectedOffering = venueOfferings.find((offering) =>
-    (!requestedRoomName || offering.equipment_type_name === requestedRoomName)
-    && (!requestedRoomAccess || offering.room_type_name === requestedRoomAccess),
-  ) || (!requestedRoomName && !requestedRoomAccess ? venueOfferings[0] : null) || null;
+  const selectedOffering =
+    venueOfferings.find(
+      (offering) =>
+        (!requestedRoomName || offering.equipment_type_name === requestedRoomName) &&
+        (!requestedRoomAccess || offering.room_type_name === requestedRoomAccess),
+    ) ||
+    (!requestedRoomName && !requestedRoomAccess ? venueOfferings[0] : null) ||
+    null;
   const databaseRoom = selectedOffering
     ? {
         id: selectedOffering.offering_uuid,
@@ -457,9 +515,12 @@ function BookingPage() {
   const hourlyPrice = Number(selectedOffering?.price_per_hour ?? selectedOffering?.prices?.all_day);
   const hasHourlyPrice = Number.isSafeInteger(hourlyPrice) && hourlyPrice > 0;
   const estimatedTotal = duration === "" || !hasHourlyPrice ? null : hourlyPrice * duration;
-  const priceDisplay = estimatedTotal === null
-    ? pricingLoading ? "Loading price..." : "Price unavailable"
-    : formatPrice(estimatedTotal);
+  const priceDisplay =
+    estimatedTotal === null
+      ? pricingLoading
+        ? "Loading price..."
+        : "Price unavailable"
+      : formatPrice(estimatedTotal);
   const selectedRoomName = roomForDetails?.name || "";
   const selectedRoomType = roomForDetails?.typeLabel || "";
   const [customerName, setCustomerName] = useState(accountName);
@@ -486,7 +547,8 @@ function BookingPage() {
 
   useEffect(() => {
     let active = true;
-    paymentApi.get("/app/facility/offerings")
+    paymentApi
+      .get("/app/facility/offerings")
       .then(({ data }) => {
         if (active) setFacilityOfferings(Array.isArray(data.offerings) ? data.offerings : []);
       })
@@ -496,7 +558,9 @@ function BookingPage() {
       .finally(() => {
         if (active) setPricingLoading(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -530,51 +594,39 @@ function BookingPage() {
     });
   }
 
+  const checkRequestedSlot = useEffectEvent(() => {
+    if (!SLOTS.includes(requestedSlot) || !activeRoom?.typeLabel || isPast(requestedSlot, initialDate))
+      return;
+    return selectSlot(activeRoom, requestedSlot, initialDate);
+  });
+
   useEffect(() => {
-    if (!SLOTS.includes(requestedSlot) || !activeRoom || isPast(requestedSlot, initialDate)) return undefined;
-    let active = true;
-    const checkId = ++availabilityCheckRef.current;
-    const room = activeRoom;
-    setCheckingSlot(true);
-    checkSlotAvailability(room, requestedSlot, initialDate)
-      .then((result) => {
-        if (!active || checkId !== availabilityCheckRef.current) return;
-        if (!result.available) {
-          setSelection(null);
-          openFullRoomDialog(room, requestedSlot);
-        } else if (!selection) {
-          setSelection({ room, slot: requestedSlot, date: initialDate, venue: initialVenue });
-        }
-      })
-      .catch(() => {
-        if (active && checkId === availabilityCheckRef.current) {
-          showMessage("Ketersediaan slot belum bisa diperiksa. Coba pilih jam lagi sebentar.", "error");
-        }
-      })
-      .finally(() => {
-        if (active && checkId === availabilityCheckRef.current) setCheckingSlot(false);
-      });
-    return () => { active = false; };
-  }, [activeRoom?.id, activeRoom?.typeLabel]);
+    checkRequestedSlot();
+    return () => {
+      availabilityCheckRef.current += 1;
+    };
+  }, [activeRoom?.id, activeRoom?.typeLabel, requestedSlot, initialDate, initialVenue]);
 
   useEffect(() => {
     if (!availabilityDialog) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [availabilityDialog]);
 
   function showMessage(text, type) {
     setMessage({ text, type });
   }
 
-  async function selectSlot(room, slot) {
-    if (isPast(slot)) return;
+  async function selectSlot(room, slot, bookingDate = date) {
+    if (!bookingDate || isPast(slot, bookingDate) || !duration) return;
     const checkId = ++availabilityCheckRef.current;
     setCheckingSlot(true);
     setMessage(null);
     try {
-      const result = await checkSlotAvailability(room, slot, date);
+      const result = await checkSlotAvailability(room, slot, bookingDate);
       if (checkId !== availabilityCheckRef.current) return;
       if (!result.available) {
         setSelection(null);
@@ -582,9 +634,10 @@ function BookingPage() {
         return;
       }
       setAvailabilityDialog(null);
-      setSelection({ room, slot, date, venue: selectedVenue });
+      setSelection({ room, slot, date: bookingDate, venue: selectedVenue, duration });
     } catch {
       if (checkId === availabilityCheckRef.current) {
+        setSelection(null);
         showMessage("Ketersediaan slot belum bisa diperiksa. Coba lagi sebentar.", "error");
       }
     } finally {
@@ -593,6 +646,8 @@ function BookingPage() {
   }
 
   function handleDurationChange(event) {
+    availabilityCheckRef.current += 1;
+    setCheckingSlot(false);
     const value = event.target.value;
     const numericValue = value.replace(/\s*hours?$/i, "").trim();
     setDurationInput(value);
@@ -602,9 +657,9 @@ function BookingPage() {
     }
 
     const parsedDuration = Number(numericValue);
-    setDuration(Number.isInteger(parsedDuration) && parsedDuration >= 1 && parsedDuration <= 12
-      ? parsedDuration
-      : "");
+    setDuration(
+      Number.isInteger(parsedDuration) && parsedDuration >= 1 && parsedDuration <= 12 ? parsedDuration : "",
+    );
   }
 
   function focusDurationInput(event) {
@@ -618,6 +673,9 @@ function BookingPage() {
       return;
     }
     setDurationInput(`${duration} ${duration === 1 ? "hour" : "hours"}`);
+    if (selection && selection.duration !== duration) {
+      void selectSlot(selection.room, selection.slot, selection.date);
+    }
   }
 
   function handleDurationKeyDown(event) {
@@ -634,12 +692,14 @@ function BookingPage() {
     setDate(event.target.value);
     setSelection(null);
     setDuration(1);
+    setDurationInput("1 hour");
     setMessage(null);
   }
 
   async function handleBooking(event) {
     event.preventDefault();
 
+    if (checkingSlot || isPaying) return;
     if (pricingLoading) {
       showMessage("Harga booking sedang dimuat. Coba lagi sebentar.", "error");
       return;
@@ -657,6 +717,11 @@ function BookingPage() {
     if (selection.date < getJakartaDate() || isPast(selection.slot, selection.date)) {
       setSelection(null);
       showMessage("Slot ini sudah lewat. Silakan pilih waktu lain.", "error");
+      return;
+    }
+
+    if (selection.duration !== duration) {
+      await selectSlot(selection.room, selection.slot, selection.date);
       return;
     }
 
@@ -701,7 +766,7 @@ function BookingPage() {
         throw new Error(result.message || "Gagal membuat pembayaran QRIS.");
       }
 
-      const finalAmount = Number(result.gross_amount) || estimatedTotal;
+      const finalAmount = Number(result.gross_amount ?? estimatedTotal);
       const confirmedBooking = { ...booking, amount: finalAmount };
       const payment = {
         ...result,
@@ -850,7 +915,9 @@ function BookingPage() {
                   <span>Players</span>
                   <select onChange={(event) => setPlayers(Number(event.target.value))} value={players}>
                     {[1, 2, 3, 4, 5, 6].map((count) => (
-                      <option key={count} value={count}>{count}</option>
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -866,40 +933,96 @@ function BookingPage() {
                   <li>
                     <span aria-hidden="true" className="booking-policy-icon">
                       <svg viewBox="0 0 24 24" fill="none">
-                        <rect x="3.5" y="5" width="13" height="15.5" rx="2" stroke="currentColor" strokeWidth="1.7" />
-                        <path d="M7.5 3v4M12.5 3v4M4 9h12.5M7 12.5h2m-2 3h2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                        <circle cx="17.5" cy="16.5" r="4" fill="white" stroke="currentColor" strokeWidth="1.7" />
-                        <path d="M17.5 14.5v2.2l1.4.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                        <rect
+                          x="3.5"
+                          y="5"
+                          width="13"
+                          height="15.5"
+                          rx="2"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                        />
+                        <path
+                          d="M7.5 3v4M12.5 3v4M4 9h12.5M7 12.5h2m-2 3h2"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                        <circle
+                          cx="17.5"
+                          cy="16.5"
+                          r="4"
+                          fill="white"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                        />
+                        <path
+                          d="M17.5 14.5v2.2l1.4.8"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        />
                       </svg>
                     </span>
                     <div>
                       <h4>Multi-Sesi &amp; Antrean Reservasi FIFO</h4>
-                      <p>Pelanggan dapat memesan beberapa sesi jam bermain sekaligus (misal 11:00-12:00 &amp; 12:00-13:00) dengan urutan prioritas First-In, First-Out.</p>
+                      <p>
+                        Pelanggan dapat memesan beberapa sesi jam bermain sekaligus (misal 11:00-12:00 &amp;
+                        12:00-13:00) dengan urutan prioritas First-In, First-Out.
+                      </p>
                     </div>
                   </li>
                   <li>
                     <span aria-hidden="true" className="booking-policy-icon">
                       <svg viewBox="0 0 24 24" fill="none">
                         <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" />
-                        <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M17.8 4.8 20 3.5M6.2 4.8 4 3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                        <path
+                          d="M12 7v5l3.5 2"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M17.8 4.8 20 3.5M6.2 4.8 4 3.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
                       </svg>
                     </span>
                     <div>
                       <h4>Full Payment QRIS &amp; Timer 30 Menit</h4>
-                      <p>Wajib pelunasan penuh di awal tanpa DP. Melewati 30 menit, pesanan otomatis gugur (auto-cancel) dan slot dialihkan ke antrean berikutnya.</p>
+                      <p>
+                        Wajib pelunasan penuh di awal tanpa DP. Melewati 30 menit, pesanan otomatis gugur
+                        (auto-cancel) dan slot dialihkan ke antrean berikutnya.
+                      </p>
                     </div>
                   </li>
                   <li>
                     <span aria-hidden="true" className="booking-policy-icon">
                       <svg viewBox="0 0 24 24" fill="none">
-                        <path d="m12 3 7 3v5.2c0 4.3-2.7 7.3-7 9.8-4.3-2.5-7-5.5-7-9.8V6l7-3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                        <path d="m8.8 11.8 2.1 2.1 4.5-4.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                        <path
+                          d="m12 3 7 3v5.2c0 4.3-2.7 7.3-7 9.8-4.3-2.5-7-5.5-7-9.8V6l7-3Z"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="m8.8 11.8 2.1 2.1 4.5-4.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </span>
                     <div>
                       <h4>Kebijakan Dana Hangus (Non-Refundable)</h4>
-                      <p>Reservasi yang sudah dilunasi bersifat final dan tidak dapat diuangkan kembali apabila pemesan batal hadir (no-show).</p>
+                      <p>
+                        Reservasi yang sudah dilunasi bersifat final dan tidak dapat diuangkan kembali apabila
+                        pemesan batal hadir (no-show).
+                      </p>
                     </div>
                   </li>
                 </ul>
@@ -930,12 +1053,23 @@ function BookingPage() {
             <section aria-label="Price details" className="booking-notes">
               <div className="booking-price-heading">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path d="m20.5 13-7.8 7.8a2 2 0 0 1-2.8 0L3 13.9V4h9.9l7.6 7.6a1 1 0 0 1 0 1.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                  <path
+                    d="m20.5 13-7.8 7.8a2 2 0 0 1-2.8 0L3 13.9V4h9.9l7.6 7.6a1 1 0 0 1 0 1.4Z"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                  />
                   <circle cx="8" cy="9" r="1.5" stroke="currentColor" strokeWidth="1.7" />
                 </svg>
                 <h3>Price details</h3>
                 <svg aria-hidden="true" className="booking-price-chevron" viewBox="0 0 24 24" fill="none">
-                  <path d="m6 14 6-6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="m6 14 6-6 6 6"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
               <div className="booking-price-lines">
@@ -944,7 +1078,9 @@ function BookingPage() {
                   <strong>{priceDisplay}</strong>
                 </div>
                 <p className="booking-price-description">
-                  (1x) {selectedRoomType || "Room"}{selectedRoomName ? ` | ${selectedRoomName}` : ""} ({duration} {duration === 1 ? "hour" : "hours"})
+                  (1x) {selectedRoomType || "Room"}
+                  {selectedRoomName ? ` | ${selectedRoomName}` : ""} ({duration}{" "}
+                  {duration === 1 ? "hour" : "hours"})
                 </p>
                 <div className="booking-price-row">
                   <span>Taxes and Fees</span>
@@ -954,15 +1090,23 @@ function BookingPage() {
               <div className="booking-price-total">
                 <div>
                   <strong>Total</strong>
-                  <span>1 room, {duration} {duration === 1 ? "hour" : "hours"}</span>
+                  <span>
+                    1 room, {duration} {duration === 1 ? "hour" : "hours"}
+                  </span>
                 </div>
                 <strong>{priceDisplay}</strong>
               </div>
-              <button className="booking-price-continue" disabled={isPaying || pricingLoading || estimatedTotal === null} form="booking-form" type="submit">
+              <button
+                className="booking-price-continue"
+                disabled={isPaying || checkingSlot || pricingLoading || estimatedTotal === null}
+                form="booking-form"
+                type="submit"
+              >
                 {isPaying ? "Creating QRIS..." : pricingLoading ? "Loading price..." : "Continue to QRIS"}
               </button>
               <p className="booking-price-terms">
-                Payment is made in full by QRIS. The status will update automatically after Midtrans confirms it.
+                Payment is made in full by QRIS. The status will update automatically after Midtrans confirms
+                it.
               </p>
             </section>
           </aside>
@@ -983,10 +1127,25 @@ function BookingPage() {
           >
             <header className="auth-popup-header auth-popup-header--login booking-availability-header">
               <h1 id="booking-availability-title">{availabilityDialog.title}</h1>
-              <img alt="" aria-hidden="true" className="booking-availability-art" src="/login-popup-close.png" />
-              <button aria-label="Tutup" className="auth-popup-close booking-availability-close" onClick={() => setAvailabilityDialog(null)} type="button">
+              <img
+                alt=""
+                aria-hidden="true"
+                className="booking-availability-art"
+                src="/login-popup-close.png"
+              />
+              <button
+                aria-label="Tutup"
+                className="auth-popup-close booking-availability-close"
+                onClick={() => setAvailabilityDialog(null)}
+                type="button"
+              >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  <path
+                    d="m6 6 12 12M18 6 6 18"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </button>
             </header>
@@ -995,7 +1154,11 @@ function BookingPage() {
               <button className="login-submit" onClick={() => setAvailabilityDialog(null)} type="button">
                 Cari waktu lain
               </button>
-              <button className="booking-availability-other" onClick={() => navigate("/our-facility")} type="button">
+              <button
+                className="booking-availability-other"
+                onClick={() => navigate("/our-facility")}
+                type="button"
+              >
                 Pilih tipe room lain
               </button>
             </div>
@@ -1007,4 +1170,3 @@ function BookingPage() {
 }
 
 export default BookingPage;
-

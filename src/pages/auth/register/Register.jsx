@@ -1,11 +1,12 @@
+import PasswordToggle from "../../../components/auth/PasswordToggle.jsx";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../../auth/AuthContext";
+import { useAuth } from "../../../auth/useAuth.js";
 import GoogleSignInButton from "../../../components/auth/GoogleSignInButton";
 import "../../../styles/Login.css";
 import "../../../styles/Register.css";
 
-export default function Register({ onClose, onLogin }) {
+export default function Register({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -13,7 +14,12 @@ export default function Register({ onClose, onLogin }) {
   const [otpStepOpen, setOtpStepOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
   const [googleCredential, setGoogleCredential] = useState("");
-  const [registrationDraft, setRegistrationDraft] = useState({ name: "", email: "", password: "", confirmPassword: "" });
+  const [registrationDraft, setRegistrationDraft] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
   const { register, verifyRegistrationOtp, resendRegistrationOtp, googleRegister } = useAuth();
   const navigate = useNavigate();
 
@@ -75,7 +81,10 @@ export default function Register({ onClose, onLogin }) {
     setSubmitting(true);
     try {
       await verifyRegistrationOtp(otpEmail, code);
-      navigate("/login", { replace: true, state: { message: "Email terverifikasi dan akun berhasil dibuat. Silakan masuk." } });
+      navigate("/login", {
+        replace: true,
+        state: { message: "Email terverifikasi dan akun berhasil dibuat. Silakan masuk." },
+      });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -125,7 +134,11 @@ export default function Register({ onClose, onLogin }) {
     >
       <header className="auth-popup-header auth-popup-header--register">
         <h1 id="register-title">
-          {otpStepOpen ? "Masukkan kode OTP" : passwordStepOpen ? "Buat password" : "Create Your GOLFZON Account"}
+          {otpStepOpen
+            ? "Masukkan kode OTP"
+            : passwordStepOpen
+              ? "Buat password"
+              : "Create Your GOLFZON Account"}
         </h1>
         <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
       </header>
@@ -133,21 +146,49 @@ export default function Register({ onClose, onLogin }) {
       <div className="auth-popup-content auth-popup-content--register">
         {otpStepOpen ? (
           <>
-            <p className="register-step-intro">Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.</p>
+            <p className="register-step-intro">
+              Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.
+            </p>
             <div className="register-email-correction">
               <span>Bukan email Anda?</span>
-              <button className="register-change-email" onClick={() => { setOtpStepOpen(false); setMessage(""); }} type="button">
+              <button
+                className="register-change-email"
+                onClick={() => {
+                  setOtpStepOpen(false);
+                  setMessage("");
+                }}
+                type="button"
+              >
                 Ubah email
               </button>
             </div>
             <form onSubmit={handleVerifyOtp}>
               <div className="form-field">
                 <label htmlFor="register-otp">Kode OTP</label>
-                <input autoComplete="one-time-code" autoFocus id="register-otp" inputMode="numeric" maxLength="6" name="otp" placeholder="000000" />
+                <input
+                  autoComplete="one-time-code"
+                  autoFocus
+                  id="register-otp"
+                  inputMode="numeric"
+                  maxLength="6"
+                  name="otp"
+                  placeholder="000000"
+                />
               </div>
-              <p aria-live="polite" className="form-message" role="status">{message}</p>
-              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memverifikasi…" : "Verifikasi email"}</button>
-              <button className="register-resend-otp" disabled={submitting} onClick={handleResendOtp} type="button">Kirim ulang kode</button>
+              <p aria-live="polite" className="form-message" role="status">
+                {message}
+              </p>
+              <button className="login-submit" disabled={submitting} type="submit">
+                {submitting ? "Memverifikasi…" : "Verifikasi email"}
+              </button>
+              <button
+                className="register-resend-otp"
+                disabled={submitting}
+                onClick={handleResendOtp}
+                type="button"
+              >
+                Kirim ulang kode
+              </button>
             </form>
           </>
         ) : passwordStepOpen ? (
@@ -157,18 +198,44 @@ export default function Register({ onClose, onLogin }) {
               <div className="form-field">
                 <label htmlFor="register-password">Password</label>
                 <div className="password-control">
-                  <input autoComplete="new-password" autoFocus id="register-password" minLength="8" name="password" placeholder="Minimal 8 karakter" required type={showPassword ? "text" : "password"} />
-                  <button aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">
+                  <input
+                    autoComplete="new-password"
+                    autoFocus
+                    id="register-password"
+                    minLength="8"
+                    name="password"
+                    placeholder="Minimal 8 karakter"
+                    required
+                    type={showPassword ? "text" : "password"}
+                  />
+                  <button
+                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                    className="password-toggle"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    type="button"
+                  >
                     {showPassword ? "SEMBUNYIKAN" : "TAMPILKAN"}
                   </button>
                 </div>
               </div>
               <div className="form-field">
                 <label htmlFor="confirm-password">Konfirmasi password</label>
-                <input autoComplete="new-password" id="confirm-password" minLength="8" name="confirm-password" placeholder="Ulangi password" required type={showPassword ? "text" : "password"} />
+                <input
+                  autoComplete="new-password"
+                  id="confirm-password"
+                  minLength="8"
+                  name="confirm-password"
+                  placeholder="Ulangi password"
+                  required
+                  type={showPassword ? "text" : "password"}
+                />
               </div>
-              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memproses…" : "Buat akun"}</button>
-              <p aria-live="polite" className="form-message" role="status">{message}</p>
+              <button className="login-submit" disabled={submitting} type="submit">
+                {submitting ? "Memproses…" : "Buat akun"}
+              </button>
+              <p aria-live="polite" className="form-message" role="status">
+                {message}
+              </p>
             </form>
           </>
         ) : (
@@ -176,45 +243,89 @@ export default function Register({ onClose, onLogin }) {
             <form onSubmit={handleSubmit}>
               <div className="form-field">
                 <label htmlFor="register-name">Nama lengkap</label>
-                <input autoComplete="name" id="register-name" maxLength="100" name="name" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, name: event.target.value }))} placeholder="Masukkan nama lengkap" required value={registrationDraft.name} />
+                <input
+                  autoComplete="name"
+                  id="register-name"
+                  maxLength="100"
+                  name="name"
+                  onChange={(event) =>
+                    setRegistrationDraft((draft) => ({ ...draft, name: event.target.value }))
+                  }
+                  placeholder="Masukkan nama lengkap"
+                  required
+                  value={registrationDraft.name}
+                />
               </div>
               <div className="form-field">
                 <label htmlFor="register-email">Email</label>
-                <input autoComplete="email" id="register-email" name="email" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Masukkan email" required type="email" value={registrationDraft.email} />
+                <input
+                  autoComplete="email"
+                  id="register-email"
+                  name="email"
+                  onChange={(event) =>
+                    setRegistrationDraft((draft) => ({ ...draft, email: event.target.value }))
+                  }
+                  placeholder="Masukkan email"
+                  required
+                  type="email"
+                  value={registrationDraft.email}
+                />
               </div>
               <div className="form-field">
                 <label htmlFor="register-password-manual">Password</label>
                 <div className="password-control">
-                  <input autoComplete="new-password" id="register-password-manual" minLength="8" name="password" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, password: event.target.value }))} placeholder="Minimal 8 karakter" required type={showPassword ? "text" : "password"} value={registrationDraft.password} />
-                  <button aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} type="button">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                      {showPassword ? (
-                        <>
-                          <path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                          <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c5.2 0 8.5 5.1 9 7-.2.7-.8 1.7-1.7 2.7M6.2 6.2C3.8 7.8 2.2 10.4 2 12c.3 1.2 3.6 7 10 7 1.1 0 2.1-.2 3-.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                        </>
-                      ) : (
-                        <>
-                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
-                        </>
-                      )}
-                    </svg>
-                  </button>
+                  <input
+                    autoComplete="new-password"
+                    id="register-password-manual"
+                    minLength="8"
+                    name="password"
+                    onChange={(event) =>
+                      setRegistrationDraft((draft) => ({ ...draft, password: event.target.value }))
+                    }
+                    placeholder="Minimal 8 karakter"
+                    required
+                    type={showPassword ? "text" : "password"}
+                    value={registrationDraft.password}
+                  />
+                  <PasswordToggle showPassword={showPassword} setShowPassword={setShowPassword} />
                 </div>
               </div>
               <div className="form-field">
                 <label htmlFor="confirm-password-manual">Konfirmasi password</label>
-                <input autoComplete="new-password" id="confirm-password-manual" minLength="8" name="confirm-password" onChange={(event) => setRegistrationDraft((draft) => ({ ...draft, confirmPassword: event.target.value }))} placeholder="Ulangi password" required type={showPassword ? "text" : "password"} value={registrationDraft.confirmPassword} />
+                <input
+                  autoComplete="new-password"
+                  id="confirm-password-manual"
+                  minLength="8"
+                  name="confirm-password"
+                  onChange={(event) =>
+                    setRegistrationDraft((draft) => ({ ...draft, confirmPassword: event.target.value }))
+                  }
+                  placeholder="Ulangi password"
+                  required
+                  type={showPassword ? "text" : "password"}
+                  value={registrationDraft.confirmPassword}
+                />
               </div>
-              <button className="login-submit" disabled={submitting} type="submit">{submitting ? "Memproses…" : "Buat akun"}</button>
-              <p aria-live="polite" className="form-message" role="status">{message}</p>
+              <button className="login-submit" disabled={submitting} type="submit">
+                {submitting ? "Memproses…" : "Buat akun"}
+              </button>
+              <p aria-live="polite" className="form-message" role="status">
+                {message}
+              </p>
             </form>
-            <div aria-hidden="true" className="login-divider"><span>atau</span></div>
-            <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} text="signup_with" />
+            <div aria-hidden="true" className="login-divider">
+              <span>atau</span>
+            </div>
+            <GoogleSignInButton
+              onCredential={handleGoogleCredential}
+              onError={setMessage}
+              text="signup_with"
+            />
             <div className="auth-popup-switch">
               <span>Sudah punya akun?</span>
-              <button onClick={goToLogin} type="button">Masuk</button>
+              <button onClick={goToLogin} type="button">
+                Masuk
+              </button>
             </div>
           </>
         )}

@@ -21,44 +21,54 @@ async function request(path, options = {}) {
 }
 
 export const supportApi = {
-  chatAssistant: (message, history) => request("/app/support/assistant/chat", {
-    method: "POST",
-    body: JSON.stringify({ message, history }),
-  }),
-  createTicket: (transcript) => request("/app/support/tickets", {
-    method: "POST",
-    body: JSON.stringify({ transcript }),
-  }),
+  chatAssistant: (message, history) =>
+    request("/app/support/assistant/chat", {
+      method: "POST",
+      body: JSON.stringify({ message, history }),
+    }),
+  createTicket: (transcript) =>
+    request("/app/support/tickets", {
+      method: "POST",
+      body: JSON.stringify({ transcript }),
+    }),
   getMyTickets: () => request("/app/support/tickets/mine"),
-  appendMessage: (ticketId, accessToken, message) => request(`/app/support/tickets/${encodeURIComponent(ticketId)}/messages`, {
-    method: "POST",
-    body: JSON.stringify({ access_token: accessToken, message }),
-  }),
-  getCustomerTicket: (ticketId, accessToken) => request(`/app/support/tickets/${encodeURIComponent(ticketId)}`, {
-    headers: accessToken ? { "x-ticket-access-token": accessToken } : {},
-  }),
-  closeCustomerTicket: (ticketId, accessToken) => request(`/app/support/tickets/${encodeURIComponent(ticketId)}/close`, {
-    method: "PATCH",
-    body: JSON.stringify({ access_token: accessToken }),
-  }),
-  rateCustomerTicket: (ticketId, accessToken, rating) => request(`/app/support/tickets/${encodeURIComponent(ticketId)}/rating`, {
-    method: "PUT",
-    body: JSON.stringify({ access_token: accessToken, rating }),
-  }),
-  getCsTickets: (token) => request("/app/support/cs/tickets", {
-    headers: { Authorization: `Bearer ${token}` },
-  }),
-  getCsTicket: (token, ticketId) => request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  }),
-  appendCsMessage: (token, ticketId, message) => request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ message }),
-  }),
-  updateCsTicketStatus: (token, ticketId, status) => request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}/status`, {
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ status }),
-  }),
+  appendMessage: (ticketId, accessToken, message) =>
+    request(`/app/support/tickets/${encodeURIComponent(ticketId)}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ access_token: accessToken, message }),
+    }),
+  getCustomerTicket: (ticketId, accessToken) =>
+    request(`/app/support/tickets/${encodeURIComponent(ticketId)}`, {
+      headers: accessToken ? { "x-ticket-access-token": accessToken } : {},
+    }),
+  closeCustomerTicket: (ticketId, accessToken) =>
+    request(`/app/support/tickets/${encodeURIComponent(ticketId)}/close`, {
+      method: "PATCH",
+      body: JSON.stringify({ access_token: accessToken }),
+    }),
+  rateCustomerTicket: (ticketId, accessToken, rating) =>
+    request(`/app/support/tickets/${encodeURIComponent(ticketId)}/rating`, {
+      method: "PUT",
+      body: JSON.stringify({ access_token: accessToken, rating }),
+    }),
+  getCsTickets: (token) =>
+    request("/app/support/cs/tickets", {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  getCsTicket: (token, ticketId) =>
+    request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  appendCsMessage: (token, ticketId, message) =>
+    request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ message }),
+    }),
+  updateCsTicketStatus: (token, ticketId, status) =>
+    request(`/app/support/cs/tickets/${encodeURIComponent(ticketId)}/status`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
+    }),
 };

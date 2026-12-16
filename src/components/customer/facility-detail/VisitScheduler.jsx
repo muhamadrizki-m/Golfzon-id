@@ -45,14 +45,8 @@ export default function VisitScheduler() {
             }}
             type="button"
           >
-            <span>
-              {index === 0
-                ? "Hari ini"
-                : formatJakartaDate(item, { weekday: "short" })}
-            </span>
-            <strong>
-              {formatJakartaDate(item, { day: "numeric", month: "short" })}
-            </strong>
+            <span>{index === 0 ? "Hari ini" : formatJakartaDate(item, { weekday: "short" })}</span>
+            <strong>{formatJakartaDate(item, { day: "numeric", month: "short" })}</strong>
           </button>
         ))}
       </div>
@@ -89,16 +83,10 @@ export default function VisitScheduler() {
           {message}
         </p>
       )}
-      <button
-        className="visit-scheduler-confirm"
-        onClick={continueToBooking}
-        type="button"
-      >
+      <button className="visit-scheduler-confirm" onClick={continueToBooking} type="button">
         Lanjutkan pemesanan <span aria-hidden="true">→</span>
       </button>
-      <p className="visit-scheduler-note">
-        Harga final akan ditampilkan saat informasi tarif tersedia.
-      </p>
+      <p className="visit-scheduler-note">Harga final akan ditampilkan saat informasi tarif tersedia.</p>
     </aside>
   );
 }

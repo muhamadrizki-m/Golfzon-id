@@ -39,14 +39,9 @@ export default function FacilityOverview({ facility }) {
             </p>
             <h1 id="facility-title">{facility.title}</h1>
           </div>
-          <span className="facility-overview-rating">
-            Ulasan belum tersedia
-          </span>
+          <span className="facility-overview-rating">Ulasan belum tersedia</span>
         </div>
-        <ul
-          aria-label="Fasilitas yang tersedia"
-          className="facility-overview-features"
-        >
+        <ul aria-label="Fasilitas yang tersedia" className="facility-overview-features">
           {facility.details.map((detail) => (
             <li key={detail.label}>
               <svg
@@ -65,10 +60,7 @@ export default function FacilityOverview({ facility }) {
           ))}
         </ul>
       </section>
-      <section
-        className="facility-about"
-        aria-labelledby="facility-about-title"
-      >
+      <section className="facility-about" aria-labelledby="facility-about-title">
         <h2 id="facility-about-title">Tentang fasilitas</h2>
         <p>{facility.description}</p>
       </section>

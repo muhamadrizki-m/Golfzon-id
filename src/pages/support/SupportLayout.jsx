@@ -34,9 +34,7 @@ export default function SupportLayout({
     <div className={`support-page${pageClassName ? ` ${pageClassName}` : ""}`}>
       <NavbarDashboardCustomer />
       <header className={`support-hero${heroClassName ? ` ${heroClassName}` : ""}`}>
-        {!heroImageAsBackground && (
-          <img alt={heroImageAlt} className="support-hero-image" src={heroImage} />
-        )}
+        {!heroImageAsBackground && <img alt={heroImageAlt} className="support-hero-image" src={heroImage} />}
         {heroImageAsBackground && (
           <img
             alt=""

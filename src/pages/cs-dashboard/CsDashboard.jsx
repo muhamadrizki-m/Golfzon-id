@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faArrowRightFromBracket, faCircleInfo, faGlobe, faPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUp,
+  faArrowRightFromBracket,
+  faCircleInfo,
+  faGlobe,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
 import { supportApi } from "../../services/supportApi.js";
-import { isSupportRealtimeConfigured, subscribeToSupportInbox, subscribeToSupportTicket } from "../../services/supportRealtime.js";
+import {
+  isSupportRealtimeConfigured,
+  subscribeToSupportInbox,
+  subscribeToSupportTicket,
+} from "../../services/supportRealtime.js";
 import "../../styles/CsDashboard.css";
 
 const TOKEN_KEY = "golfzon-cs-agent-token";
@@ -11,13 +21,22 @@ const statusLabels = { open: "Menunggu respons", in_progress: "Sedang ditangani"
 function formatDate(value) {
   if (!value) return "";
   return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(value));
 }
 
 function formatTime(value) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
 }
 
 export default function CsDashboard() {
@@ -35,52 +54,71 @@ export default function CsDashboard() {
   const transcriptRef = useRef(null);
   const composerRef = useRef(null);
 
-  const refreshQueue = useCallback(async (agentToken = token) => {
-    const response = await supportApi.getCsTickets(agentToken);
-    setTickets(response.tickets || []);
-    setAuthenticated(true);
-    setError("");
-    return response.tickets || [];
-  }, [token]);
+  const refreshQueue = useCallback(
+    async (agentToken = token) => {
+      const response = await supportApi.getCsTickets(agentToken);
+      setTickets(response.tickets || []);
+      setAuthenticated(true);
+      setError("");
+      return response.tickets || [];
+    },
+    [token],
+  );
 
-  const refreshTicket = useCallback(async (ticketId = selectedId, agentToken = token) => {
-    if (!ticketId) return;
-    const response = await supportApi.getCsTicket(agentToken, ticketId);
-    setSelectedTicket(response.ticket);
-  }, [selectedId, token]);
+  const refreshTicket = useCallback(
+    async (ticketId = selectedId, agentToken = token) => {
+      if (!ticketId) return;
+      const response = await supportApi.getCsTicket(agentToken, ticketId);
+      setSelectedTicket(response.ticket);
+    },
+    [selectedId, token],
+  );
 
   useEffect(() => {
     if (!token) return undefined;
     let active = true;
-    supportApi.getCsTickets(token).then((response) => {
-      if (!active) return;
-      const nextTickets = response.tickets || [];
-      setTickets(nextTickets);
-      setSelectedId((current) => current || nextTickets[0]?.ticket_id || "");
-      setAuthenticated(true);
-      setError("");
-    }).catch((loadError) => {
-      if (!active) return;
-      setError(loadError.message);
-      setAuthenticated(false);
-      window.sessionStorage.removeItem(TOKEN_KEY);
-      setToken("");
-    });
-    return () => { active = false; };
-  }, []);
+    supportApi
+      .getCsTickets(token)
+      .then((response) => {
+        if (!active) return;
+        const nextTickets = response.tickets || [];
+        setTickets(nextTickets);
+        setSelectedId((current) => current || nextTickets[0]?.ticket_id || "");
+        setAuthenticated(true);
+        setError("");
+      })
+      .catch((loadError) => {
+        if (!active) return;
+        setError(loadError.message);
+        setAuthenticated(false);
+        window.sessionStorage.removeItem(TOKEN_KEY);
+        setToken("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   useEffect(() => {
     if (!authenticated || !token) return undefined;
     const refresh = (payload) => {
       void refreshQueue().catch((loadError) => setError(loadError.message));
-      if (payload?.ticket_id === selectedId) void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
+      if (payload?.ticket_id === selectedId)
+        void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
     };
     const stopRealtime = subscribeToSupportInbox(refresh);
-    const interval = window.setInterval(() => {
-      void refreshQueue().catch((loadError) => setError(loadError.message));
-      if (!isSupportRealtimeConfigured && selectedId) void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
-    }, isSupportRealtimeConfigured ? 30000 : 5000);
-    return () => { stopRealtime(); window.clearInterval(interval); };
+    const interval = window.setInterval(
+      () => {
+        void refreshQueue().catch((loadError) => setError(loadError.message));
+        if (!isSupportRealtimeConfigured && selectedId)
+          void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
+      },
+      isSupportRealtimeConfigured ? 30000 : 5000,
+    );
+    return () => {
+      stopRealtime();
+      window.clearInterval(interval);
+    };
   }, [authenticated, refreshQueue, refreshTicket, selectedId, token]);
 
   useEffect(() => {
@@ -89,13 +127,22 @@ export default function CsDashboard() {
       return undefined;
     }
     let active = true;
-    supportApi.getCsTicket(token, selectedId)
-      .then((response) => { if (active) setSelectedTicket(response.ticket); })
-      .catch((loadError) => { if (active) setError(loadError.message); });
+    supportApi
+      .getCsTicket(token, selectedId)
+      .then((response) => {
+        if (active) setSelectedTicket(response.ticket);
+      })
+      .catch((loadError) => {
+        if (active) setError(loadError.message);
+      });
     const stopRealtime = subscribeToSupportTicket(selectedId, (payload) => {
-      if (payload?.ticket_id === selectedId) void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
+      if (payload?.ticket_id === selectedId)
+        void refreshTicket(selectedId).catch((loadError) => setError(loadError.message));
     });
-    return () => { active = false; stopRealtime(); };
+    return () => {
+      active = false;
+      stopRealtime();
+    };
   }, [authenticated, refreshTicket, selectedId, token]);
 
   useEffect(() => {
@@ -103,12 +150,17 @@ export default function CsDashboard() {
     if (transcript) transcript.scrollTop = transcript.scrollHeight;
   }, [selectedTicket?.transcript?.length, selectedId]);
 
-  const filteredTickets = useMemo(() => tickets.filter((ticket) => {
-    const matchesStatus = statusFilter === "all"
-      || (statusFilter === "ongoing" && ticket.status !== "resolved")
-      || (statusFilter === "closed" && ticket.status === "resolved");
-    return matchesStatus;
-  }), [statusFilter, tickets]);
+  const filteredTickets = useMemo(
+    () =>
+      tickets.filter((ticket) => {
+        const matchesStatus =
+          statusFilter === "all" ||
+          (statusFilter === "ongoing" && ticket.status !== "resolved") ||
+          (statusFilter === "closed" && ticket.status === "resolved");
+        return matchesStatus;
+      }),
+    [statusFilter, tickets],
+  );
 
   async function signIn(event) {
     event.preventDefault();
@@ -182,10 +234,24 @@ export default function CsDashboard() {
           <p>Masuk menggunakan token agen Customer Service.</p>
           <form onSubmit={signIn}>
             <label htmlFor="cs-agent-token">Token agen</label>
-            <input autoComplete="current-password" id="cs-agent-token" onChange={(event) => setDraftToken(event.target.value)} placeholder="Masukkan token CS" required type="password" value={draftToken} />
-            <button disabled={busy} type="submit">{busy ? "Memeriksa…" : "Masuk ke dashboard"}</button>
+            <input
+              autoComplete="current-password"
+              id="cs-agent-token"
+              onChange={(event) => setDraftToken(event.target.value)}
+              placeholder="Masukkan token CS"
+              required
+              type="password"
+              value={draftToken}
+            />
+            <button disabled={busy} type="submit">
+              {busy ? "Memeriksa…" : "Masuk ke dashboard"}
+            </button>
           </form>
-          {error && <p className="cs-error" role="alert">{error}</p>}
+          {error && (
+            <p className="cs-error" role="alert">
+              {error}
+            </p>
+          )}
           <small>Akses ini hanya untuk tim Customer Service.</small>
         </section>
       </main>
@@ -197,66 +263,190 @@ export default function CsDashboard() {
       <section className="cs-inbox-panel">
         <header className="cs-inbox-heading">
           <h1>Inbox</h1>
-          <button aria-label="Keluar dari dashboard" className="cs-signout" onClick={signOut} title="Keluar" type="button"><FontAwesomeIcon icon={faArrowRightFromBracket} /></button>
+          <button
+            aria-label="Keluar dari dashboard"
+            className="cs-signout"
+            onClick={signOut}
+            title="Keluar"
+            type="button"
+          >
+            <FontAwesomeIcon icon={faArrowRightFromBracket} />
+          </button>
         </header>
         <nav aria-label="Filter tiket" className="cs-status-filters">
-          {[{ key: "all", label: "Semua" }, { key: "ongoing", label: "Berlangsung" }, { key: "closed", label: "Selesai" }].map((filter) => (
-            <button aria-pressed={statusFilter === filter.key} className={statusFilter === filter.key ? "is-active" : ""} key={filter.key} onClick={() => setStatusFilter(filter.key)} type="button">{filter.label}</button>
+          {[
+            { key: "all", label: "Semua" },
+            { key: "ongoing", label: "Berlangsung" },
+            { key: "closed", label: "Selesai" },
+          ].map((filter) => (
+            <button
+              aria-pressed={statusFilter === filter.key}
+              className={statusFilter === filter.key ? "is-active" : ""}
+              key={filter.key}
+              onClick={() => setStatusFilter(filter.key)}
+              type="button"
+            >
+              {filter.label}
+            </button>
           ))}
         </nav>
-        {error && <p className="cs-error cs-room-error" role="alert">{error}</p>}
+        {error && (
+          <p className="cs-error cs-room-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="cs-ticket-list-items">
           {filteredTickets.map((ticket) => (
-            <button aria-pressed={selectedId === ticket.ticket_id} className={`cs-ticket-list-item${selectedId === ticket.ticket_id ? " is-selected" : ""}`} key={ticket.ticket_id} onClick={() => { setSelectedId(ticket.ticket_id); setShowInfo(false); }} type="button">
-              <span aria-hidden="true" className="cs-ticket-avatar"><FontAwesomeIcon icon={faGlobe} /></span>
+            <button
+              aria-pressed={selectedId === ticket.ticket_id}
+              className={`cs-ticket-list-item${selectedId === ticket.ticket_id ? " is-selected" : ""}`}
+              key={ticket.ticket_id}
+              onClick={() => {
+                setSelectedId(ticket.ticket_id);
+                setShowInfo(false);
+              }}
+              type="button"
+            >
+              <span aria-hidden="true" className="cs-ticket-avatar">
+                <FontAwesomeIcon icon={faGlobe} />
+              </span>
               <span className="cs-ticket-list-copy">
-                <span className="cs-ticket-list-item-top"><span className={`cs-status cs-status--${ticket.status}`}>{statusLabels[ticket.status]}</span><span className="cs-case-id">Case ID {ticket.ticket_code}</span><time>{formatDate(ticket.updated_at)}</time></span>
-                <strong className="cs-ticket-list-title">{ticket.issue_category || "General Information"} {ticket.issue_summary}</strong>
-                <span className="cs-ticket-list-summary">{ticket.latest_message || ticket.issue_summary}</span>
+                <span className="cs-ticket-list-item-top">
+                  <span className={`cs-status cs-status--${ticket.status}`}>
+                    {statusLabels[ticket.status]}
+                  </span>
+                  <span className="cs-case-id">Case ID {ticket.ticket_code}</span>
+                  <time>{formatDate(ticket.updated_at)}</time>
+                </span>
+                <strong className="cs-ticket-list-title">
+                  {ticket.issue_category || "General Information"} {ticket.issue_summary}
+                </strong>
+                <span className="cs-ticket-list-summary">
+                  {ticket.latest_message || ticket.issue_summary}
+                </span>
               </span>
             </button>
           ))}
-          {!filteredTickets.length && <div className="cs-empty-state"><span>Belum ada percakapan</span><p>Tiket bantuan pelanggan akan muncul di sini.</p></div>}
+          {!filteredTickets.length && (
+            <div className="cs-empty-state">
+              <span>Belum ada percakapan</span>
+              <p>Tiket bantuan pelanggan akan muncul di sini.</p>
+            </div>
+          )}
         </div>
-        <a className="cs-contact-card" href="/contact-us"><strong>Masih ada pertanyaan?</strong><span>Kunjungi halaman Contact Us</span><b aria-hidden="true">›</b></a>
+        <a className="cs-contact-card" href="/contact-us">
+          <strong>Masih ada pertanyaan?</strong>
+          <span>Kunjungi halaman Contact Us</span>
+          <b aria-hidden="true">›</b>
+        </a>
       </section>
 
       <section aria-label="Ruang chat tiket" className="cs-chat-panel">
         {selectedTicket ? (
           <>
             <header className="cs-room-header">
-              <div><h2>{selectedTicket.issue_category} {selectedTicket.issue_summary ? `· ${selectedTicket.issue_summary}` : ""}</h2><span>Case ID {selectedTicket.ticket_code}</span></div>
+              <div>
+                <h2>
+                  {selectedTicket.issue_category}{" "}
+                  {selectedTicket.issue_summary ? `· ${selectedTicket.issue_summary}` : ""}
+                </h2>
+                <span>Case ID {selectedTicket.ticket_code}</span>
+              </div>
               <div className="cs-room-header-actions">
-                <select aria-label="Status tiket" disabled={busy} onChange={(event) => changeStatus(event.target.value)} value={selectedTicket.status}>
-                  <option value="open">Menunggu respons</option><option value="in_progress">Sedang ditangani</option><option value="resolved">Selesai</option>
+                <select
+                  aria-label="Status tiket"
+                  disabled={busy}
+                  onChange={(event) => changeStatus(event.target.value)}
+                  value={selectedTicket.status}
+                >
+                  <option value="open">Menunggu respons</option>
+                  <option value="in_progress">Sedang ditangani</option>
+                  <option value="resolved">Selesai</option>
                 </select>
-                <button aria-label="Informasi tiket" aria-pressed={showInfo} className="cs-info-button" onClick={() => setShowInfo((current) => !current)} type="button"><FontAwesomeIcon icon={faCircleInfo} /></button>
+                <button
+                  aria-label="Informasi tiket"
+                  aria-pressed={showInfo}
+                  className="cs-info-button"
+                  onClick={() => setShowInfo((current) => !current)}
+                  type="button"
+                >
+                  <FontAwesomeIcon icon={faCircleInfo} />
+                </button>
               </div>
             </header>
-            {showInfo && <aside className="cs-ticket-info"><strong>Detail percakapan</strong><span>{selectedTicket.customer_name || "Pelanggan"}</span><span>{selectedTicket.customer_email || "Email tidak tersedia"}</span><span>Dibuat {formatDate(selectedTicket.created_at)}</span></aside>}
+            {showInfo && (
+              <aside className="cs-ticket-info">
+                <strong>Detail percakapan</strong>
+                <span>{selectedTicket.customer_name || "Pelanggan"}</span>
+                <span>{selectedTicket.customer_email || "Email tidak tersedia"}</span>
+                <span>Dibuat {formatDate(selectedTicket.created_at)}</span>
+              </aside>
+            )}
             <div aria-live="polite" className="cs-chat-transcript" ref={transcriptRef} role="log">
               {(selectedTicket.transcript || []).map((message, index) => {
                 const sender = message.sender === "user" ? "customer" : message.sender;
                 return (
-                  <article className={`cs-chat-message cs-chat-message--${sender}`} key={`${message.id || "message"}-${index}`}>
-                    {sender !== "customer" && <strong>{message.sender_name || (sender === "agent" ? "Customer Service" : "GOLFZON Assist")}</strong>}
+                  <article
+                    className={`cs-chat-message cs-chat-message--${sender}`}
+                    key={`${message.id || "message"}-${index}`}
+                  >
+                    {sender !== "customer" && (
+                      <strong>
+                        {message.sender_name || (sender === "agent" ? "Customer Service" : "GOLFZON Assist")}
+                      </strong>
+                    )}
                     <p>{message.text}</p>
                     <time>{formatTime(message.created_at)}</time>
                   </article>
                 );
               })}
-              {!selectedTicket.transcript?.length && <div className="cs-empty-state"><span>Belum ada pesan</span></div>}
+              {!selectedTicket.transcript?.length && (
+                <div className="cs-empty-state">
+                  <span>Belum ada pesan</span>
+                </div>
+              )}
             </div>
             <form className="cs-chat-composer" onSubmit={sendReply}>
-              <button aria-label="Tambah lampiran" className="cs-attach-button" disabled title="Lampiran belum tersedia" type="button"><FontAwesomeIcon icon={faPlus} /></button>
-              <textarea aria-label="Tulis balasan" maxLength={6000} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); }
-              }} placeholder="Ketik pesan di sini…" ref={composerRef} rows={1} value={draft} />
-              <button aria-label="Kirim balasan" className="cs-send-button" disabled={busy || !draft.trim() || selectedTicket.status === "resolved"} type="submit"><FontAwesomeIcon icon={faArrowUp} /></button>
+              <button
+                aria-label="Tambah lampiran"
+                className="cs-attach-button"
+                disabled
+                title="Lampiran belum tersedia"
+                type="button"
+              >
+                <FontAwesomeIcon icon={faPlus} />
+              </button>
+              <textarea
+                aria-label="Tulis balasan"
+                maxLength={6000}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder="Ketik pesan di sini…"
+                ref={composerRef}
+                rows={1}
+                value={draft}
+              />
+              <button
+                aria-label="Kirim balasan"
+                className="cs-send-button"
+                disabled={busy || !draft.trim() || selectedTicket.status === "resolved"}
+                type="submit"
+              >
+                <FontAwesomeIcon icon={faArrowUp} />
+              </button>
             </form>
           </>
         ) : (
-          <div className="cs-no-ticket"><span>✦</span><h2>Pilih percakapan</h2><p>Pilih tiket dari Inbox untuk membaca pesan dan membalas pelanggan.</p></div>
+          <div className="cs-no-ticket">
+            <span>✦</span>
+            <h2>Pilih percakapan</h2>
+            <p>Pilih tiket dari Inbox untuk membaca pesan dan membalas pelanggan.</p>
+          </div>
         )}
       </section>
     </main>

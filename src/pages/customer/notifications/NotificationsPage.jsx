@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import { useAuth } from "../../../auth/AuthContext.jsx";
+import { useAuth } from "../../../auth/useAuth.js";
 import GuestAccessPrompt from "../../../components/customer/GuestAccessPrompt.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 import { API_BASE_URL } from "../../../config/api.js";
@@ -82,12 +82,16 @@ export default function NotificationsPage() {
             title="Jangan lewatkan pengingat penting!"
           />
         ) : loading ? (
-          <section aria-live="polite" className="notifications-empty-state">Memuat notifikasi…</section>
+          <section aria-live="polite" className="notifications-empty-state">
+            Memuat notifikasi…
+          </section>
         ) : error && !notifications.length ? (
           <section className="notifications-empty-state" role="alert">
             <h2>Notifikasi belum dapat dimuat</h2>
             <p>{error}</p>
-            <button className="notifications-retry" onClick={loadNotifications} type="button">Coba lagi</button>
+            <button className="notifications-retry" onClick={loadNotifications} type="button">
+              Coba lagi
+            </button>
           </section>
         ) : notifications.length ? (
           <section aria-label="Daftar notifikasi" className="notifications-inbox">
@@ -102,12 +106,27 @@ export default function NotificationsPage() {
                 </button>
               )}
             </div>
-            {error && <p className="notifications-inline-error" role="alert">{error}</p>}
+            {error && (
+              <p className="notifications-inline-error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="notifications-list">
               {notifications.map((item) => (
-                <article className={`notification-card${item.read_at ? " is-read" : " is-unread"}`} key={item.notification_uuid}>
+                <article
+                  className={`notification-card${item.read_at ? " is-read" : " is-unread"}`}
+                  key={item.notification_uuid}
+                >
                   <span aria-hidden="true" className="notification-card-icon">
-                    <svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </span>
                   <div className="notification-card-copy">
                     <div className="notification-card-title-row">
@@ -115,7 +134,11 @@ export default function NotificationsPage() {
                       <time>{formatNotificationDate(item.created_at)}</time>
                     </div>
                     <p>{item.message}</p>
-                    {item.booking_code && <span className="notification-booking-code">Kode booking: <strong>{item.booking_code}</strong></span>}
+                    {item.booking_code && (
+                      <span className="notification-booking-code">
+                        Kode booking: <strong>{item.booking_code}</strong>
+                      </span>
+                    )}
                   </div>
                   {!item.read_at && <span aria-label="Belum dibaca" className="notification-unread-dot" />}
                 </article>
@@ -126,7 +149,13 @@ export default function NotificationsPage() {
           <section aria-label="Daftar notifikasi" className="notifications-empty-state">
             <span aria-hidden="true" className="notifications-empty-icon">
               <svg viewBox="0 0 24 24" fill="none">
-                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </span>
             <h2>Belum ada notifikasi</h2>

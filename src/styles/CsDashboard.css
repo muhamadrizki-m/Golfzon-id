@@ -1,105 +1,677 @@
-.cs-dashboard { box-sizing: border-box; min-height: 100vh; color: #17252a; font-family: "DM Sans", Arial, sans-serif; }
-.cs-dashboard *, .cs-dashboard *::before, .cs-dashboard *::after { box-sizing: inherit; }
-.cs-dashboard-login { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 0%,#304444,#172529 65%); }
-.cs-login-card { width: min(410px,100%); padding: 38px; border: 1px solid #e3e7de; border-radius: 16px; background: #fbfcf8; box-shadow: 0 24px 70px rgb(0 0 0 / 25%); }
-.cs-login-card > img { display: block; width: 140px; margin-bottom: 42px; }
-.cs-eyebrow { margin: 0 0 9px; color: #68846d; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
-.cs-login-card h1 { margin: 0; color: #1b282d; font: 750 34px/1.08 "Manrope", "DM Sans", Arial, sans-serif; letter-spacing: -.04em; }
-.cs-login-card > p:not(.cs-eyebrow) { margin: 11px 0 24px; color: #69756f; font-size: 13px; line-height: 1.55; }
-.cs-login-card form { display: grid; gap: 9px; }
-.cs-login-card label { color: #46544c; font-size: 11px; font-weight: 700; }
-.cs-login-card input { min-height: 44px; padding: 0 12px; border: 1px solid #d3d9d1; border-radius: 7px; background: #fff; color: #1b282d; font: 13px "DM Sans", Arial, sans-serif; }
-.cs-login-card button { min-height: 45px; margin-top: 6px; border: 1px solid #1b282d; border-radius: 7px; background: #1b282d; color: #f4f3ec; font: 700 12px "DM Sans", Arial, sans-serif; cursor: pointer; }
-.cs-login-card button:hover { background: #2d4541; }
-.cs-login-card button:disabled { opacity: .55; cursor: wait; }
-.cs-login-card small { display: block; margin-top: 19px; color: #8a948e; font-size: 10px; line-height: 1.5; text-align: center; }
-.cs-error { padding: 10px 12px; border: 1px solid #e7c8bf; border-radius: 7px; background: #fff3ef; color: #9e483c; font-size: 11px; line-height: 1.5; }
+.cs-dashboard {
+  box-sizing: border-box;
+  min-height: 100vh;
+  color: #17252a;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+.cs-dashboard *,
+.cs-dashboard *::before,
+.cs-dashboard *::after {
+  box-sizing: inherit;
+}
+.cs-dashboard-login {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #304444, #172529 65%);
+}
+.cs-login-card {
+  width: min(410px, 100%);
+  padding: 38px;
+  border: 1px solid #e3e7de;
+  border-radius: 16px;
+  background: #fbfcf8;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 25%);
+}
+.cs-login-card > img {
+  display: block;
+  width: 140px;
+  margin-bottom: 42px;
+}
+.cs-eyebrow {
+  margin: 0 0 9px;
+  color: #68846d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.cs-login-card h1 {
+  margin: 0;
+  color: #1b282d;
+  font:
+    750 34px/1.08 "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.cs-login-card > p:not(.cs-eyebrow) {
+  margin: 11px 0 24px;
+  color: #69756f;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.cs-login-card form {
+  display: grid;
+  gap: 9px;
+}
+.cs-login-card label {
+  color: #46544c;
+  font-size: 11px;
+  font-weight: 700;
+}
+.cs-login-card input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d3d9d1;
+  border-radius: 7px;
+  background: #fff;
+  color: #1b282d;
+  font:
+    13px "DM Sans",
+    Arial,
+    sans-serif;
+}
+.cs-login-card button {
+  min-height: 45px;
+  margin-top: 6px;
+  border: 1px solid #1b282d;
+  border-radius: 7px;
+  background: #1b282d;
+  color: #f4f3ec;
+  font:
+    700 12px "DM Sans",
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.cs-login-card button:hover {
+  background: #2d4541;
+}
+.cs-login-card button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.cs-login-card small {
+  display: block;
+  margin-top: 19px;
+  color: #8a948e;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+.cs-error {
+  padding: 10px 12px;
+  border: 1px solid #e7c8bf;
+  border-radius: 7px;
+  background: #fff3ef;
+  color: #9e483c;
+  font-size: 11px;
+  line-height: 1.5;
+}
 
-.cs-room-chat { display: grid; width: 100%; height: 100vh; min-height: 620px; grid-template-columns: minmax(300px,30%) minmax(0,1fr); gap: 18px; overflow: hidden; padding: 16px; background: #f3f5f4; }
-.cs-inbox-panel, .cs-chat-panel { position: relative; display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid #edf0ef; border-radius: 17px; background: #fff; box-shadow: 0 8px 30px rgb(16 35 39 / 5%); }
-.cs-inbox-heading { display: flex; min-height: 72px; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid #eef0ef; }
-.cs-inbox-heading h1 { margin: 0; color: #18262a; font: 750 24px/1.2 "Manrope", "DM Sans", Arial, sans-serif; letter-spacing: -.035em; }
-.cs-signout { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #677771; cursor: pointer; }
-.cs-signout:hover { background: #f0f4f0; color: #284e3c; }
-.cs-ticket-search { display: flex; height: 40px; align-items: center; gap: 10px; margin: 17px 18px 12px; padding: 0 12px; border: 1px solid #e8ece9; border-radius: 9px; background: #fbfcfb; color: #7d8a83; }
-.cs-ticket-search svg { font-size: 12px; }
-.cs-ticket-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #22322b; font: 12px "DM Sans", Arial, sans-serif; }
-.cs-status-filters { display: flex; gap: 8px; margin: 0 18px 14px; }
-.cs-status-filters button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #f3f7f4; color: #52635a; font: 650 12px "DM Sans", Arial, sans-serif; cursor: pointer; }
-.cs-status-filters button.is-active { background: #dff0e5; color: #24613f; }
-.cs-room-error { margin: 0 15px 10px; }
-.cs-ticket-list-items { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
-.cs-ticket-list-item { display: grid; width: 100%; grid-template-columns: 48px minmax(0,1fr); align-items: start; gap: 12px; padding: 17px 16px 15px; border: 0; border-top: 1px solid #edf0ef; background: #fff; color: inherit; text-align: left; cursor: pointer; }
-.cs-ticket-list-item:hover { background: #f8faf8; }
-.cs-ticket-list-item.is-selected { border-left: 3px solid #49735b; background: #f1f8f3; }
-.cs-ticket-avatar { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 50%; background: #244b40; color: #fff; font-size: 20px; }
-.cs-ticket-list-copy { display: grid; min-width: 0; gap: 5px; }
-.cs-ticket-list-item-top { display: flex; min-width: 0; align-items: center; gap: 7px; }
-.cs-ticket-list-item-top time { overflow: hidden; margin-left: auto; color: #8b9690; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.cs-case-id { overflow: hidden; color: #52785e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.cs-ticket-list-title { display: -webkit-box; overflow: hidden; color: #25352e; font-size: 13px; font-weight: 750; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.cs-status { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; background: #fff2d8; color: #916011; font-size: 10px; font-weight: 750; white-space: nowrap; }
-.cs-status--in_progress { background: #e9f1ec; color: #3d6950; }
-.cs-status--resolved { background: #edf0ef; color: #718078; }
-.cs-ticket-list-summary { display: -webkit-box; overflow: hidden; color: #56645c; font-size: 11px; line-height: 1.42; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.cs-empty-state { display: grid; min-height: 180px; align-content: center; justify-items: center; padding: 25px; color: #54635b; text-align: center; }
-.cs-empty-state > span { font-size: 14px; font-weight: 700; }
-.cs-empty-state p { margin: 7px 0 0; color: #8b9690; font-size: 12px; }
-.cs-contact-card { position: relative; display: grid; min-height: 78px; align-content: center; gap: 5px; margin: 14px; padding: 12px 45px 12px 16px; border-radius: 13px; background: linear-gradient(110deg,#e4f4f7,#eff6ed); color: #26392f; text-decoration: none; }
-.cs-contact-card strong { font-size: 13px; }
-.cs-contact-card span { color: #82918a; font-size: 11px; }
-.cs-contact-card b { position: absolute; top: 50%; right: 17px; color: #273d34; font-size: 26px; font-weight: 400; transform: translateY(-55%); }
+.cs-room-chat {
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  min-height: 620px;
+  grid-template-columns: minmax(300px, 30%) minmax(0, 1fr);
+  gap: 18px;
+  overflow: hidden;
+  padding: 16px;
+  background: #f3f5f4;
+}
+.cs-inbox-panel,
+.cs-chat-panel {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #edf0ef;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgb(16 35 39 / 5%);
+}
+.cs-inbox-heading {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  border-bottom: 1px solid #eef0ef;
+}
+.cs-inbox-heading h1 {
+  margin: 0;
+  color: #18262a;
+  font:
+    750 24px/1.2 "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.cs-signout {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #677771;
+  cursor: pointer;
+}
+.cs-signout:hover {
+  background: #f0f4f0;
+  color: #284e3c;
+}
+.cs-ticket-search {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  margin: 17px 18px 12px;
+  padding: 0 12px;
+  border: 1px solid #e8ece9;
+  border-radius: 9px;
+  background: #fbfcfb;
+  color: #7d8a83;
+}
+.cs-ticket-search svg {
+  font-size: 12px;
+}
+.cs-ticket-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #22322b;
+  font:
+    12px "DM Sans",
+    Arial,
+    sans-serif;
+}
+.cs-status-filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 18px 14px;
+}
+.cs-status-filters button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #f3f7f4;
+  color: #52635a;
+  font:
+    650 12px "DM Sans",
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.cs-status-filters button.is-active {
+  background: #dff0e5;
+  color: #24613f;
+}
+.cs-room-error {
+  margin: 0 15px 10px;
+}
+.cs-ticket-list-items {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cs-ticket-list-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 17px 16px 15px;
+  border: 0;
+  border-top: 1px solid #edf0ef;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-ticket-list-item:hover {
+  background: #f8faf8;
+}
+.cs-ticket-list-item.is-selected {
+  border-left: 3px solid #49735b;
+  background: #f1f8f3;
+}
+.cs-ticket-avatar {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: #244b40;
+  color: #fff;
+  font-size: 20px;
+}
+.cs-ticket-list-copy {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.cs-ticket-list-item-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+.cs-ticket-list-item-top time {
+  overflow: hidden;
+  margin-left: auto;
+  color: #8b9690;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-case-id {
+  overflow: hidden;
+  color: #52785e;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-ticket-list-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #25352e;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cs-status {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #fff2d8;
+  color: #916011;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.cs-status--in_progress {
+  background: #e9f1ec;
+  color: #3d6950;
+}
+.cs-status--resolved {
+  background: #edf0ef;
+  color: #718078;
+}
+.cs-ticket-list-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #56645c;
+  font-size: 11px;
+  line-height: 1.42;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cs-empty-state {
+  display: grid;
+  min-height: 180px;
+  align-content: center;
+  justify-items: center;
+  padding: 25px;
+  color: #54635b;
+  text-align: center;
+}
+.cs-empty-state > span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.cs-empty-state p {
+  margin: 7px 0 0;
+  color: #8b9690;
+  font-size: 12px;
+}
+.cs-contact-card {
+  position: relative;
+  display: grid;
+  min-height: 78px;
+  align-content: center;
+  gap: 5px;
+  margin: 14px;
+  padding: 12px 45px 12px 16px;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #e4f4f7, #eff6ed);
+  color: #26392f;
+  text-decoration: none;
+}
+.cs-contact-card strong {
+  font-size: 13px;
+}
+.cs-contact-card span {
+  color: #82918a;
+  font-size: 11px;
+}
+.cs-contact-card b {
+  position: absolute;
+  top: 50%;
+  right: 17px;
+  color: #273d34;
+  font-size: 26px;
+  font-weight: 400;
+  transform: translateY(-55%);
+}
 
-.cs-chat-panel { border-radius: 17px; }
-.cs-room-header { z-index: 1; display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 18px; padding: 0 19px; border-bottom: 1px solid #edf0ef; background: #fff; }
-.cs-room-header > div:first-child { min-width: 0; }
-.cs-room-header h2 { overflow: hidden; margin: 0 0 4px; color: #1d2a2f; font: 750 17px/1.3 "Manrope", "DM Sans", Arial, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
-.cs-room-header > div:first-child > span { color: #6d7b74; font-size: 12px; font-weight: 600; }
-.cs-room-header-actions { display: flex; align-items: center; gap: 10px; }
-.cs-room-header-actions select { max-width: 180px; min-height: 34px; padding: 0 11px; border: 0; border-radius: 999px; appearance: none; background: #fff2d8; color: #916011; font: 700 11px "DM Sans", Arial, sans-serif; }
-.cs-info-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #446c57; font-size: 17px; cursor: pointer; }
-.cs-info-button:hover, .cs-info-button[aria-pressed="true"] { background: #edf5ef; }
-.cs-ticket-info { z-index: 2; position: absolute; top: 72px; right: 12px; display: grid; min-width: 235px; gap: 9px; padding: 16px; border: 1px solid #e5ebe6; border-radius: 12px; background: #fff; box-shadow: 0 12px 34px rgb(22 40 32 / 15%); color: #68756e; font-size: 11px; }
-.cs-ticket-info strong { color: #26372f; font-size: 13px; }
-.cs-chat-transcript { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; padding: 22px 18px; background: #fff; }
-.cs-chat-message { display: grid; max-width: min(76%,680px); gap: 5px; align-self: flex-start; padding: 12px 15px 8px; border-radius: 5px 17px 17px; background: #f2f8df; color: #3d443b; }
-.cs-chat-message--customer { align-self: flex-end; border-radius: 17px 5px 17px 17px; background: #eff2f1; }
-.cs-chat-message > strong { color: #496a52; font-size: 11px; font-weight: 750; }
-.cs-chat-message p { margin: 0; color: #354139; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-.cs-chat-message time { justify-self: end; color: #869189; font-size: 9px; }
-.cs-chat-composer { display: flex; min-height: 82px; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid #edf0ef; background: #fff; }
-.cs-chat-composer textarea { min-height: 50px; max-height: 135px; flex: 1; resize: vertical; padding: 13px 15px; border: 1px solid #dce2df; border-radius: 14px; outline: none; background: #fff; color: #26352e; font: 14px/1.45 "DM Sans", Arial, sans-serif; }
-.cs-chat-composer textarea:focus { border-color: #83a18b; box-shadow: 0 0 0 3px rgb(89 131 100 / 12%); }
-.cs-chat-composer textarea::placeholder { color: #9ba49f; }
-.cs-attach-button, .cs-send-button { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 50%; background: #e5f0e7; color: #375f43; font-size: 17px; }
-.cs-attach-button:disabled { cursor: not-allowed; opacity: .7; }
-.cs-send-button { background: #edf0ef; color: #293a33; cursor: pointer; }
-.cs-send-button:not(:disabled):hover { background: #dfece2; color: #2c6742; }
-.cs-send-button:disabled { cursor: not-allowed; opacity: .48; }
-.cs-no-ticket { display: grid; min-height: 100%; align-content: center; justify-items: center; padding: 30px; text-align: center; }
-.cs-no-ticket > span { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; background: #edf5ef; color: #4c7658; font-size: 22px; }
-.cs-no-ticket h2 { margin: 15px 0 7px; color: #293b32; font: 700 18px "Manrope", "DM Sans", Arial, sans-serif; }
-.cs-no-ticket p { max-width: 330px; margin: 0; color: #87918b; font-size: 12px; line-height: 1.6; }
-.cs-dashboard :focus-visible { outline: 3px solid #9ac3a1; outline-offset: 2px; }
+.cs-chat-panel {
+  border-radius: 17px;
+}
+.cs-room-header {
+  z-index: 1;
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 19px;
+  border-bottom: 1px solid #edf0ef;
+  background: #fff;
+}
+.cs-room-header > div:first-child {
+  min-width: 0;
+}
+.cs-room-header h2 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: #1d2a2f;
+  font:
+    750 17px/1.3 "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-room-header > div:first-child > span {
+  color: #6d7b74;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-room-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-room-header-actions select {
+  max-width: 180px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: #fff2d8;
+  color: #916011;
+  font:
+    700 11px "DM Sans",
+    Arial,
+    sans-serif;
+}
+.cs-info-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #446c57;
+  font-size: 17px;
+  cursor: pointer;
+}
+.cs-info-button:hover,
+.cs-info-button[aria-pressed="true"] {
+  background: #edf5ef;
+}
+.cs-ticket-info {
+  z-index: 2;
+  position: absolute;
+  top: 72px;
+  right: 12px;
+  display: grid;
+  min-width: 235px;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid #e5ebe6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 34px rgb(22 40 32 / 15%);
+  color: #68756e;
+  font-size: 11px;
+}
+.cs-ticket-info strong {
+  color: #26372f;
+  font-size: 13px;
+}
+.cs-chat-transcript {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 18px;
+  background: #fff;
+}
+.cs-chat-message {
+  display: grid;
+  max-width: min(76%, 680px);
+  gap: 5px;
+  align-self: flex-start;
+  padding: 12px 15px 8px;
+  border-radius: 5px 17px 17px;
+  background: #f2f8df;
+  color: #3d443b;
+}
+.cs-chat-message--customer {
+  align-self: flex-end;
+  border-radius: 17px 5px 17px 17px;
+  background: #eff2f1;
+}
+.cs-chat-message > strong {
+  color: #496a52;
+  font-size: 11px;
+  font-weight: 750;
+}
+.cs-chat-message p {
+  margin: 0;
+  color: #354139;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cs-chat-message time {
+  justify-self: end;
+  color: #869189;
+  font-size: 9px;
+}
+.cs-chat-composer {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid #edf0ef;
+  background: #fff;
+}
+.cs-chat-composer textarea {
+  min-height: 50px;
+  max-height: 135px;
+  flex: 1;
+  resize: vertical;
+  padding: 13px 15px;
+  border: 1px solid #dce2df;
+  border-radius: 14px;
+  outline: none;
+  background: #fff;
+  color: #26352e;
+  font:
+    14px/1.45 "DM Sans",
+    Arial,
+    sans-serif;
+}
+.cs-chat-composer textarea:focus {
+  border-color: #83a18b;
+  box-shadow: 0 0 0 3px rgb(89 131 100 / 12%);
+}
+.cs-chat-composer textarea::placeholder {
+  color: #9ba49f;
+}
+.cs-attach-button,
+.cs-send-button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #e5f0e7;
+  color: #375f43;
+  font-size: 17px;
+}
+.cs-attach-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.cs-send-button {
+  background: #edf0ef;
+  color: #293a33;
+  cursor: pointer;
+}
+.cs-send-button:not(:disabled):hover {
+  background: #dfece2;
+  color: #2c6742;
+}
+.cs-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+.cs-no-ticket {
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+  padding: 30px;
+  text-align: center;
+}
+.cs-no-ticket > span {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf5ef;
+  color: #4c7658;
+  font-size: 22px;
+}
+.cs-no-ticket h2 {
+  margin: 15px 0 7px;
+  color: #293b32;
+  font:
+    700 18px "Manrope",
+    "DM Sans",
+    Arial,
+    sans-serif;
+}
+.cs-no-ticket p {
+  max-width: 330px;
+  margin: 0;
+  color: #87918b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.cs-dashboard :focus-visible {
+  outline: 3px solid #9ac3a1;
+  outline-offset: 2px;
+}
 
 @media (max-width: 900px) {
-  .cs-room-chat { grid-template-columns: minmax(270px,35%) minmax(0,1fr); gap: 12px; padding: 12px; }
-  .cs-room-header { align-items: flex-start; flex-direction: column; gap: 9px; padding: 13px 15px; }
-  .cs-room-header-actions { width: 100%; justify-content: flex-end; }
-  .cs-room-header > div:first-child { width: 100%; }
+  .cs-room-chat {
+    grid-template-columns: minmax(270px, 35%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .cs-room-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 15px;
+  }
+  .cs-room-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .cs-room-header > div:first-child {
+    width: 100%;
+  }
 }
 
 @media (max-width: 650px) {
-  .cs-room-chat { height: auto; min-height: 100dvh; grid-template-columns: 1fr; gap: 12px; overflow: visible; padding: 10px; }
-  .cs-inbox-panel { min-height: 46dvh; max-height: 58dvh; }
-  .cs-chat-panel { min-height: 68dvh; }
-  .cs-chat-transcript { min-height: 300px; padding: 16px 12px; }
-  .cs-chat-message { max-width: 90%; }
-  .cs-chat-message p { font-size: 13px; }
-  .cs-chat-composer { min-height: 72px; gap: 8px; padding: 9px; }
-  .cs-attach-button, .cs-send-button { width: 40px; height: 40px; }
-  .cs-chat-composer textarea { min-height: 44px; padding: 11px; font-size: 13px; }
-  .cs-room-header h2 { font-size: 15px; }
-  .cs-room-header .cs-status { display: none; }
-  .cs-status-filters button { min-height: 33px; padding-inline: 13px; font-size: 11px; }
+  .cs-room-chat {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    overflow: visible;
+    padding: 10px;
+  }
+  .cs-inbox-panel {
+    min-height: 46dvh;
+    max-height: 58dvh;
+  }
+  .cs-chat-panel {
+    min-height: 68dvh;
+  }
+  .cs-chat-transcript {
+    min-height: 300px;
+    padding: 16px 12px;
+  }
+  .cs-chat-message {
+    max-width: 90%;
+  }
+  .cs-chat-message p {
+    font-size: 13px;
+  }
+  .cs-chat-composer {
+    min-height: 72px;
+    gap: 8px;
+    padding: 9px;
+  }
+  .cs-attach-button,
+  .cs-send-button {
+    width: 40px;
+    height: 40px;
+  }
+  .cs-chat-composer textarea {
+    min-height: 44px;
+    padding: 11px;
+    font-size: 13px;
+  }
+  .cs-room-header h2 {
+    font-size: 15px;
+  }
+  .cs-room-header .cs-status {
+    display: none;
+  }
+  .cs-status-filters button {
+    min-height: 33px;
+    padding-inline: 13px;
+    font-size: 11px;
+  }
 }

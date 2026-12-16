@@ -1,6 +1,6 @@
 import { assetUrl } from "../config/assets.js";
 
-export const FACILITIES = [
+const FACILITIES = [
   {
     id: "simulator-jakarta",
     title: "Sesi simulator GOLFZON",

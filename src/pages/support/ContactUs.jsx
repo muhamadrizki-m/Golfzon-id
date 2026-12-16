@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp, faCircleCheck, faCircleInfo, faGlobe, faPlus, faThumbsDown, faThumbsUp } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowUp,
+  faCircleCheck,
+  faCircleInfo,
+  faGlobe,
+  faPlus,
+  faThumbsDown,
+  faThumbsUp,
+} from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import SupportLayout from "./SupportLayout.jsx";
 import { supportApi } from "../../services/supportApi.js";
@@ -12,9 +20,9 @@ const TICKET_HISTORY_KEY = "golfzon-support-ticket-history";
 function readStoredTicket() {
   try {
     const stored = JSON.parse(
-      window.localStorage.getItem(ACTIVE_TICKET_KEY)
-      || window.sessionStorage.getItem(ACTIVE_TICKET_KEY)
-      || "null",
+      window.localStorage.getItem(ACTIVE_TICKET_KEY) ||
+        window.sessionStorage.getItem(ACTIVE_TICKET_KEY) ||
+        "null",
     );
     return stored?.ticket_id ? stored : null;
   } catch {
@@ -55,19 +63,30 @@ function toTicketMessage(message) {
   return {
     id: isAgent ? `agent-${message.id}` : isSystem ? `system-${message.id}` : `ticket-${message.id}`,
     sender: isAgent ? "assistant" : message.sender,
-    sender_name: isAgent ? "Customer Service" : isSystem ? "GOLFZON" : message.sender === "assistant" ? "GOLFZON Assist" : undefined,
+    sender_name: isAgent
+      ? "Customer Service"
+      : isSystem
+        ? "GOLFZON"
+        : message.sender === "assistant"
+          ? "GOLFZON Assist"
+          : undefined,
     text: message.text,
   };
 }
 
 // Adds CS replies and automatic messages from the server that this device has not shown yet.
 function withServerMessages(current, transcript = []) {
-  const knownIds = new Set(current.flatMap((message) => {
-    const id = String(message.id);
-    return [id, id.replace(/^(agent|system)-/, "")];
-  }));
+  const knownIds = new Set(
+    current.flatMap((message) => {
+      const id = String(message.id);
+      return [id, id.replace(/^(agent|system)-/, "")];
+    }),
+  );
   const additions = transcript
-    .filter((message) => (message.sender === "agent" || message.sender === "system") && !knownIds.has(String(message.id)))
+    .filter(
+      (message) =>
+        (message.sender === "agent" || message.sender === "system") && !knownIds.has(String(message.id)),
+    )
     .map(toTicketMessage);
   return additions.length ? [...current, ...additions] : current;
 }
@@ -124,13 +143,16 @@ function TicketRating({ ticket, onRate, onStartNew }) {
         </button>
       </div>
       <p aria-live="polite" className={`support-rating-feedback${error ? " is-error" : ""}`} role="status">
-        {error || (ticket.rating === true
-          ? "Senang bisa membantu! Terima kasih atas penilaian Anda."
-          : ticket.rating === false
-            ? "Maaf kami belum bisa membantu sepenuhnya. Masukan Anda akan kami gunakan untuk menjadi lebih baik."
-            : "")}
+        {error ||
+          (ticket.rating === true
+            ? "Senang bisa membantu! Terima kasih atas penilaian Anda."
+            : ticket.rating === false
+              ? "Maaf kami belum bisa membantu sepenuhnya. Masukan Anda akan kami gunakan untuk menjadi lebih baik."
+              : "")}
       </p>
-      <button className="support-closed-new" onClick={onStartNew} type="button">Masih ada pertanyaan? Mulai percakapan baru</button>
+      <button className="support-closed-new" onClick={onStartNew} type="button">
+        Masih ada pertanyaan? Mulai percakapan baru
+      </button>
     </div>
   );
 }
@@ -141,7 +163,9 @@ function TicketClosedCard({ ticket, onRate, onStartNew }) {
   const closureText = (CLOSURE_TEXT[ticket.closed_by] || ((value) => `Tiket ${value} sudah ditutup.`))(code);
   return (
     <section aria-label="Tiket ditutup" className="support-closed-card">
-      <span aria-hidden="true" className="support-closed-icon"><FontAwesomeIcon icon={faCircleCheck} /></span>
+      <span aria-hidden="true" className="support-closed-icon">
+        <FontAwesomeIcon icon={faCircleCheck} />
+      </span>
       <h3>Terima kasih sudah menghubungi kami!</h3>
       <p className="support-closed-text">{closureText}</p>
       <TicketRating onRate={onRate} onStartNew={onStartNew} ticket={ticket} />
@@ -153,11 +177,13 @@ export default function ContactUs() {
   const [messages, setMessages] = useState(() => {
     const saved = readStoredTicket();
     if (Array.isArray(saved?.messages) && saved.messages.length) return saved.messages;
-    return [{
-      id: 1,
-      sender: "assistant",
-      text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
-    }];
+    return [
+      {
+        id: 1,
+        sender: "assistant",
+        text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
+      },
+    ];
   });
   const [draft, setDraft] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -189,7 +215,9 @@ export default function ContactUs() {
       const nextHistory = mergeTickets(readTicketHistory(), [savedTicket]);
       window.localStorage.setItem(TICKET_HISTORY_KEY, JSON.stringify(nextHistory));
       setTicketHistory(nextHistory);
-    } catch { /* browser storage may be unavailable */ }
+    } catch {
+      /* browser storage may be unavailable */
+    }
   }, [ticket, messages]);
 
   useEffect(() => {
@@ -209,8 +237,13 @@ export default function ContactUs() {
         setTicket((current) => {
           if (!current) return current;
           const serverTicket = response.ticket;
-          if (current.ticket_code && current.status === serverTicket.status
-            && current.closed_by === serverTicket.closed_by && current.rating === serverTicket.rating) return current;
+          if (
+            current.ticket_code &&
+            current.status === serverTicket.status &&
+            current.closed_by === serverTicket.closed_by &&
+            current.rating === serverTicket.rating
+          )
+            return current;
           return { ...current, ...serverTicket, access_token: current.access_token || null };
         });
       } catch {
@@ -220,13 +253,18 @@ export default function ContactUs() {
           const serverTicket = tickets.find((item) => item.ticket_id === ticket.ticket_id);
           if (serverTicket) {
             setMessages((serverTicket.transcript || []).map(toTicketMessage));
-            setTicket((current) => current ? { ...current, ...serverTicket, access_token: current.access_token || null } : current);
+            setTicket((current) =>
+              current ? { ...current, ...serverTicket, access_token: current.access_token || null } : current,
+            );
             ticketHydratedRef.current = true;
             setTicketError("");
             return;
           }
-        } catch { /* keep the locally cached conversation visible */ }
-        if (active) setTicketError("Chat tetap tersimpan di perangkat ini, tetapi belum tersambung ke server.");
+        } catch {
+          /* keep the locally cached conversation visible */
+        }
+        if (active)
+          setTicketError("Chat tetap tersimpan di perangkat ini, tetapi belum tersambung ke server.");
       }
     };
     const stopRealtime = subscribeToSupportTicket(ticket.ticket_id, syncTicketMessages);
@@ -239,26 +277,46 @@ export default function ContactUs() {
     };
   }, [ticket]);
 
+  const restoreLatestTicket = useEffectEvent((tickets, localTickets) => {
+    if (!ticket && !startingNewConversation && tickets.length) {
+      const saved = readStoredTicket();
+      const selected = tickets[0];
+      setTicket({
+        ...selected,
+        access_token:
+          localTickets.find((item) => item.ticket_id === selected.ticket_id)?.access_token ||
+          (saved?.ticket_id === selected.ticket_id ? saved.access_token : null),
+      });
+    }
+  });
+
   useEffect(() => {
     let active = true;
-    supportApi.getMyTickets()
+    supportApi
+      .getMyTickets()
       .then(({ tickets = [] }) => {
         if (!active) return;
         const localTickets = readTicketHistory();
-        const merged = mergeTickets(localTickets, tickets.map((item) => ({
-          ...item,
-          access_token: localTickets.find((saved) => saved.ticket_id === item.ticket_id)?.access_token || null,
-        })));
+        const merged = mergeTickets(
+          localTickets,
+          tickets.map((item) => ({
+            ...item,
+            access_token:
+              localTickets.find((saved) => saved.ticket_id === item.ticket_id)?.access_token || null,
+          })),
+        );
         setTicketHistory(merged);
-        try { window.localStorage.setItem(TICKET_HISTORY_KEY, JSON.stringify(merged)); } catch { /* optional cache */ }
-        if (!ticket && !startingNewConversation && tickets.length) {
-          const saved = readStoredTicket();
-          const selected = tickets[0];
-          setTicket({ ...selected, access_token: localTickets.find((item) => item.ticket_id === selected.ticket_id)?.access_token || saved?.access_token || null });
+        try {
+          window.localStorage.setItem(TICKET_HISTORY_KEY, JSON.stringify(merged));
+        } catch {
+          /* optional cache */
         }
+        restoreLatestTicket(tickets, localTickets);
       })
       .catch(() => {});
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   function selectTicket(historyTicket) {
@@ -266,9 +324,11 @@ export default function ContactUs() {
     ticketHydratedRef.current = true;
     setTicket(historyTicket);
     const transcript = historyTicket.transcript || historyTicket.messages || [];
-    setMessages(transcript.map((message) => message.id && String(message.id).startsWith("ticket-")
-      ? message
-      : toTicketMessage(message)));
+    setMessages(
+      transcript.map((message) =>
+        message.id && String(message.id).startsWith("ticket-") ? message : toTicketMessage(message),
+      ),
+    );
     setTicketError("");
   }
 
@@ -277,16 +337,21 @@ export default function ContactUs() {
     setTicketError("");
     try {
       const response = await supportApi.closeCustomerTicket(ticket.ticket_id, ticket.access_token);
-      if (response.ticket?.transcript) setMessages((current) => withServerMessages(current, response.ticket.transcript));
+      if (response.ticket?.transcript)
+        setMessages((current) => withServerMessages(current, response.ticket.transcript));
       const now = new Date().toISOString();
-      setTicket((current) => current ? {
-        ...current,
-        status: "resolved",
-        closed_by: response.ticket?.closed_by ?? "customer",
-        closed_at: response.ticket?.closed_at ?? now,
-        rating: response.ticket?.rating ?? null,
-        updated_at: response.ticket?.updated_at ?? now,
-      } : current);
+      setTicket((current) =>
+        current
+          ? {
+              ...current,
+              status: "resolved",
+              closed_by: response.ticket?.closed_by ?? "customer",
+              closed_at: response.ticket?.closed_at ?? now,
+              rating: response.ticket?.rating ?? null,
+              updated_at: response.ticket?.updated_at ?? now,
+            }
+          : current,
+      );
     } catch (error) {
       setTicketError(error.message || "Tiket belum dapat ditutup. Silakan coba lagi.");
     }
@@ -295,11 +360,15 @@ export default function ContactUs() {
   async function rateTicket(value) {
     if (!ticket) return;
     const response = await supportApi.rateCustomerTicket(ticket.ticket_id, ticket.access_token, value);
-    setTicket((current) => current?.ticket_id === ticket.ticket_id ? {
-      ...current,
-      rating: response.ticket?.rating ?? value,
-      rated_at: response.ticket?.rated_at ?? new Date().toISOString(),
-    } : current);
+    setTicket((current) =>
+      current?.ticket_id === ticket.ticket_id
+        ? {
+            ...current,
+            rating: response.ticket?.rating ?? value,
+            rated_at: response.ticket?.rated_at ?? new Date().toISOString(),
+          }
+        : current,
+    );
   }
 
   function startNewConversation() {
@@ -308,11 +377,13 @@ export default function ContactUs() {
     setTicket(null);
     setDraft("");
     setTicketError("");
-    setMessages([{
-      id: Date.now(),
-      sender: "assistant",
-      text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
-    }]);
+    setMessages([
+      {
+        id: Date.now(),
+        sender: "assistant",
+        text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
+      },
+    ]);
   }
 
   async function sendMessage(text = draft) {
@@ -352,7 +423,9 @@ export default function ContactUs() {
       const assistantMessage = {
         id: Date.now() + 1,
         sender: "assistant",
-        text: error.message || "Asisten AI sedang tidak tersedia. Anda tetap bisa menghubungkan chat ke Customer Service.",
+        text:
+          error.message ||
+          "Asisten AI sedang tidak tersedia. Anda tetap bisa menghubungkan chat ke Customer Service.",
         showHandoff: true,
       };
       setMessages((current) => [...current, assistantMessage]);
@@ -369,8 +442,11 @@ export default function ContactUs() {
     };
     setMessages((current) => [...current, response]);
     if (ticket) {
-      supportApi.appendMessage(ticket.ticket_id, ticket.access_token, response)
-        .catch(() => setTicketError("Jawaban terbaru belum tersinkron ke tiket. Periksa koneksi internet Anda."));
+      supportApi
+        .appendMessage(ticket.ticket_id, ticket.access_token, response)
+        .catch(() =>
+          setTicketError("Jawaban terbaru belum tersinkron ke tiket. Periksa koneksi internet Anda."),
+        );
     }
   }
 
@@ -380,13 +456,21 @@ export default function ContactUs() {
     setTicketError("");
     try {
       const response = await supportApi.createTicket(messages.map(({ sender, text }) => ({ sender, text })));
-      const createdTicket = { ...response.ticket, access_token: response.access_token || response.accessToken };
+      const createdTicket = {
+        ...response.ticket,
+        access_token: response.access_token || response.accessToken,
+      };
       try {
-        window.localStorage.setItem(ACTIVE_TICKET_KEY, JSON.stringify({
-          ticket_id: createdTicket.ticket_id,
-          access_token: createdTicket.access_token,
-        }));
-      } catch { /* ticket remains active until this page is closed */ }
+        window.localStorage.setItem(
+          ACTIVE_TICKET_KEY,
+          JSON.stringify({
+            ticket_id: createdTicket.ticket_id,
+            access_token: createdTicket.access_token,
+          }),
+        );
+      } catch {
+        /* ticket remains active until this page is closed */
+      }
       ticketHydratedRef.current = true;
       setTicket(createdTicket);
       const confirmation = {
@@ -395,8 +479,13 @@ export default function ContactUs() {
         text: `Tiket ${createdTicket.ticket_code} sudah dibuat. Tim Customer Service dapat melihat percakapan kita dari awal dan akan menindaklanjutinya. Anda tidak perlu membuat akun.`,
       };
       setMessages((current) => [...current, confirmation]);
-      supportApi.appendMessage(createdTicket.ticket_id, createdTicket.access_token, confirmation)
-        .catch(() => setTicketError("Tiket sudah dibuat, tetapi konfirmasi belum tersinkron. Percakapan sebelumnya tetap tersimpan."));
+      supportApi
+        .appendMessage(createdTicket.ticket_id, createdTicket.access_token, confirmation)
+        .catch(() =>
+          setTicketError(
+            "Tiket sudah dibuat, tetapi konfirmasi belum tersinkron. Percakapan sebelumnya tetap tersimpan.",
+          ),
+        );
     } catch (error) {
       setTicketError(error.message || "Tiket belum berhasil dibuat. Coba lagi.");
     } finally {
@@ -407,100 +496,292 @@ export default function ContactUs() {
   const lastSystemIndex = messages.findLastIndex((message) => message.sender === "system");
 
   return (
-    <SupportLayout
-      pageTitle="GOLFZON ID | Contact Us"
-      pageClassName="support-contact-room-page"
-    >
+    <SupportLayout pageTitle="GOLFZON ID | Contact Us" pageClassName="support-contact-room-page">
       <div className="support-room-layout">
         <aside aria-label="Daftar percakapan" className="support-inbox-panel">
-          <header className="support-inbox-heading"><h1>Inbox</h1></header>
+          <header className="support-inbox-heading">
+            <h1>Inbox</h1>
+          </header>
           <nav aria-label="Filter percakapan" className="support-inbox-filters">
-            {[{ id: "all", label: "All" }, { id: "ongoing", label: "Ongoing" }, { id: "closed", label: "Closed" }].map((filter) => (
-              <button aria-pressed={statusFilter === filter.id} className={statusFilter === filter.id ? "is-active" : ""} key={filter.id} onClick={() => setStatusFilter(filter.id)} type="button">{filter.label}</button>
+            {[
+              { id: "all", label: "All" },
+              { id: "ongoing", label: "Ongoing" },
+              { id: "closed", label: "Closed" },
+            ].map((filter) => (
+              <button
+                aria-pressed={statusFilter === filter.id}
+                className={statusFilter === filter.id ? "is-active" : ""}
+                key={filter.id}
+                onClick={() => setStatusFilter(filter.id)}
+                type="button"
+              >
+                {filter.label}
+              </button>
             ))}
           </nav>
           <div className="support-inbox-history" aria-label="Riwayat tiket">
             {!ticket && startingNewConversation && statusFilter !== "closed" && (
               <button aria-current="page" className="support-inbox-ticket is-selected" type="button">
-                <span aria-hidden="true" className="support-inbox-avatar"><FontAwesomeIcon icon={faGlobe} /></span>
-                <span className="support-inbox-ticket-content"><span className="support-inbox-case">GOLFZON Assist</span><strong>Percakapan baru</strong><span className="support-inbox-preview">Tanyakan sesuatu atau teruskan ke Customer Service.</span></span>
+                <span aria-hidden="true" className="support-inbox-avatar">
+                  <FontAwesomeIcon icon={faGlobe} />
+                </span>
+                <span className="support-inbox-ticket-content">
+                  <span className="support-inbox-case">GOLFZON Assist</span>
+                  <strong>Percakapan baru</strong>
+                  <span className="support-inbox-preview">
+                    Tanyakan sesuatu atau teruskan ke Customer Service.
+                  </span>
+                </span>
               </button>
             )}
             {ticketHistory
-              .filter((item) => statusFilter === "all" || (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved"))
+              .filter(
+                (item) =>
+                  statusFilter === "all" ||
+                  (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved"),
+              )
               .map((item) => (
-                <button aria-current={ticket?.ticket_id === item.ticket_id ? "page" : undefined} className={`support-inbox-ticket${ticket?.ticket_id === item.ticket_id ? " is-selected" : ""}`} key={item.ticket_id} onClick={() => selectTicket(item)} type="button">
-                  <span aria-hidden="true" className="support-inbox-avatar"><FontAwesomeIcon icon={faGlobe} /></span>
+                <button
+                  aria-current={ticket?.ticket_id === item.ticket_id ? "page" : undefined}
+                  className={`support-inbox-ticket${ticket?.ticket_id === item.ticket_id ? " is-selected" : ""}`}
+                  key={item.ticket_id}
+                  onClick={() => selectTicket(item)}
+                  type="button"
+                >
+                  <span aria-hidden="true" className="support-inbox-avatar">
+                    <FontAwesomeIcon icon={faGlobe} />
+                  </span>
                   <span className="support-inbox-ticket-content">
                     <span className="support-inbox-ticket-meta">
-                      <span className={`support-inbox-status support-inbox-status--${item.status || "open"}`}>{item.status === "resolved" ? "Closed" : item.status === "in_progress" ? "Ongoing" : "Menunggu balasan CS"}</span>
+                      <span className={`support-inbox-status support-inbox-status--${item.status || "open"}`}>
+                        {item.status === "resolved"
+                          ? "Closed"
+                          : item.status === "in_progress"
+                            ? "Ongoing"
+                            : "Menunggu balasan CS"}
+                      </span>
                       <span className="support-inbox-case">Case ID {item.ticket_code || "Support"}</span>
                       <time>{formatTicketDate(item.updated_at)}</time>
                     </span>
                     <strong>{item.issue_category || "General Information general inquiry"}</strong>
-                    <span className="support-inbox-preview">{item.latest_message || item.messages?.at(-1)?.text || item.transcript?.at(-1)?.text || item.issue_summary || "Percakapan dengan Customer Service"}</span>
+                    <span className="support-inbox-preview">
+                      {item.latest_message ||
+                        item.messages?.at(-1)?.text ||
+                        item.transcript?.at(-1)?.text ||
+                        item.issue_summary ||
+                        "Percakapan dengan Customer Service"}
+                    </span>
                   </span>
                 </button>
               ))}
-            {ticketHistory.filter((item) => statusFilter === "all" || (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved")).length === 0 && (
-              <p className="support-inbox-empty">Belum ada tiket di riwayat ini.</p>
-            )}
+            {ticketHistory.filter(
+              (item) =>
+                statusFilter === "all" ||
+                (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved"),
+            ).length === 0 && <p className="support-inbox-empty">Belum ada tiket di riwayat ini.</p>}
             {!ticket && !startingNewConversation && ticketHistory.length === 0 && (
               <button className="support-inbox-ticket" onClick={() => setStatusFilter("all")} type="button">
-                <span aria-hidden="true" className="support-inbox-avatar"><FontAwesomeIcon icon={faGlobe} /></span>
-                <span className="support-inbox-ticket-content"><span className="support-inbox-case">GOLFZON Assist</span><strong>General Information general inquiry</strong><span className="support-inbox-preview">Mulai percakapan dengan GOLFZON Assist.</span></span>
+                <span aria-hidden="true" className="support-inbox-avatar">
+                  <FontAwesomeIcon icon={faGlobe} />
+                </span>
+                <span className="support-inbox-ticket-content">
+                  <span className="support-inbox-case">GOLFZON Assist</span>
+                  <strong>General Information general inquiry</strong>
+                  <span className="support-inbox-preview">Mulai percakapan dengan GOLFZON Assist.</span>
+                </span>
               </button>
             )}
           </div>
-          <Link className="support-inbox-contact-card" to="/help-desk"><strong>Still have questions?</strong><span>Visit our Help Desk for more answers</span><b aria-hidden="true">›</b></Link>
+          <Link className="support-inbox-contact-card" to="/help-desk">
+            <strong>Still have questions?</strong>
+            <span>Visit our Help Desk for more answers</span>
+            <b aria-hidden="true">›</b>
+          </Link>
         </aside>
 
         <section aria-label="Room Chat GOLFZON Assist" className="support-room-panel">
           <header className="support-room-header">
-            <div><h2>General Information general inquiry</h2><span>{ticket ? `Case ID ${ticket.ticket_code}` : "GOLFZON Assist · Customer Support"}</span></div>
-            <div className="support-room-header-actions">
-              <span className={`support-inbox-status${ticket ? ` support-inbox-status--${ticket.status}` : ""}`}>{ticket?.status === "resolved" ? "Closed" : ticket ? "Menunggu balasan CS" : "Online"}</span>
-              {ticket?.status !== "resolved" && ticket && <button className="support-ticket-action support-ticket-action--close" disabled={ticketCreating} onClick={closeTicket} type="button">Tutup tiket</button>}
-              {ticket?.status === "resolved" && <button className="support-ticket-action" onClick={startNewConversation} type="button">Tiket baru</button>}
-              {!ticket && ticketHistory.length > 0 && <button className="support-ticket-action" onClick={startNewConversation} type="button">Tiket baru</button>}
-              <button aria-label="Informasi percakapan" aria-expanded={showTicketInfo} onClick={() => setShowTicketInfo((current) => !current)} type="button"><FontAwesomeIcon icon={faCircleInfo} /></button>
+            <div>
+              <h2>General Information general inquiry</h2>
+              <span>{ticket ? `Case ID ${ticket.ticket_code}` : "GOLFZON Assist · Customer Support"}</span>
             </div>
-            {showTicketInfo && <aside className="support-room-info"><strong>Conversation details</strong><span>{ticket ? `Case ID ${ticket.ticket_code}` : "Chat with GOLFZON Assist"}</span><span>{ticket ? `Status: ${ticket.status}` : "Asisten virtual · tersedia sekarang"}</span></aside>}
+            <div className="support-room-header-actions">
+              <span
+                className={`support-inbox-status${ticket ? ` support-inbox-status--${ticket.status}` : ""}`}
+              >
+                {ticket?.status === "resolved" ? "Closed" : ticket ? "Menunggu balasan CS" : "Online"}
+              </span>
+              {ticket?.status !== "resolved" && ticket && (
+                <button
+                  className="support-ticket-action support-ticket-action--close"
+                  disabled={ticketCreating}
+                  onClick={closeTicket}
+                  type="button"
+                >
+                  Tutup tiket
+                </button>
+              )}
+              {ticket?.status === "resolved" && (
+                <button className="support-ticket-action" onClick={startNewConversation} type="button">
+                  Tiket baru
+                </button>
+              )}
+              {!ticket && ticketHistory.length > 0 && (
+                <button className="support-ticket-action" onClick={startNewConversation} type="button">
+                  Tiket baru
+                </button>
+              )}
+              <button
+                aria-label="Informasi percakapan"
+                aria-expanded={showTicketInfo}
+                onClick={() => setShowTicketInfo((current) => !current)}
+                type="button"
+              >
+                <FontAwesomeIcon icon={faCircleInfo} />
+              </button>
+            </div>
+            {showTicketInfo && (
+              <aside className="support-room-info">
+                <strong>Conversation details</strong>
+                <span>{ticket ? `Case ID ${ticket.ticket_code}` : "Chat with GOLFZON Assist"}</span>
+                <span>{ticket ? `Status: ${ticket.status}` : "Asisten virtual · tersedia sekarang"}</span>
+              </aside>
+            )}
           </header>
 
-          <div aria-live="polite" aria-relevant="additions" className="support-room-messages" ref={messageListRef} role="log">
+          <div
+            aria-live="polite"
+            aria-relevant="additions"
+            className="support-room-messages"
+            ref={messageListRef}
+            role="log"
+          >
             <p className="support-room-date">TODAY</p>
             {messages.map((message, index) => (
-              <article className={`support-chat-message support-chat-message--${message.sender}`} key={message.id}>
-                {(message.sender === "assistant" || message.sender === "system") && <span className="support-chat-message-avatar">G</span>}
+              <article
+                className={`support-chat-message support-chat-message--${message.sender}`}
+                key={message.id}
+              >
+                {(message.sender === "assistant" || message.sender === "system") && (
+                  <span className="support-chat-message-avatar">G</span>
+                )}
                 <div className="support-chat-bubble-wrap">
-                  {message.sender === "assistant" && <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>}
-                  {message.sender === "system" && <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>}
+                  {message.sender === "assistant" && (
+                    <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>
+                  )}
+                  {message.sender === "system" && (
+                    <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>
+                  )}
                   <div className="support-chat-bubble">
-                    {message.relatedQuestion && <strong className="support-chat-related">{message.relatedQuestion}</strong>}
+                    {message.relatedQuestion && (
+                      <strong className="support-chat-related">{message.relatedQuestion}</strong>
+                    )}
                     <p>{message.text}</p>
                     {ticket?.status === "resolved" && index === lastSystemIndex && (
                       <TicketRating onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
                     )}
                   </div>
-                  {message.askIfHelpful && <div className="support-chat-feedback"><button onClick={markHelpful} type="button"><FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu</button><button disabled={Boolean(ticket) || ticketCreating} onClick={createSupportTicket} type="button">{ticketCreating ? "Membuat tiket…" : ticket ? `Tiket ${ticket.ticket_code}` : "Belum terbantu · hubungi CS"}</button></div>}
-                  {message.showHandoff && <button className="support-chat-handoff-link" disabled={Boolean(ticket) || ticketCreating} onClick={createSupportTicket} type="button">{ticketCreating ? "Membuat tiket…" : ticket ? `Tiket ${ticket.ticket_code}` : "Teruskan percakapan ke CS"} <span aria-hidden="true">→</span></button>}
+                  {message.askIfHelpful && (
+                    <div className="support-chat-feedback">
+                      <button onClick={markHelpful} type="button">
+                        <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu
+                      </button>
+                      <button
+                        disabled={Boolean(ticket) || ticketCreating}
+                        onClick={createSupportTicket}
+                        type="button"
+                      >
+                        {ticketCreating
+                          ? "Membuat tiket…"
+                          : ticket
+                            ? `Tiket ${ticket.ticket_code}`
+                            : "Belum terbantu · hubungi CS"}
+                      </button>
+                    </div>
+                  )}
+                  {message.showHandoff && (
+                    <button
+                      className="support-chat-handoff-link"
+                      disabled={Boolean(ticket) || ticketCreating}
+                      onClick={createSupportTicket}
+                      type="button"
+                    >
+                      {ticketCreating
+                        ? "Membuat tiket…"
+                        : ticket
+                          ? `Tiket ${ticket.ticket_code}`
+                          : "Teruskan percakapan ke CS"}{" "}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
             {ticket?.status === "resolved" && lastSystemIndex === -1 && (
-              <TicketClosedCard key={ticket.ticket_id} onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
+              <TicketClosedCard
+                key={ticket.ticket_id}
+                onRate={rateTicket}
+                onStartNew={startNewConversation}
+                ticket={ticket}
+              />
             )}
-            {isTyping && <div className="support-chat-typing"><span /><span /><span /><small>GOLFZON Assist sedang mengetik</small></div>}
+            {isTyping && (
+              <div className="support-chat-typing">
+                <span />
+                <span />
+                <span />
+                <small>GOLFZON Assist sedang mengetik</small>
+              </div>
+            )}
           </div>
 
           <div className="support-room-composer-wrap">
-            <form className="support-room-composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
-              <button aria-label="Attachments" className="support-room-attach" disabled title="Lampiran belum tersedia" type="button"><FontAwesomeIcon icon={faPlus} /></button>
-              <input aria-label="Type your message" disabled={ticket?.status === "resolved"} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} placeholder={ticket?.status === "resolved" ? "Tiket sudah ditutup. Mulai tiket baru untuk melanjutkan." : "Type your message here..."} value={draft} />
-              <button aria-label="Send message" disabled={!draft.trim() || isTyping || ticketCreating || ticket?.status === "resolved"} type="submit"><FontAwesomeIcon icon={faArrowUp} /></button>
+            <form
+              className="support-room-composer"
+              onSubmit={(event) => {
+                event.preventDefault();
+                sendMessage();
+              }}
+            >
+              <button
+                aria-label="Attachments"
+                className="support-room-attach"
+                disabled
+                title="Lampiran belum tersedia"
+                type="button"
+              >
+                <FontAwesomeIcon icon={faPlus} />
+              </button>
+              <input
+                aria-label="Type your message"
+                disabled={ticket?.status === "resolved"}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder={
+                  ticket?.status === "resolved"
+                    ? "Tiket sudah ditutup. Mulai tiket baru untuk melanjutkan."
+                    : "Type your message here..."
+                }
+                value={draft}
+              />
+              <button
+                aria-label="Send message"
+                disabled={!draft.trim() || isTyping || ticketCreating || ticket?.status === "resolved"}
+                type="submit"
+              >
+                <FontAwesomeIcon icon={faArrowUp} />
+              </button>
             </form>
-            {ticketError && <p aria-live="polite" className="support-ticket-error" role="status">{ticketError}</p>}
+            {ticketError && (
+              <p aria-live="polite" className="support-ticket-error" role="status">
+                {ticketError}
+              </p>
+            )}
           </div>
         </section>
       </div>

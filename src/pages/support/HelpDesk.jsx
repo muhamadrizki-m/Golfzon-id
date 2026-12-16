@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faMagnifyingGlass,
-} from "@fortawesome/free-solid-svg-icons";
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../config/api.js";
 import { useSiteMedia } from "../../services/siteMedia.js";
@@ -24,19 +22,15 @@ export default function HelpDesk() {
 
   useEffect(() => {
     let active = true;
-    axios.get(`${API_BASE_URL}/app/support/faqs`)
+    axios
+      .get(`${API_BASE_URL}/app/support/faqs`)
       .then(({ data }) => {
         if (!active) return;
         const faqs = Array.isArray(data.faqs) ? data.faqs : [];
         const categoryOrder = ["Akun", "Fasilitas", "Booking", "Pembayaran"];
-        const availableCategories = new Set(
-          faqs.map((item) => item.category).filter(Boolean),
-        );
+        const availableCategories = new Set(faqs.map((item) => item.category).filter(Boolean));
         setSupportQuestions(faqs);
-        setSupportCategories([
-          ALL_FAQS,
-          ...categoryOrder.filter((item) => availableCategories.has(item)),
-        ]);
+        setSupportCategories([ALL_FAQS, ...categoryOrder.filter((item) => availableCategories.has(item))]);
       })
       .catch(() => {
         if (active) setLoadError(true);
@@ -45,14 +39,20 @@ export default function HelpDesk() {
         if (active) setLoading(false);
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredQuestions = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("id-ID");
     return supportQuestions.filter((item) => {
       const matchesCategory = category === ALL_FAQS || item.category === category;
-      const matchesSearch = !normalizedSearch || `${item.question} ${item.answer} ${item.category}`.toLocaleLowerCase("id-ID").includes(normalizedSearch);
+      const matchesSearch =
+        !normalizedSearch ||
+        `${item.question} ${item.answer} ${item.category}`
+          .toLocaleLowerCase("id-ID")
+          .includes(normalizedSearch);
       return matchesCategory && matchesSearch;
     });
   }, [category, search, supportQuestions]);
@@ -77,13 +77,24 @@ export default function HelpDesk() {
           type="search"
           value={search}
         />
-        {search && <button aria-label="Hapus pencarian" onClick={() => setSearch("")} type="button">×</button>}
+        {search && (
+          <button aria-label="Hapus pencarian" onClick={() => setSearch("")} type="button">
+            ×
+          </button>
+        )}
       </label>
       <div aria-label="Topik populer" className="helpdesk-popular-topics">
         <span>Topik populer</span>
-          <button aria-pressed={category === ALL_FAQS} onClick={() => selectCategory(ALL_FAQS)} type="button">Semua FAQ</button>
+        <button aria-pressed={category === ALL_FAQS} onClick={() => selectCategory(ALL_FAQS)} type="button">
+          Semua FAQ
+        </button>
         {helpTopics.map((topic) => (
-          <button aria-pressed={category === topic} key={topic} onClick={() => selectCategory(topic)} type="button">
+          <button
+            aria-pressed={category === topic}
+            key={topic}
+            onClick={() => selectCategory(topic)}
+            type="button"
+          >
             {topic}
           </button>
         ))}
@@ -112,12 +123,16 @@ export default function HelpDesk() {
           <span>{filteredQuestions.length} pertanyaan</span>
         </div>
         {loading ? (
-          <div aria-live="polite" className="helpdesk-empty"><p>Memuat FAQ…</p></div>
+          <div aria-live="polite" className="helpdesk-empty">
+            <p>Memuat FAQ…</p>
+          </div>
         ) : loadError ? (
           <div className="helpdesk-empty" role="alert">
             <h3>FAQ belum dapat dimuat.</h3>
             <p>Silakan coba lagi nanti atau hubungi kami melalui Contact Us.</p>
-            <Link className="support-primary-link" to="/contact-us">Buka Contact Us <span aria-hidden="true">↗</span></Link>
+            <Link className="support-primary-link" to="/contact-us">
+              Buka Contact Us <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         ) : filteredQuestions.length ? (
           <div className="helpdesk-list">
@@ -127,11 +142,19 @@ export default function HelpDesk() {
                   <span className="helpdesk-item-question">{item.question}</span>
                   <span aria-hidden="true" className="helpdesk-item-toggle">
                     <svg viewBox="0 0 24 24" fill="none">
-                      <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="m7 10 5 5 5-5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </span>
                 </summary>
-                <div className="helpdesk-answer"><p>{item.answer}</p></div>
+                <div className="helpdesk-answer">
+                  <p>{item.answer}</p>
+                </div>
               </details>
             ))}
           </div>
@@ -139,7 +162,9 @@ export default function HelpDesk() {
           <div className="helpdesk-empty">
             <h3>Belum menemukan jawaban yang cocok.</h3>
             <p>Coba kata kunci lain atau hubungi kami untuk melihat lokasi outlet.</p>
-            <Link className="support-primary-link" to="/contact-us">Buka Contact Us <span aria-hidden="true">↗</span></Link>
+            <Link className="support-primary-link" to="/contact-us">
+              Buka Contact Us <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         )}
       </section>
@@ -150,7 +175,9 @@ export default function HelpDesk() {
           <h2>Kami siap membantu Anda menemukan outlet.</h2>
           <p>Lihat alamat dan arah menuju lokasi GOLFZON di Jakarta.</p>
         </div>
-        <Link className="support-dark-link" to="/contact-us">Contact Us <span aria-hidden="true">→</span></Link>
+        <Link className="support-dark-link" to="/contact-us">
+          Contact Us <span aria-hidden="true">→</span>
+        </Link>
       </section>
     </SupportLayout>
   );

@@ -21,7 +21,9 @@ function loadSiteMedia() {
   if (cachedMedia) return Promise.resolve(cachedMedia);
   if (!pendingRequest) {
     pendingRequest = fetch(`${API_BASE_URL}/app/media`)
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
+      )
       .then(({ media = {} }) => {
         cachedMedia = media;
         return media;
@@ -42,7 +44,9 @@ export function useSiteMedia() {
     loadSiteMedia().then((loaded) => {
       if (active) setMedia(loaded);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (key) => media[key] || FALLBACK_MEDIA[key];

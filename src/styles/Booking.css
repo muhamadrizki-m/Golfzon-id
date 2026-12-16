@@ -265,7 +265,10 @@ body.booking-body select {
   color: var(--booking-ink);
   font: inherit;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
 .booking-time-option:hover:not(:disabled) {
   border-color: var(--booking-primary);
@@ -679,7 +682,9 @@ body.booking-body select {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .booking-venue-card { display: contents; }
+  .booking-venue-card {
+    display: contents;
+  }
   .booking-venue-summary {
     order: 1;
     min-width: 0;
@@ -687,7 +692,9 @@ body.booking-body select {
     border-radius: 16px;
     background: #fff;
   }
-  .booking-form-card { order: 2; }
+  .booking-form-card {
+    order: 2;
+  }
   .booking-notes {
     order: 3;
     margin-top: 0;
@@ -1163,14 +1170,14 @@ body.booking-body select {
   color: #627269;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
 }
 
 .qris-success-booking-code strong {
   color: #1b282d;
   font-size: 21px;
   font-weight: 850;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 
 .qris-success-content .qris-success-total {
@@ -1299,7 +1306,10 @@ body.booking-body select {
   border: 0;
   background: transparent;
   color: #087ec2;
-  font: 650 14px "DM Sans", Arial, sans-serif;
+  font:
+    650 14px "DM Sans",
+    Arial,
+    sans-serif;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1339,7 +1349,9 @@ body.booking-body select {
   background: var(--booking-primary);
   color: #f4f3ec !important;
   font-weight: 700;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .qris-return-button:hover {
@@ -1365,7 +1377,9 @@ body.booking-body select {
   color: #9d3c2d;
   font-size: 13px;
   font-weight: 700;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .qris-cancel-button:hover:not(:disabled) {

@@ -67,7 +67,10 @@ body.account-page-body #root {
 .account-page-heading h1 {
   margin: 0;
   color: #f4f3ec;
-  font: 650 clamp(32px, 4vw, 42px) / 1.15 "Manrope", "DM Sans", sans-serif;
+  font:
+    650 clamp(32px, 4vw, 42px) / 1.15 "Manrope",
+    "DM Sans",
+    sans-serif;
   letter-spacing: -0.04em;
 }
 
@@ -111,7 +114,10 @@ body.account-page-body #root {
   border: 0;
   background: transparent;
   color: #c4ceca;
-  font: 550 13px "DM Sans", Arial, sans-serif;
+  font:
+    550 13px "DM Sans",
+    Arial,
+    sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -159,7 +165,10 @@ body.account-page-body #root {
 .account-page-panel-heading h2 {
   margin: 0;
   color: #f4f3ec;
-  font: 650 21px / 1.3 "Manrope", "DM Sans", sans-serif;
+  font:
+    650 21px / 1.3 "Manrope",
+    "DM Sans",
+    sans-serif;
   letter-spacing: -0.02em;
 }
 
@@ -249,9 +258,15 @@ body.account-page-body #root {
   border-radius: 8px;
   background: #fff;
   color: #515961;
-  font: 600 11px "DM Sans", Arial, sans-serif;
+  font:
+    600 11px "DM Sans",
+    Arial,
+    sans-serif;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
 .account-change-photo:hover {
@@ -280,7 +295,10 @@ body.account-page-body #root {
   padding-bottom: 13px;
   border-bottom: 1px solid #405257;
   color: #f4f3ec;
-  font: 650 15px / 1.35 "Manrope", "DM Sans", sans-serif;
+  font:
+    650 15px / 1.35 "Manrope",
+    "DM Sans",
+    sans-serif;
 }
 
 .account-info-fields {
@@ -305,7 +323,10 @@ body.account-page-body #root {
   border-radius: 5px;
   background: #1b282d;
   color: #f4f3ec;
-  font: 13px "DM Sans", Arial, sans-serif;
+  font:
+    13px "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .account-info-form input::placeholder {
@@ -347,7 +368,10 @@ body.account-page-body #root {
   border-radius: 4px;
   background: #d2d5c2;
   color: #1b282d;
-  font: 700 12px "DM Sans", Arial, sans-serif;
+  font:
+    700 12px "DM Sans",
+    Arial,
+    sans-serif;
   cursor: pointer;
 }
 
@@ -690,9 +714,19 @@ body.account-page-body #root {
     font-size: 12px;
   }
 
-  .account-page-back { display: none; }
-  .account-page-layout { display: grid; width: 100%; grid-template-columns: 1fr; gap: 0; padding: 0; }
-  .account-page-layout--mobile-hidden { display: none; }
+  .account-page-back {
+    display: none;
+  }
+  .account-page-layout {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .account-page-layout--mobile-hidden {
+    display: none;
+  }
 
   .account-mobile-overview {
     display: grid;
@@ -729,11 +763,44 @@ body.account-page-body #root {
     font-size: 21px;
   }
 
-  .account-mobile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .account-mobile-profile-copy { display: grid; min-width: 0; gap: 3px; }
-  .account-mobile-profile-copy strong { overflow: hidden; color: #18272e; font-size: 13px; font-weight: 750; letter-spacing: .18em; text-overflow: ellipsis; white-space: nowrap; }
-  .account-mobile-profile-copy span { color: #68757c; font-size: 11px; }
-  .account-mobile-profile-copy button { width: fit-content; padding: 2px 0 0; border: 0; background: transparent; color: #1b4c3b; font: 650 11px "DM Sans", Arial, sans-serif; text-align: left; cursor: pointer; }
+  .account-mobile-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .account-mobile-profile-copy {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+  }
+  .account-mobile-profile-copy strong {
+    overflow: hidden;
+    color: #18272e;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.18em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-mobile-profile-copy span {
+    color: #68757c;
+    font-size: 11px;
+  }
+  .account-mobile-profile-copy button {
+    width: fit-content;
+    padding: 2px 0 0;
+    border: 0;
+    background: transparent;
+    color: #1b4c3b;
+    font:
+      650 11px "DM Sans",
+      Arial,
+      sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
 
   .account-mobile-links,
   .account-mobile-help {
@@ -762,17 +829,49 @@ body.account-page-body #root {
     cursor: pointer;
   }
 
-  .account-mobile-link:last-child { border-bottom: 0; }
+  .account-mobile-link:last-child {
+    border-bottom: 0;
+  }
   .account-mobile-link > span,
-  .account-mobile-help > span { display: grid; min-width: 0; flex: 1; gap: 3px; }
+  .account-mobile-help > span {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 3px;
+  }
   .account-mobile-link strong,
-  .account-mobile-help strong { color: #17252b; font-size: 14px; font-weight: 750; }
+  .account-mobile-help strong {
+    color: #17252b;
+    font-size: 14px;
+    font-weight: 750;
+  }
   .account-mobile-link small,
-  .account-mobile-help small { color: #69767d; font-size: 12px; line-height: 1.4; }
-  .account-mobile-link-icon { width: 19px; flex: 0 0 19px; color: #526f63; font-size: 16px; }
-  .account-mobile-chevron { flex: 0 0 auto; margin-left: 8px; color: #0784ff; font-size: 14px; }
-  .account-mobile-help { min-height: 66px; border-bottom: 1px solid #e6e8e9; }
-  .account-mobile-help > svg:first-child { flex: 0 0 19px; color: #687780; font-size: 17px; }
+  .account-mobile-help small {
+    color: #69767d;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .account-mobile-link-icon {
+    width: 19px;
+    flex: 0 0 19px;
+    color: #526f63;
+    font-size: 16px;
+  }
+  .account-mobile-chevron {
+    flex: 0 0 auto;
+    margin-left: 8px;
+    color: #0784ff;
+    font-size: 14px;
+  }
+  .account-mobile-help {
+    min-height: 66px;
+    border-bottom: 1px solid #e6e8e9;
+  }
+  .account-mobile-help > svg:first-child {
+    flex: 0 0 19px;
+    color: #687780;
+    font-size: 17px;
+  }
 
   .account-page-panel {
     min-height: calc(100svh - 114px);
@@ -785,9 +884,13 @@ body.account-page-body #root {
 
   .account-profile-summary,
   .account-info-form,
-  .account-page-storage-note { border-color: #e0e4e6; }
+  .account-page-storage-note {
+    border-color: #e0e4e6;
+  }
   .account-page-panel-heading h2,
-  .account-info-subheading { color: #202a30; }
+  .account-info-subheading {
+    color: #202a30;
+  }
   .account-mobile-profile-back {
     display: block;
     margin: 0 0 18px;
@@ -795,7 +898,10 @@ body.account-page-body #root {
     border: 0;
     background: transparent;
     color: #1b4c3b;
-    font: 650 14px "DM Sans", Arial, sans-serif;
+    font:
+      650 14px "DM Sans",
+      Arial,
+      sans-serif;
     cursor: pointer;
   }
   .account-mobile-header .account-mobile-profile-back--header {
@@ -811,7 +917,9 @@ body.account-page-body #root {
 @media (min-width: 701px) {
   .account-mobile-header,
   .account-mobile-overview,
-  .account-mobile-profile-back { display: none; }
+  .account-mobile-profile-back {
+    display: none;
+  }
 }
 
 @media (max-width: 700px) {
@@ -826,12 +934,38 @@ body.account-page-body #root {
   }
 
   body.account-page-body,
-  .account-page { background: #f4f3ec; color: #202a30; color-scheme: light; }
-  .account-page-main { width: 100%; padding: 0 0 112px; }
-  .account-page-layout { grid-template-columns: 1fr; gap: 0; padding: 0; }
-  .account-page-layout--mobile-hidden { display: none; }
-  .account-page-panel { min-height: calc(100svh - 114px); padding: 22px 17px 30px; border: 0; border-radius: 0; background: #f4f3ec; color: #202a30; }
-  .customer-nav.customer-nav--hide-mobile-top { height: 0; padding: 0; background: transparent; box-shadow: none; pointer-events: none; }
+  .account-page {
+    background: #f4f3ec;
+    color: #202a30;
+    color-scheme: light;
+  }
+  .account-page-main {
+    width: 100%;
+    padding: 0 0 112px;
+  }
+  .account-page-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .account-page-layout--mobile-hidden {
+    display: none;
+  }
+  .account-page-panel {
+    min-height: calc(100svh - 114px);
+    padding: 22px 17px 30px;
+    border: 0;
+    border-radius: 0;
+    background: #f4f3ec;
+    color: #202a30;
+  }
+  .customer-nav.customer-nav--hide-mobile-top {
+    height: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
 }
 
 /* Profile settings layout */
@@ -1163,7 +1297,10 @@ body.account-page-body {
 .account-change-dialog h2 {
   margin: 0;
   color: #252a30;
-  font: 750 23px / 1.25 "Manrope", "DM Sans", sans-serif;
+  font:
+    750 23px / 1.25 "Manrope",
+    "DM Sans",
+    sans-serif;
 }
 
 .account-change-copy {
@@ -1194,7 +1331,10 @@ body.account-page-body {
   border-radius: 8px;
   background: #fff;
   color: #30363c;
-  font: 13px "DM Sans", Arial, sans-serif;
+  font:
+    13px "DM Sans",
+    Arial,
+    sans-serif;
 }
 
 .account-change-field input:focus-visible {
@@ -1216,7 +1356,10 @@ body.account-page-body {
   border-radius: 8px;
   background: #202326;
   color: #fff;
-  font: 700 13px "DM Sans", Arial, sans-serif;
+  font:
+    700 13px "DM Sans",
+    Arial,
+    sans-serif;
   cursor: pointer;
 }
 
@@ -1232,7 +1375,10 @@ body.account-page-body {
   border: 0;
   background: transparent;
   color: #485b50;
-  font: 650 12px "DM Sans", Arial, sans-serif;
+  font:
+    650 12px "DM Sans",
+    Arial,
+    sans-serif;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1248,7 +1394,10 @@ body.account-page-body {
 }
 
 .account-page-menu-item {
-  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 
 .account-page-menu-item:hover {
@@ -1257,7 +1406,10 @@ body.account-page-body {
 
 .account-profile-summary,
 .account-info-form {
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .account-profile-summary:hover,
@@ -1268,7 +1420,10 @@ body.account-page-body {
 
 .account-info-form input,
 .account-change-field input {
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .account-page-layout {
@@ -1284,7 +1439,9 @@ body.account-page-body {
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: color 160ms ease, transform 160ms ease;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .account-page-back:hover {
@@ -1310,7 +1467,11 @@ body.account-page-body {
 .account-change-submit,
 .account-change-close,
 .account-change-resend {
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .account-info-form-footer button:hover,
@@ -1349,23 +1510,45 @@ body.account-page-body {
 }
 
 @keyframes account-rise-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes account-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes account-dialog-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes account-step-in {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 480px) {
@@ -1413,8 +1596,14 @@ body.account-page-body {
   }
 
   @keyframes account-mobile-sheet-in {
-    from { opacity: 0.92; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0.92;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -1434,33 +1623,128 @@ body.account-page-body {
 
 @media (max-width: 700px) {
   body.account-page-body,
-  .account-page { background: #f4f3ec; color: #202a30; color-scheme: light; }
-  .account-page-main { width: 100%; min-height: 100svh; padding: 0 0 112px; }
-  .account-page-layout { grid-template-columns: 1fr; gap: 0; padding: 0; }
-  .account-page-layout--mobile-hidden { display: none; }
-  .account-mobile-header { height: 124px; z-index: 1; }
-  .account-mobile-header strong { font-size: 17px; }
-  .account-mobile-overview { position: relative; z-index: 2; gap: 12px; padding-inline: 14px; margin-top: -38px; }
-  .account-mobile-profile-card { min-height: 112px; gap: 18px; padding: 16px 18px; }
-  .account-mobile-avatar { width: 76px; height: 76px; flex-basis: 76px; font-size: 28px; }
-  .account-mobile-profile-copy { gap: 6px; }
-  .account-mobile-profile-copy strong { font-size: 18px; }
-  .account-mobile-profile-copy span { font-size: 15px; }
-  .account-mobile-link { min-height: 82px; gap: 14px; padding: 15px 18px; }
-  .account-mobile-link strong { font-size: 16px; }
-  .account-mobile-link small { font-size: 14px; }
-  .account-mobile-chevron { font-size: 16px; }
-  .account-page-panel { min-height: calc(100svh - 124px); padding: 26px 20px 30px; border: 0; border-radius: 0; background: #f4f3ec; color: #202a30; }
-  .account-profile-summary { margin: 20px 0 24px; padding: 16px 18px; }
-  .account-profile-avatar { width: 62px; height: 62px; flex-basis: 62px; }
-  .account-profile-identity strong { font-size: 16px; }
-  .account-profile-identity span { font-size: 14px; }
-  .account-info-form { gap: 18px; padding: 20px; }
-  .account-info-subheading { font-size: 17px; }
-  .account-info-form label { font-size: 13px; }
-  .account-info-form input { min-height: 50px; font-size: 15px; }
-  .account-page .customer-nav-mobile-bottom { min-height: 80px; padding: 8px; }
-  .account-page .customer-nav-mobile-bottom-item { min-height: 62px; gap: 5px; font-size: 12px; }
-  .account-page .customer-nav-mobile-bottom-item svg { width: 24px; height: 24px; flex-basis: 24px; }
-  .customer-nav.customer-nav--hide-mobile-top { height: 0; padding: 0; background: transparent; box-shadow: none; pointer-events: none; }
+  .account-page {
+    background: #f4f3ec;
+    color: #202a30;
+    color-scheme: light;
+  }
+  .account-page-main {
+    width: 100%;
+    min-height: 100svh;
+    padding: 0 0 112px;
+  }
+  .account-page-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .account-page-layout--mobile-hidden {
+    display: none;
+  }
+  .account-mobile-header {
+    height: 124px;
+    z-index: 1;
+  }
+  .account-mobile-header strong {
+    font-size: 17px;
+  }
+  .account-mobile-overview {
+    position: relative;
+    z-index: 2;
+    gap: 12px;
+    padding-inline: 14px;
+    margin-top: -38px;
+  }
+  .account-mobile-profile-card {
+    min-height: 112px;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+  .account-mobile-avatar {
+    width: 76px;
+    height: 76px;
+    flex-basis: 76px;
+    font-size: 28px;
+  }
+  .account-mobile-profile-copy {
+    gap: 6px;
+  }
+  .account-mobile-profile-copy strong {
+    font-size: 18px;
+  }
+  .account-mobile-profile-copy span {
+    font-size: 15px;
+  }
+  .account-mobile-link {
+    min-height: 82px;
+    gap: 14px;
+    padding: 15px 18px;
+  }
+  .account-mobile-link strong {
+    font-size: 16px;
+  }
+  .account-mobile-link small {
+    font-size: 14px;
+  }
+  .account-mobile-chevron {
+    font-size: 16px;
+  }
+  .account-page-panel {
+    min-height: calc(100svh - 124px);
+    padding: 26px 20px 30px;
+    border: 0;
+    border-radius: 0;
+    background: #f4f3ec;
+    color: #202a30;
+  }
+  .account-profile-summary {
+    margin: 20px 0 24px;
+    padding: 16px 18px;
+  }
+  .account-profile-avatar {
+    width: 62px;
+    height: 62px;
+    flex-basis: 62px;
+  }
+  .account-profile-identity strong {
+    font-size: 16px;
+  }
+  .account-profile-identity span {
+    font-size: 14px;
+  }
+  .account-info-form {
+    gap: 18px;
+    padding: 20px;
+  }
+  .account-info-subheading {
+    font-size: 17px;
+  }
+  .account-info-form label {
+    font-size: 13px;
+  }
+  .account-info-form input {
+    min-height: 50px;
+    font-size: 15px;
+  }
+  .account-page .customer-nav-mobile-bottom {
+    min-height: 80px;
+    padding: 8px;
+  }
+  .account-page .customer-nav-mobile-bottom-item {
+    min-height: 62px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .account-page .customer-nav-mobile-bottom-item svg {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+  .customer-nav.customer-nav--hide-mobile-top {
+    height: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
 }

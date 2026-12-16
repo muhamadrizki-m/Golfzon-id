@@ -11,7 +11,7 @@ export default function JakartaLocationMap({ locations }) {
 
     const map = L.map(mapElement.current, { scrollWheelZoom: false });
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", ).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
 
     const markers = locations.map((location) => {
       const [latitude, longitude] = location.coordinates;
