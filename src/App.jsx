@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect } from "react";
 import PublicHome from "./pages/public-home/PublicHome.jsx";
 import { AuthProvider } from "./auth/AuthContext.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
+import AuthNotice from "./components/auth/AuthNotice.jsx";
 
 const BookingPage = lazy(() => import("./pages/booking/Booking.jsx"));
 const AccountPage = lazy(() => import("./pages/customer/account/AccountPage.jsx"));
@@ -69,6 +70,7 @@ export default function App() {
             <Route element={<Navigate replace to="/" />} path="*" />
           </Routes>
         </Suspense>
+        <AuthNotice />
       </BrowserRouter>
     </AuthProvider>
   );

@@ -27,6 +27,10 @@ async function request(path, options = {}) {
 }
 
 export const authApi = {
+  requestPasswordReset: (email) =>
+    request("/app/auth/password-reset/request-otp", { method: "POST", body: JSON.stringify({ email }) }),
+  completePasswordReset: (email, code, password) =>
+    request("/app/auth/password-reset/complete", { method: "POST", body: JSON.stringify({ email, code, password }) }),
   login: (credentials) => request("/app/auth/login", { method: "POST", body: JSON.stringify(credentials) }),
   verifyLoginOtp: (email, code) =>
     request("/app/auth/login/verify-otp", { method: "POST", body: JSON.stringify({ email, code }) }),

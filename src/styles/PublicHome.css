@@ -416,9 +416,7 @@ body.public-home-body #root {
   --timeline-rail-width: clamp(52px, 8vw, 112px);
   --timeline-marker-top: 26px;
   padding: clamp(72px, 9vw, 124px) clamp(24px, 8vw, 140px);
-  background:
-    radial-gradient(ellipse at 50% 48%, rgb(57 124 108 / 19%), transparent 62%),
-    linear-gradient(180deg, #1b282d, #152226 55%, #1b282d);
+  background: radial-gradient(ellipse at 50% 48%, rgb(57 124 108 / 19%), transparent 62%);
 }
 .public-home-why-heading {
   margin: 0 auto clamp(36px, 5vw, 64px);
@@ -437,22 +435,6 @@ body.public-home-body #root {
   padding: 0;
   list-style: none;
 }
-.public-home-technology-list::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(circle, rgb(210 213 194 / 24%) 1px, transparent 1.5px) 0 0 / 47px 47px,
-    repeating-linear-gradient(
-      145deg,
-      transparent 0 64px,
-      rgb(133 170 163 / 12%) 65px,
-      transparent 66px 112px
-    ),
-    repeating-linear-gradient(35deg, transparent 0 87px, rgb(133 170 163 / 9%) 88px, transparent 89px 135px);
-  mask-image: radial-gradient(ellipse, #000 5%, transparent 72%);
-  content: "";
-}
 .public-home-technology-list::after {
   position: absolute;
   z-index: -1;
@@ -464,14 +446,15 @@ body.public-home-body #root {
 .public-home-technology {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--timeline-rail-width) minmax(0, 1fr);
-  grid-template-areas: "card marker icon";
+  grid-template-areas: "card marker .";
   align-items: start;
 }
 .public-home-technology:nth-child(even) {
-  grid-template-areas: "icon marker card";
+  grid-template-areas: ". marker card";
 }
 .public-home-technology::before {
   grid-area: marker;
+  box-sizing: border-box;
   justify-self: center;
   width: 12px;
   height: 12px;
@@ -507,23 +490,6 @@ body.public-home-body #root {
 }
 .public-home main .public-home-technology:nth-child(odd) .public-home-technology-card :is(h3, p) {
   text-align: right;
-}
-.public-home-technology-icon {
-  display: grid;
-  grid-area: icon;
-  width: 46px;
-  height: 32px;
-  margin-top: calc(var(--timeline-marker-top) - 16px);
-  place-items: center;
-  border: 1px solid rgb(210 213 194 / 22%);
-  border-radius: 999px;
-  background: #23363a;
-  color: var(--timeline-accent);
-  font-size: 14px;
-}
-.public-home-technology:nth-child(even) .public-home-technology-icon {
-  justify-self: end;
-  color: #d2d5c2;
 }
 
 .public-home-testimonial {
@@ -743,20 +709,11 @@ body.public-home-body #root {
   .public-home-technology,
   .public-home-technology:nth-child(even) {
     grid-template-columns: var(--timeline-rail-width) minmax(0, 1fr);
-    grid-template-areas: "icon card";
+    grid-template-areas: "marker card";
     gap: 12px;
-  }
-  .public-home-technology::before {
-    content: none;
   }
   .public-home main .public-home-technology:nth-child(odd) .public-home-technology-card :is(h3, p) {
     text-align: left;
-  }
-  .public-home-technology-icon,
-  .public-home-technology:nth-child(even) .public-home-technology-icon {
-    justify-self: center;
-    width: var(--timeline-rail-width);
-    font-size: 12px;
   }
   .public-home-testimonial {
     grid-template-columns: minmax(0, 1fr);

@@ -1310,3 +1310,34 @@ button {
     transition-duration: 0.01ms;
   }
 }
+
+.auth-reset-link {
+  display: inline-block;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #1b4c3b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.auth-reset-link:disabled { cursor: wait; opacity: 0.6; }
+
+.auth-notice {
+  box-sizing: border-box;
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 28px;
+  border: 1px solid #d2d5c2;
+  border-radius: 20px;
+  background: #f4f3ec;
+  color: #1b282d;
+  text-align: center;
+}
+.auth-notice::backdrop { background: rgb(5 10 12 / 68%); }
+.auth-notice h2 { margin: 0 0 12px; color: #1b4c3b; font-size: 24px; }
+.auth-notice p { margin: 0 0 18px; font-size: 14px; }
+.auth-notice .login-submit { background: #1b4c3b; color: #fff; }
+.auth-notice .login-submit:hover { background: #223238; }

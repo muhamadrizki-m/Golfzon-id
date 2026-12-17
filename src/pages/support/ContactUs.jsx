@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faArrowLeft,
   faArrowUp,
   faCircleCheck,
   faCircleInfo,
@@ -57,6 +58,19 @@ function formatTicketDate(value) {
   }).format(date);
 }
 
+const messageTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function getMessageDate(message) {
+  const value = message?.created_at ?? (typeof message?.id === "number" && message.id >= 1e12 ? message.id : null);
+  if (value === null) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function toTicketMessage(message) {
   const isAgent = message.sender === "agent";
   const isSystem = message.sender === "system";
@@ -71,6 +85,7 @@ function toTicketMessage(message) {
           ? "GOLFZON Assist"
           : undefined,
     text: message.text,
+    created_at: message.created_at,
   };
 }
 
@@ -199,13 +214,43 @@ export default function ContactUs() {
   const [ticketError, setTicketError] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showTicketInfo, setShowTicketInfo] = useState(false);
+  const [mobileView, setMobileView] = useState("chat");
+  const layoutRef = useRef(null);
+  const inboxHeadingRef = useRef(null);
+  const roomTitleRef = useRef(null);
+
+  useEffect(() => {
+    const page = layoutRef.current?.closest(".support-contact-room-page");
+    const viewport = window.visualViewport;
+    if (!page || !viewport || mobileView !== "chat") return undefined;
+    const mobile = window.matchMedia("(max-width: 760px)");
+    function syncHeight() {
+      if (mobile.matches) page.style.setProperty("--support-room-viewport-height", viewport.height + "px");
+      else page.style.removeProperty("--support-room-viewport-height");
+    }
+    syncHeight();
+    viewport.addEventListener("resize", syncHeight);
+    mobile.addEventListener("change", syncHeight);
+    return () => {
+      viewport.removeEventListener("resize", syncHeight);
+      mobile.removeEventListener("change", syncHeight);
+      page.style.removeProperty("--support-room-viewport-height");
+    };
+  }, [mobileView]);
+
+  function showMobileView(view) {
+    setMobileView(view);
+    if (!window.matchMedia("(max-width: 760px)").matches) return;
+    const heading = view === "chat" ? roomTitleRef : inboxHeadingRef;
+    window.requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  }
   const messageListRef = useRef(null);
 
   useEffect(() => {
     if (messageListRef.current) {
       messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
     }
-  }, [messages, isTyping]);
+  }, [messages, isTyping, mobileView]);
 
   useEffect(() => {
     if (!ticket) return;
@@ -320,13 +365,20 @@ export default function ContactUs() {
   }, []);
 
   function selectTicket(historyTicket) {
+    showMobileView("chat");
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      setShowTicketInfo(false);
+      if (historyTicket.ticket_id !== ticket?.ticket_id) setDraft("");
+    }
     setStartingNewConversation(false);
     ticketHydratedRef.current = true;
     setTicket(historyTicket);
     const transcript = historyTicket.transcript || historyTicket.messages || [];
     setMessages(
       transcript.map((message) =>
-        message.id && String(message.id).startsWith("ticket-") ? message : toTicketMessage(message),
+        typeof message.id === "number" || /^(?:ticket|agent|system)-/.test(String(message.id))
+          ? message
+          : toTicketMessage(message),
       ),
     );
     setTicketError("");
@@ -372,6 +424,11 @@ export default function ContactUs() {
   }
 
   function startNewConversation() {
+    showMobileView("chat");
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      setShowTicketInfo(false);
+      setStatusFilter("all");
+    }
     setStartingNewConversation(true);
     ticketHydratedRef.current = false;
     setTicket(null);
@@ -494,13 +551,15 @@ export default function ContactUs() {
   }
 
   const lastSystemIndex = messages.findLastIndex((message) => message.sender === "system");
+  const today = formatTicketDate(new Date());
 
   return (
     <SupportLayout pageTitle="GOLFZON ID | Contact Us" pageClassName="support-contact-room-page">
-      <div className="support-room-layout">
+      <div className="support-room-layout" data-mobile-view={mobileView} ref={layoutRef}>
         <aside aria-label="Daftar percakapan" className="support-inbox-panel">
           <header className="support-inbox-heading">
-            <h1>Inbox</h1>
+            <h1 ref={inboxHeadingRef} tabIndex={-1}>Inbox</h1>
+            <button className="support-mobile-inbox-new" onClick={startNewConversation} type="button">Tiket baru</button>
           </header>
           <nav aria-label="Filter percakapan" className="support-inbox-filters">
             {[
@@ -521,7 +580,7 @@ export default function ContactUs() {
           </nav>
           <div className="support-inbox-history" aria-label="Riwayat tiket">
             {!ticket && startingNewConversation && statusFilter !== "closed" && (
-              <button aria-current="page" className="support-inbox-ticket is-selected" type="button">
+              <button aria-current="page" className="support-inbox-ticket is-selected" onClick={() => showMobileView("chat")} type="button">
                 <span aria-hidden="true" className="support-inbox-avatar">
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
@@ -580,7 +639,7 @@ export default function ContactUs() {
                 (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved"),
             ).length === 0 && <p className="support-inbox-empty">Belum ada tiket di riwayat ini.</p>}
             {!ticket && !startingNewConversation && ticketHistory.length === 0 && (
-              <button className="support-inbox-ticket" onClick={() => setStatusFilter("all")} type="button">
+              <button className="support-inbox-ticket support-inbox-desktop-empty" onClick={() => setStatusFilter("all")} type="button">
                 <span aria-hidden="true" className="support-inbox-avatar">
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
@@ -601,15 +660,31 @@ export default function ContactUs() {
 
         <section aria-label="Room Chat GOLFZON Assist" className="support-room-panel">
           <header className="support-room-header">
-            <div>
-              <h2>General Information general inquiry</h2>
-              <span>{ticket ? `Case ID ${ticket.ticket_code}` : "GOLFZON Assist · Customer Support"}</span>
+            <div className="support-room-heading">
+              <h2 ref={roomTitleRef} tabIndex={-1}>
+                <span className="support-room-desktop-title">General Information general inquiry</span>
+                <span className="support-room-mobile-title">{ticket ? "Customer Service" : "GOLFZON Assist"}</span>
+              </h2>
+              <span>{ticket ? "Case ID " + ticket.ticket_code : "GOLFZON Assist · Customer Support"}</span>
             </div>
+            <button
+              aria-label="Kembali ke riwayat tiket"
+              className="support-room-back"
+              onClick={() => {
+                setShowTicketInfo(false);
+                showMobileView("inbox");
+              }}
+              type="button"
+            >
+              <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+            </button>
+            <span className="support-room-mobile-avatar" aria-hidden="true">G</span>
             <div className="support-room-header-actions">
               <span
                 className={`support-inbox-status${ticket ? ` support-inbox-status--${ticket.status}` : ""}`}
               >
-                {ticket?.status === "resolved" ? "Closed" : ticket ? "Menunggu balasan CS" : "Online"}
+                <span className="support-room-desktop-status">{ticket?.status === "resolved" ? "Closed" : ticket ? "Menunggu balasan CS" : "Online"}</span>
+                <span className="support-room-mobile-status">{ticket?.status === "resolved" ? "Tiket ditutup" : ticket ? "Tiket aktif" : "Asisten virtual"}</span>
               </span>
               {ticket?.status !== "resolved" && ticket && (
                 <button
@@ -633,6 +708,7 @@ export default function ContactUs() {
               )}
               <button
                 aria-label="Informasi percakapan"
+                className="support-room-info-button"
                 aria-expanded={showTicketInfo}
                 onClick={() => setShowTicketInfo((current) => !current)}
                 type="button"
@@ -657,66 +733,76 @@ export default function ContactUs() {
             role="log"
           >
             <p className="support-room-date">TODAY</p>
-            {messages.map((message, index) => (
-              <article
-                className={`support-chat-message support-chat-message--${message.sender}`}
-                key={message.id}
-              >
-                {(message.sender === "assistant" || message.sender === "system") && (
-                  <span className="support-chat-message-avatar">G</span>
-                )}
-                <div className="support-chat-bubble-wrap">
-                  {message.sender === "assistant" && (
-                    <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>
+            {messages.map((message, index) => {
+              const date = getMessageDate(message);
+              const day = date && formatTicketDate(date);
+              const previousDate = getMessageDate(messages[index - 1]);
+              return (
+                <Fragment key={message.id}>
+                  {day && (!previousDate || day !== formatTicketDate(previousDate)) && (
+                    <p className="support-room-date support-room-mobile-date">{day === today ? "Hari ini" : day}</p>
                   )}
-                  {message.sender === "system" && (
-                    <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>
-                  )}
-                  <div className="support-chat-bubble">
-                    {message.relatedQuestion && (
-                      <strong className="support-chat-related">{message.relatedQuestion}</strong>
+                  <article
+                    className={`support-chat-message support-chat-message--${message.sender}`}
+                  >
+                    {(message.sender === "assistant" || message.sender === "system") && (
+                      <span className="support-chat-message-avatar">G</span>
                     )}
-                    <p>{message.text}</p>
-                    {ticket?.status === "resolved" && index === lastSystemIndex && (
-                      <TicketRating onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
-                    )}
-                  </div>
-                  {message.askIfHelpful && (
-                    <div className="support-chat-feedback">
-                      <button onClick={markHelpful} type="button">
-                        <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu
-                      </button>
-                      <button
-                        disabled={Boolean(ticket) || ticketCreating}
-                        onClick={createSupportTicket}
-                        type="button"
-                      >
-                        {ticketCreating
-                          ? "Membuat tiket…"
-                          : ticket
-                            ? `Tiket ${ticket.ticket_code}`
-                            : "Belum terbantu · hubungi CS"}
-                      </button>
+                    <div className="support-chat-bubble-wrap">
+                      {message.sender === "assistant" && (
+                        <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>
+                      )}
+                      {message.sender === "system" && (
+                        <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>
+                      )}
+                      <div className="support-chat-bubble">
+                        {message.relatedQuestion && (
+                          <strong className="support-chat-related">{message.relatedQuestion}</strong>
+                        )}
+                        <p>{message.text}</p>
+                        {date && <time className="support-room-message-time" dateTime={date.toISOString()}>{messageTimeFormatter.format(date)}</time>}
+                        {ticket?.status === "resolved" && index === lastSystemIndex && (
+                          <TicketRating onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
+                        )}
+                      </div>
+                      {message.askIfHelpful && (
+                        <div className="support-chat-feedback">
+                          <button onClick={markHelpful} type="button">
+                            <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu
+                          </button>
+                          <button
+                            disabled={Boolean(ticket) || ticketCreating}
+                            onClick={createSupportTicket}
+                            type="button"
+                          >
+                            {ticketCreating
+                              ? "Membuat tiket…"
+                              : ticket
+                                ? `Tiket ${ticket.ticket_code}`
+                                : "Belum terbantu · hubungi CS"}
+                          </button>
+                        </div>
+                      )}
+                      {message.showHandoff && (
+                        <button
+                          className="support-chat-handoff-link"
+                          disabled={Boolean(ticket) || ticketCreating}
+                          onClick={createSupportTicket}
+                          type="button"
+                        >
+                          {ticketCreating
+                            ? "Membuat tiket…"
+                            : ticket
+                              ? `Tiket ${ticket.ticket_code}`
+                              : "Teruskan percakapan ke CS"}{" "}
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      )}
                     </div>
-                  )}
-                  {message.showHandoff && (
-                    <button
-                      className="support-chat-handoff-link"
-                      disabled={Boolean(ticket) || ticketCreating}
-                      onClick={createSupportTicket}
-                      type="button"
-                    >
-                      {ticketCreating
-                        ? "Membuat tiket…"
-                        : ticket
-                          ? `Tiket ${ticket.ticket_code}`
-                          : "Teruskan percakapan ke CS"}{" "}
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+                  </article>
+                </Fragment>
+              );
+            })}
             {ticket?.status === "resolved" && lastSystemIndex === -1 && (
               <TicketClosedCard
                 key={ticket.ticket_id}
@@ -753,7 +839,7 @@ export default function ContactUs() {
                 <FontAwesomeIcon icon={faPlus} />
               </button>
               <input
-                aria-label="Type your message"
+                aria-label="Tulis pesan"
                 disabled={ticket?.status === "resolved"}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -769,6 +855,9 @@ export default function ContactUs() {
                 }
                 value={draft}
               />
+              <span className="support-room-mobile-placeholder" aria-hidden="true">
+                {ticket?.status === "resolved" ? "Tiket sudah ditutup" : "Tulis pesan…"}
+              </span>
               <button
                 aria-label="Send message"
                 disabled={!draft.trim() || isTyping || ticketCreating || ticket?.status === "resolved"}

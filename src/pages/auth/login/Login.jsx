@@ -32,7 +32,7 @@ function clearPendingLoginOtp() {
   }
 }
 
-function Login({ onClose, onRegister }) {
+function Login({ onClose, onRegister, onForgotPassword }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
@@ -66,7 +66,7 @@ function Login({ onClose, onRegister }) {
     try {
       const result = await login({ email: formData.get("email"), password: formData.get("password") });
       if (result.user) {
-        navigate(location.state?.from || "/", { replace: true });
+        navigate(location.state?.from || "/", { replace: true, state: { authNotice: "login" } });
       } else {
         const email = result.email || formData.get("email").trim().toLowerCase();
         setOtpEmail(email);
@@ -90,7 +90,7 @@ function Login({ onClose, onRegister }) {
     try {
       await verifyLoginOtp(otpEmail, code);
       clearPendingLoginOtp();
-      navigate(location.state?.from || "/", { replace: true });
+      navigate(location.state?.from || "/", { replace: true, state: { authNotice: "login" } });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -126,7 +126,7 @@ function Login({ onClose, onRegister }) {
     setSubmitting(true);
     try {
       await googleLogin(credential);
-      navigate(location.state?.from || "/", { replace: true });
+      navigate(location.state?.from || "/", { replace: true, state: { authNotice: "login" } });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -237,6 +237,11 @@ function Login({ onClose, onRegister }) {
                 </div>
               </div>
 
+              {onForgotPassword && (
+                <button className="auth-reset-link" type="button" onClick={onForgotPassword} disabled={submitting}>
+                  Lupa password?
+                </button>
+              )}
               <button className="login-submit" disabled={submitting} type="submit">
                 {submitting ? "Memproses…" : "Masuk"}
               </button>

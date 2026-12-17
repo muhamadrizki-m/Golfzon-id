@@ -1,6 +1,6 @@
 import PasswordToggle from "../../../components/auth/PasswordToggle.jsx";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/useAuth.js";
 import GoogleSignInButton from "../../../components/auth/GoogleSignInButton";
 import "../../../styles/Login.css";
@@ -22,6 +22,12 @@ export default function Register({ onLogin }) {
   });
   const { register, verifyRegistrationOtp, resendRegistrationOtp, googleRegister } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  function finishRegistration() {
+    onLogin?.();
+    navigate("/login", { replace: true, state: { from: location.state?.from, authNotice: "register" } });
+  }
 
   function goToLogin() {
     if (onLogin) {
@@ -81,10 +87,7 @@ export default function Register({ onLogin }) {
     setSubmitting(true);
     try {
       await verifyRegistrationOtp(otpEmail, code);
-      navigate("/login", {
-        replace: true,
-        state: { message: "Email terverifikasi dan akun berhasil dibuat. Silakan masuk." },
-      });
+      finishRegistration();
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -117,7 +120,7 @@ export default function Register({ onLogin }) {
     try {
       const password = formData.get("password");
       await googleRegister(googleCredential, password);
-      navigate("/login", { replace: true, state: { message: "Akun berhasil dibuat. Silakan masuk." } });
+      finishRegistration();
     } catch (error) {
       setMessage(error.message);
     } finally {

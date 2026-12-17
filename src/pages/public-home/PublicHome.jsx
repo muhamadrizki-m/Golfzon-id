@@ -4,16 +4,14 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBolt,
   faBullseye,
-  faDisplay,
-  faGolfBallTee,
   faHouse,
   faLocationDot,
-  faMountainSun,
   faQuoteRight,
 } from "@fortawesome/free-solid-svg-icons";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 
 import Login from "../auth/login/Login.jsx";
+import ForgotPassword from "../auth/login/ForgotPassword.jsx";
 import Register from "../auth/register/Register.jsx";
 import { useAuth } from "../../auth/useAuth.js";
 import { API_BASE_URL } from "../../config/api.js";
@@ -46,27 +44,22 @@ const technologies = [
   {
     title: "Sensor presisi tinggi",
     text: "TwoVision Sensor dan GDR Sensor menangkap data pukulan dengan presisi untuk menghadirkan pengalaman bermain yang realistis dan membantu pemain mengembangkan teknik serta kontrol bola.",
-    icon: faBullseye,
   },
   {
     title: "Respons tanpa jeda",
     text: "Penerbangan bola tampil di layar tanpa jeda. Umpan balik real-time menghubungkan ayunan fisik pemain dengan permainan virtual.",
-    icon: faBolt,
   },
   {
     title: "Moving swing plate",
     text: "Motion Plate dan Dual Plate menirukan kontur alami berbagai medan. Lima jenis mat merepresentasikan fairway, rough, dan bunker.",
-    icon: faMountainSun,
   },
   {
     title: "Auto tee-up",
     text: "Sistem menyiapkan bola secara otomatis pada swing plate dan mengingat tinggi tee yang sesuai bagi setiap pemain.",
-    icon: faGolfBallTee,
   },
   {
     title: "Software permainan",
     text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior Tee-box, dan mode arcade.",
-    icon: faDisplay,
   },
 ];
 
@@ -218,7 +211,7 @@ export default function PublicHome({ initialAuthMode = null }) {
     document.body.style.overflow = "hidden";
 
     function closeOnEscape(event) {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || document.querySelector(".auth-notice[open]")) return;
       closeAuthPopup();
     }
 
@@ -348,15 +341,12 @@ export default function PublicHome({ initialAuthMode = null }) {
             <h2 id="why-title">Teknologi di balik setiap ayunan</h2>
           </div>
           <ul className="public-home-technology-list" role="list">
-            {technologies.map(({ title, text, icon }) => (
+            {technologies.map(({ title, text }) => (
               <li className="public-home-technology" key={title}>
                 <div className="public-home-technology-card">
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
-                <span className="public-home-technology-icon" aria-hidden="true">
-                  <FontAwesomeIcon icon={icon} />
-                </span>
               </li>
             ))}
           </ul>
@@ -413,7 +403,21 @@ export default function PublicHome({ initialAuthMode = null }) {
           {authMode === "register" ? (
             <Register onLogin={() => setAuthMode("login")} />
           ) : (
-            <Login onClose={closeAuthPopup} onRegister={() => setAuthMode("register")} />
+            authMode === "reset" ? (
+              <ForgotPassword
+                onLogin={() => setAuthMode("login")}
+                onSuccess={() => {
+                  setAuthMode("login");
+                  navigate("/login", { replace: true, state: { from: location.state?.from, authNotice: "reset" } });
+                }}
+              />
+            ) : (
+              <Login
+                onClose={closeAuthPopup}
+                onRegister={() => setAuthMode("register")}
+                onForgotPassword={() => setAuthMode("reset")}
+              />
+            )
           )}
         </div>
       )}
