@@ -32,3 +32,15 @@ test("paid cancellation stays in history with actual amount", () => {
   assert.equal(bookingAmount(cancelled), 0);
   assert.equal(bookingAmount({ ...cancelled, paid_amount_rp: null }), 150000);
 });
+
+test("paid booking stays active until the exclusive end in WIB", () => {
+  const session = { ...booking, duration_hours: 1 };
+  const end = start + 3600000;
+  assert.equal(isUpcoming(session, end - 1), true);
+  assert.equal(bookingStage(session, end - 1), "confirmed");
+  assert.equal(bookingStage(session, end), "no_show");
+  assert.equal(isUpcoming(session, end), false);
+  assert.equal(bookingStage({ ...session, duration_hours: 2 }, end), "confirmed");
+  assert.equal(bookingStage({ ...session, checked_in_at: "start" }, end), "checked_in");
+  assert.equal(bookingStage({ ...session, booking_status: "cancelled" }, end), "cancelled");
+});

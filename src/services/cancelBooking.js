@@ -1,7 +1,16 @@
-export async function cancelBooking(api, orderId) {
+export async function cancelBooking(api, orderId, paymentStatus) {
   if (!window.confirm("Batalkan booking ini? Pembayaran yang sudah berhasil tidak dikembalikan."))
     return null;
-  const { data } = await api.post(`/app/payment/cancel/${encodeURIComponent(orderId)}`);
+  const url = `/app/payment/cancel/${encodeURIComponent(orderId)}`;
+  let data;
+  try {
+    ({ data } = await api.post(url, { accept_paid_without_refund: paymentStatus === "paid" }));
+  } catch (error) {
+    if (error.response?.data?.code !== "PAYMENT_CHANGED") throw error;
+    if (!window.confirm("Pembayaran baru saja berhasil. Batalkan booking tanpa pengembalian dana?"))
+      return null;
+    ({ data } = await api.post(url, { accept_paid_without_refund: true }));
+  }
   window.dispatchEvent(new Event("golfzon:notifications-updated"));
   return data;
 }

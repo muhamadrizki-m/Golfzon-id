@@ -66,7 +66,7 @@ function MyBookingRow({ booking, now, reload }) {
     setBusy(true);
     setMessage("");
     try {
-      const result = await cancelBooking(bookingApi, booking.order_id);
+      const result = await cancelBooking(bookingApi, booking.order_id, paymentStatus);
       if (result) await reload();
     } catch (error) {
       setMessage(error.response?.data?.message || "Booking belum dapat dibatalkan. Coba lagi.");
@@ -75,7 +75,7 @@ function MyBookingRow({ booking, now, reload }) {
     }
   }
   const paymentStatus = String(booking.payment_status || "unpaid").toLowerCase();
-  const bookingStatus = bookingStage(booking);
+  const bookingStatus = bookingStage(booking, now);
   const duration = Number(booking.duration_hours) || 1;
   return (
     <article className="my-booking-item">
@@ -117,7 +117,13 @@ function MyBookingRow({ booking, now, reload }) {
             </span>
           )}
         </div>
-        {paymentStatus === "paid" && bookingStatus === "cancelled" && <small>Tanpa pengembalian dana</small>}
+        {paymentStatus === "paid" && bookingStatus === "cancelled" && (
+          <small>
+            {booking.needs_review
+              ? "Pembayaran perlu diperiksa. Hubungi Help Desk."
+              : "Tanpa pengembalian dana"}
+          </small>
+        )}
         <strong className="my-booking-amount">{formatPrice(bookingAmount(booking))}</strong>
       </div>
       {canCancel(booking, now) && (
@@ -134,7 +140,7 @@ export default function MyBookingPage() {
   const { user, loading: authLoading } = useAuth();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
   const [bookings, setBookings] = useState([]);

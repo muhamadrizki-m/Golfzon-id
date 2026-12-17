@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faHouse, faBolt, faBullseye, faQuoteRight } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "../../config/api.js";
 
@@ -15,71 +17,90 @@ function mapsUrl(outlet) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(outlet.name + " Jakarta");
 }
 
+const icons = [faHouse, faBolt, faBullseye];
+
 async function loadReviews(outlet, signal) {
   try {
     const response = await fetch(API_BASE_URL + "/app/facility/reviews/" + outlet.sourceOutletId, { signal });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const data = await response.json();
-    return data.reviews.map((review, rank) => ({ review, rank, outlet, data }));
+    return { outlet, data };
   } catch {
-    return [];
+    return null;
   }
+}
+
+function selectCards(results) {
+  const places = results.filter(Boolean);
+  const comments = places
+    .flatMap(({ outlet, data }) =>
+      (data.reviews ?? []).map((review, rank) => ({ review, rank, outlet, data })),
+    )
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 3);
+  return comments.length ? comments : places.filter(({ data }) => Number.isFinite(data.rating));
 }
 
 function ReviewCards({ locations }) {
   const [cards, setCards] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all(locations.map((outlet) => loadReviews(outlet, controller.signal))).then((groups) => {
-      if (!controller.signal.aborted)
-        setCards(
-          groups
-            .flat()
-            .sort((a, b) => a.rank - b.rank)
-            .slice(0, 3),
-        );
+    Promise.all(locations.map((outlet) => loadReviews(outlet, controller.signal))).then((results) => {
+      if (!controller.signal.aborted) setCards(selectCards(results));
     });
     return () => controller.abort();
   }, [locations]);
   if (!cards) return <p role="status">Memuat ulasan…</p>;
   if (!cards.length)
     return (
-      <div className="review-attribution">
-        {" "}
+      <div className="public-home-testimonial-figure">
+        <p role="status">Ulasan belum tersedia. Lihat di Google Maps untuk cabang berikut.</p>
         {locations.map((item) => (
           <ExternalLink key={item.id} href={mapsUrl(item)}>
-            {item.name} di Google Maps ↗
+            {item.name} ↗
           </ExternalLink>
-        ))}{" "}
+        ))}
       </div>
     );
   return (
-    <div className="google-review-grid">
-      {cards.map(({ review, rank, outlet, data }) => (
-        <article key={outlet.id + rank} className="google-review-panel">
-          <div className="review-summary">
-            <strong>{outlet.name}</strong>
-          </div>
-          <figure>
-            <figcaption>
-              <ExternalLink href={review.profile}>{review.author}</ExternalLink>
-              <span>{review.when}</span>
-            </figcaption>
-            <div className="review-stars" aria-label={`${review.rating} dari 5 bintang`}>
-              {"★".repeat(review.rating)}
-              {"☆".repeat(5 - review.rating)}
+    <div className="public-home-testimonial-figure">
+      {cards.map(({ review, outlet, data }, index) => (
+        <article className="public-home-testimonial-card" key={outlet.id + index}>
+          <span className="public-home-testimonial-icon" aria-hidden="true">
+            <FontAwesomeIcon icon={icons[index]} />
+          </span>
+          <div>
+            {review ? (
+              <>
+                <p dir="auto">{review.text}</p>
+                <div className="testimonial-byline">
+                  <ExternalLink href={review.profile}>{review.author}</ExternalLink> · ★ {review.rating}/5{" "}
+                  {review.when && " · " + review.when}
+                </div>
+              </>
+            ) : (
+              <p>
+                <strong>★ {data.rating}/5</strong> · {data.total?.toLocaleString("id-ID")} penilaian
+              </p>
+            )}
+            <div className="testimonial-source">
+              {outlet.name} ·{" "}
+              <ExternalLink href={review?.url || data.url || mapsUrl(outlet)}>Google Maps ↗</ExternalLink>
+              {data.providers?.map(({ name, url }) => (
+                <ExternalLink key={name} href={url}>
+                  {" "}
+                  {name}
+                </ExternalLink>
+              ))}
             </div>
-            <blockquote dir="auto">{review.text}</blockquote>
-            {review.url && <ExternalLink href={review.url}>Lihat ulasan asli ↗</ExternalLink>}
-          </figure>
-          <div className="review-attribution">
-            <ExternalLink href={data?.url || mapsUrl(outlet)}>Buka di Google Maps ↗</ExternalLink>
-            {data?.providers?.map(({ name, url }) => (
-              <ExternalLink key={name} href={url}>
-                {name}
-              </ExternalLink>
-            ))}
           </div>
+          {review && (
+            <FontAwesomeIcon
+              className="public-home-testimonial-quote"
+              icon={faQuoteRight}
+              aria-hidden="true"
+            />
+          )}
         </article>
       ))}
     </div>

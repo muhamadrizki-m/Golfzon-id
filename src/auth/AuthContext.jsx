@@ -103,6 +103,11 @@ export function AuthProvider({ children }) {
       await authApi.logout();
     } finally {
       setUser(null);
+      try {
+        window.sessionStorage.removeItem("golfzon-pending-qris-v1");
+      } catch {
+        /* Storage may be disabled. */
+      }
     }
   }
 

@@ -89,6 +89,8 @@ async function check(browser, width) {
   await page.evaluate((value) => sessionStorage.setItem("golfzon-pending-qris-v1", JSON.stringify(value)), {
     ...booking,
     booking_status: "confirmed",
+    ownerId: "test",
+    expires_at_client: Date.now() + 1800000,
     qr_image: "test",
     amount: 150000,
     booking: { date: "2035-01-01", duration: 1, slot: "10:00", room: "GDR", venue: "Wijaya" },

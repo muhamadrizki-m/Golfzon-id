@@ -950,6 +950,45 @@ body.booking-body select {
   background: #fff;
 }
 
+.qris-url {
+  width: min(100%, 360px);
+  margin-top: 14px;
+  color: var(--booking-ink);
+  font-size: 14px;
+}
+.qris-url textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--booking-line);
+  border-radius: 8px;
+  background: #f6f8f8;
+  color: inherit;
+  overflow-wrap: anywhere;
+  font: 13px/1.4 monospace;
+  resize: vertical;
+}
+.qris-url button {
+  border: 0;
+  border-radius: 8px;
+  background: #184c3a;
+  color: white;
+  font: inherit;
+  padding: 10px 16px;
+  margin-right: 16px;
+  cursor: pointer;
+}
+.qris-url a {
+  color: inherit;
+  text-decoration: underline;
+}
+.qris-url small {
+  display: block;
+  margin-top: 6px;
+}
+
 .qris-payment-amount {
   margin-top: 20px;
   color: var(--booking-ink);
@@ -1443,4 +1482,30 @@ body.booking-body select {
   .booking-availability-content {
     padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)) !important;
   }
+}
+
+.booking-hours-note {
+  margin-left: 6px;
+  color: #8a93a3;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Duration: the field holds only the number; the unit sits inside it on the right. */
+.booking-duration-input {
+  position: relative;
+  display: block;
+}
+.booking-duration-input input {
+  width: 100%;
+  padding-right: 64px;
+}
+.booking-duration-unit {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: #8a93a3;
+  font-size: 14px;
+  pointer-events: none;
 }

@@ -6,7 +6,7 @@ import { useAuth } from "../../auth/useAuth.js";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
 import { API_BASE_URL } from "../../config/api.js";
 import { ASSET_BASE_URL, assetUrl } from "../../config/assets.js";
-import { BOOKING_TIME_SLOTS } from "../../utils/bookingTimes.js";
+import { BOOKING_TIME_SLOTS, endsBeforeClosing, OPERATING_HOURS_TEXT } from "../../utils/bookingTimes.js";
 import "../../styles/Login.css";
 import "../../styles/Booking.css";
 
@@ -93,6 +93,42 @@ function getPaymentError(error, fallback) {
   return error.message || fallback;
 }
 
+function QrisUrl({ url }) {
+  const input = useRef(null);
+  const [message, setMessage] = useState("");
+  if (!/^https:\/\/(?:api(?:\.sandbox)?|merchants-app(?:\.sbx)?)\.midtrans\.com\//i.test(url)) return null;
+
+  async function copyUrl() {
+    input.current.select();
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage("URL tersalin");
+    } catch {
+      setMessage("Salin manual URL yang dipilih");
+    }
+  }
+
+  return (
+    <div className="qris-url">
+      <textarea
+        ref={input}
+        aria-label="URL QRIS"
+        readOnly
+        rows={3}
+        value={url}
+        onFocus={(event) => event.target.select()}
+      />
+      <button type="button" onClick={copyUrl}>
+        Salin URL
+      </button>
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        Buka QR ↗
+      </a>
+      {message && <small role="status">{message}</small>}
+    </div>
+  );
+}
+
 function QrisPaymentPage({ payment, onReturn }) {
   const [paymentStatus, setPaymentStatus] = useState((payment.payment_status || "UNPAID").toLowerCase());
   const [bookingStatus, setBookingStatus] = useState((payment.booking_status || "PENDING").toLowerCase());
@@ -105,8 +141,10 @@ function QrisPaymentPage({ payment, onReturn }) {
   const successModalShown = useRef(false);
   const successModalCloseTimer = useRef(null);
   const [now, setNow] = useState(Date.now());
-  const expiresAt = payment.expiry_time ? Date.parse(payment.expiry_time) : payment.expires_at_client;
+  const expiry = payment.expiry_time?.replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/, "$1T$2+07:00");
+  const expiresAt = expiry ? Date.parse(expiry) : payment.expires_at_client;
   const remainingSeconds = Number.isFinite(expiresAt) ? Math.max(0, Math.floor((expiresAt - now) / 1000)) : 0;
+  const waitingForSettlement = paymentStatus === "unpaid" && remainingSeconds === 0;
   const countdown = `${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}`;
 
   useEffect(() => {
@@ -140,13 +178,15 @@ function QrisPaymentPage({ payment, onReturn }) {
           settled = ["cancelled", "completed", "no_show"].includes(normalizedBookingStatus);
           setPaymentStatus("paid");
           setStatusMessage(
-            normalizedBookingStatus === "cancelled"
-              ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak dikembalikan."
-              : normalizedBookingStatus === "no_show"
-                ? "Pembayaran tercatat dan booking berstatus NO SHOW."
-                : normalizedBookingStatus === "completed"
-                  ? "Check-in sudah tercatat untuk booking ini."
-                  : "Pembayaran berhasil dikonfirmasi Midtrans.",
+            result.needs_review
+              ? "Pembayaran diterima, tetapi reservasi tidak aktif. Hubungi Help Desk."
+              : normalizedBookingStatus === "cancelled"
+                ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak dikembalikan."
+                : normalizedBookingStatus === "no_show"
+                  ? "Pembayaran tercatat dan booking berstatus NO SHOW."
+                  : normalizedBookingStatus === "completed"
+                    ? "Check-in sudah tercatat untuk booking ini."
+                    : "Pembayaran berhasil dikonfirmasi Midtrans.",
           );
           window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
         } else if (normalizedStatus === "EXPIRED") {
@@ -166,6 +206,12 @@ function QrisPaymentPage({ payment, onReturn }) {
           setStatusMessage("UNPAID · Belum dibayar. Status diperiksa otomatis.");
         }
       } catch (error) {
+        if (active && !cancelled.current && [401, 403, 404].includes(error.response?.status)) {
+          settled = true;
+          window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
+          window.location.replace("/booking");
+          return;
+        }
         if (active && !cancelled.current)
           setStatusMessage(getPaymentError(error, "Status pembayaran sedang dicoba kembali."));
       } finally {
@@ -195,7 +241,7 @@ function QrisPaymentPage({ payment, onReturn }) {
   async function handleCancelBooking() {
     setIsCancelling(true);
     try {
-      const result = await cancelBooking(paymentApi, payment.order_id);
+      const result = await cancelBooking(paymentApi, payment.order_id, paymentStatus);
       if (!result) return;
       setPaymentStatus(String(result.payment_status || "UNPAID").toLowerCase());
       setBookingStatus(String(result.booking_status || "CANCELLED").toLowerCase());
@@ -224,7 +270,8 @@ function QrisPaymentPage({ payment, onReturn }) {
               <div aria-hidden="true" className="qris-success-mark">
                 ✓
               </div>
-            ) : paymentStatus === "expired" ||
+            ) : waitingForSettlement ||
+              paymentStatus === "expired" ||
               paymentStatus === "cancelled" ||
               paymentStatus === "failed" ||
               bookingIsCancelled ||
@@ -233,17 +280,20 @@ function QrisPaymentPage({ payment, onReturn }) {
                 !
               </div>
             ) : (
-              <img
-                alt="QRIS untuk pembayaran booking Golfzon"
-                className="qris-code-image"
-                src={payment.qr_image}
-              />
+              <>
+                <img
+                  alt="QRIS untuk pembayaran booking Golfzon"
+                  className="qris-code-image"
+                  src={payment.qr_image}
+                />
+                <QrisUrl key={payment.qr_url} url={payment.qr_url} />
+              </>
             )}
             <strong className="qris-payment-amount">{formatPrice(payment.amount)}</strong>
             <p aria-live="polite" className="qris-status-message" role="status">
-              {statusMessage}
+              {waitingForSettlement ? "Waktu QRIS habis. Menunggu konfirmasi pembayaran." : statusMessage}
             </p>
-            {paymentStatus === "unpaid" && !bookingIsCancelled && (
+            {paymentStatus === "unpaid" && !waitingForSettlement && !bookingIsCancelled && (
               <p className="qris-countdown">
                 Berlaku selama <strong>{countdown}</strong>
               </p>
@@ -422,7 +472,8 @@ function QrisPaymentPage({ payment, onReturn }) {
   );
 }
 function BookingPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const ownerId = user?.user_id ?? user?.id;
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const { paymentUid } = useParams();
@@ -467,9 +518,9 @@ function BookingPage() {
   const [date, setDate] = useState(initialDate);
   const [players, setPlayers] = useState(initialPlayers);
   const [duration, setDuration] = useState(initialDuration);
-  const [durationInput, setDurationInput] = useState(
-    `${initialDuration} ${initialDuration === 1 ? "hour" : "hours"}`,
-  );
+  // The field holds only the number; the unit is a label beside it, so the text never
+  // changes under the cursor when the field gets focus.
+  const [durationInput, setDurationInput] = useState(String(initialDuration));
   const selectedVenue = initialVenue;
   const [facilityOfferings, setFacilityOfferings] = useState([]);
   const selectedRoomImage =
@@ -482,7 +533,12 @@ function BookingPage() {
   const [isPaying, setIsPaying] = useState(false);
   const [savedPayment, setPendingPayment] = useState(() => location.state?.payment ?? readPendingPayment());
   const pendingPayment =
-    savedPayment?.booking && savedPayment.payment_uid === paymentUid ? savedPayment : null;
+    ownerId &&
+    savedPayment?.ownerId === ownerId &&
+    savedPayment.booking &&
+    savedPayment.payment_uid === paymentUid
+      ? savedPayment
+      : null;
   const [selection, setSelection] = useState(null);
   const venueOfferings = facilityOfferings.filter((offering) => {
     const matchesOutlet =
@@ -564,10 +620,12 @@ function BookingPage() {
   }, []);
 
   useEffect(() => {
-    if (location.pathname.startsWith("/booking/payment/") && !pendingPayment) {
+    if (!authLoading && location.pathname.startsWith("/booking/payment/") && !pendingPayment) {
+      if (savedPayment && savedPayment.ownerId !== ownerId)
+        window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
       navigate("/booking", { replace: true });
     }
-  }, [location.pathname, navigate, pendingPayment]);
+  }, [location.pathname, navigate, pendingPayment, authLoading, savedPayment, ownerId]);
 
   function isPast(slot, bookingDate = date) {
     return new Date(`${bookingDate}T${slot}:00+07:00`).getTime() <= Date.now();
@@ -622,6 +680,15 @@ function BookingPage() {
 
   async function selectSlot(room, slot, bookingDate = date) {
     if (!bookingDate || isPast(slot, bookingDate) || !duration) return;
+    if (!endsBeforeClosing(slot, duration)) {
+      availabilityCheckRef.current += 1;
+      setSelection(null);
+      showMessage(
+        `${OPERATING_HOURS_TEXT} Sesi ${duration} jam mulai ${slot} selesai lewat jam tutup.`,
+        "error",
+      );
+      return;
+    }
     const checkId = ++availabilityCheckRef.current;
     setCheckingSlot(true);
     setMessage(null);
@@ -663,8 +730,12 @@ function BookingPage() {
   }
 
   function focusDurationInput(event) {
-    const editableValue = event.currentTarget.value.replace(/\s*hours?$/i, "").trim();
-    setDurationInput(editableValue);
+    const input = event.currentTarget;
+    // Select the number (after the click has placed the caret), so typing a new
+    // duration replaces it instead of turning "1" + "2" into 12 hours.
+    requestAnimationFrame(() => {
+      if (document.activeElement === input) input.select();
+    });
   }
 
   function formatDurationInput() {
@@ -672,7 +743,7 @@ function BookingPage() {
       setDurationInput("");
       return;
     }
-    setDurationInput(`${duration} ${duration === 1 ? "hour" : "hours"}`);
+    setDurationInput(String(duration));
     if (selection && selection.duration !== duration) {
       void selectSlot(selection.room, selection.slot, selection.date);
     }
@@ -692,7 +763,7 @@ function BookingPage() {
     setDate(event.target.value);
     setSelection(null);
     setDuration(1);
-    setDurationInput("1 hour");
+    setDurationInput("1");
     setMessage(null);
   }
 
@@ -725,6 +796,17 @@ function BookingPage() {
       return;
     }
 
+    if (!ownerId) {
+      showMessage("Masuk kembali untuk melakukan booking.", "error");
+      return;
+    }
+    if (
+      !/^\+?[()\d -]{8,20}$/.test(customerPhone.trim()) ||
+      !/^\d{8,15}$/.test(customerPhone.replace(/\D/g, ""))
+    ) {
+      showMessage("Masukkan nomor WhatsApp yang valid.", "error");
+      return;
+    }
     const orderId = `GZ-${Date.now()}`;
     const booking = {
       orderId,
@@ -770,6 +852,7 @@ function BookingPage() {
       const confirmedBooking = { ...booking, amount: finalAmount };
       const payment = {
         ...result,
+        ownerId,
         amount: finalAmount,
         booking: confirmedBooking,
         expires_at_client: Date.now() + 30 * 60 * 1000,
@@ -873,23 +956,26 @@ function BookingPage() {
                   />
                 </label>
                 <div className="booking-field booking-field--time">
-                  <span id="booking-time-label">Start time</span>
+                  <span id="booking-time-label">
+                    Start time <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
+                  </span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.map((slot) => {
                       const past = isPast(slot);
+                      const closed = !past && !endsBeforeClosing(slot, duration || 1);
                       const selected = selection?.slot === slot;
                       return (
                         <button
-                          aria-label={`${slot} WIB${past ? ", passed" : ""}`}
+                          aria-label={`${slot} WIB${past ? ", passed" : closed ? ", ends after closing time" : ""}`}
                           aria-pressed={selected}
                           className={`booking-time-option${selected ? " is-selected" : ""}`}
                           key={slot}
-                          disabled={past || checkingSlot || !activeRoom}
+                          disabled={past || closed || checkingSlot || !activeRoom}
                           onClick={() => selectSlot(activeRoom, slot)}
                           type="button"
                         >
                           <span>{slot}</span>
-                          <small>{past ? "Passed" : "WIB"}</small>
+                          <small>{past ? "Passed" : closed ? "Closed" : "WIB"}</small>
                         </button>
                       );
                     })}
@@ -897,19 +983,25 @@ function BookingPage() {
                 </div>
                 <label className="booking-field">
                   <span>Game Duration</span>
-                  <input
-                    autoComplete="off"
-                    inputMode="numeric"
-                    onBlur={formatDurationInput}
-                    onChange={handleDurationChange}
-                    onFocus={focusDurationInput}
-                    onKeyDown={handleDurationKeyDown}
-                    pattern="(?:[1-9]|1[0-2])(?: hours?)?"
-                    placeholder="Enter hours"
-                    required
-                    type="text"
-                    value={durationInput}
-                  />
+                  <span className="booking-duration-input">
+                    <input
+                      aria-describedby="booking-duration-unit"
+                      autoComplete="off"
+                      inputMode="numeric"
+                      onBlur={formatDurationInput}
+                      onChange={handleDurationChange}
+                      onFocus={focusDurationInput}
+                      onKeyDown={handleDurationKeyDown}
+                      pattern="(?:[1-9]|1[0-2])"
+                      placeholder="Enter hours"
+                      required
+                      type="text"
+                      value={durationInput}
+                    />
+                    <span aria-hidden="true" className="booking-duration-unit" id="booking-duration-unit">
+                      {Number(durationInput) === 1 ? "hour" : "hours"}
+                    </span>
+                  </span>
                 </label>
                 <label className="booking-field">
                   <span>Players</span>
