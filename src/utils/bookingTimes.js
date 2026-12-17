@@ -20,8 +20,10 @@ export const BOOKING_TIME_SLOTS = Array.from(
 
 // True when a session starting at `slot` ("HH:MM") for `durationHours` ends by closing time.
 export function endsBeforeClosing(slot, durationHours) {
+  const hours = Number(durationHours);
+  if (!BOOKING_TIME_SLOTS.includes(slot) || !Number.isInteger(hours) || hours < 1 || hours > 12) return false;
   const [hour, minute] = slot.split(":").map(Number);
-  return hour * 60 + minute + Number(durationHours || 1) * 60 <= CLOSING_MINUTE;
+  return hour * 60 + minute + hours * 60 <= CLOSING_MINUTE;
 }
 
 export const OPERATING_HOURS_TEXT = "Jam operasional 06.00–24.00 WIB.";

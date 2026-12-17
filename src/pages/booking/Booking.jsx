@@ -28,7 +28,6 @@ const VENUES = [
     name: "Golfzon Wijaya",
     location: "Melawai · Kebayoran Baru",
     address: "Grand Wijaya Center Blok H No. 5, Lantai 3, Jl. Wijaya II No. 122, Jakarta Selatan 12160.",
-    hours: "Every day 6:00 AM–11:00 PM",
   },
   {
     id: "ritz-carlton",
@@ -36,7 +35,6 @@ const VENUES = [
     location: "Mega Kuningan · South Jakarta",
     address:
       "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
-    hours: "Every day 6:00 AM–11:00 PM",
   },
 ];
 

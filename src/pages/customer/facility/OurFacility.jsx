@@ -4,6 +4,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/useAuth.js";
 import CustomerDatePicker from "../../../components/customer/date-picker/CustomerDatePicker.jsx";
 import NavbarDashboardCustomer from "../../../components/customer/navbar/NavbarDashboardCustomer.jsx";
+import {
+  OPENING_MINUTE,
+  CLOSING_MINUTE,
+  endsBeforeClosing,
+  OPERATING_HOURS_TEXT,
+} from "../../../utils/bookingTimes.js";
 import { API_BASE_URL } from "../../../config/api.js";
 import { useSiteMedia } from "../../../services/siteMedia.js";
 import "../../../styles/OurFacility.css";
@@ -28,7 +34,10 @@ function normalizeQuickBookingTime(hourValue, minuteValue) {
   const parsedMinute = Number.parseInt(minuteValue, 10);
   const hour = Number.isFinite(parsedHour) ? parsedHour : 9;
   const minute = Number.isFinite(parsedMinute) ? parsedMinute : 0;
-  const totalMinutes = Math.min(16 * 60, Math.max(9 * 60, hour * 60 + Math.round(minute / 15) * 15));
+  const totalMinutes = Math.min(
+    CLOSING_MINUTE - 60,
+    Math.max(OPENING_MINUTE, hour * 60 + Math.round(minute / 15) * 15),
+  );
   return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
 }
 
@@ -40,6 +49,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
   const [playMinute, setPlayMinute] = useState("00");
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [duration, setDuration] = useState("1");
+  const invalidTime = !endsBeforeClosing(normalizeQuickBookingTime(playHour, playMinute), duration);
   const [selectedOfferingId, setSelectedOfferingId] = useState("");
   const timePickerRef = useRef(null);
   const locationOfferings = useMemo(
@@ -55,7 +65,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
 
   function shiftPlayTime(deltaMinutes) {
     const [hour, minute] = normalizeQuickBookingTime(playHour, playMinute).split(":").map(Number);
-    const totalMinutes = Math.min(16 * 60, Math.max(9 * 60, hour * 60 + minute + deltaMinutes));
+    const totalMinutes = hour * 60 + minute + deltaMinutes;
     setNormalizedPlayTime(String(Math.floor(totalMinutes / 60)), String(totalMinutes % 60));
   }
 
@@ -93,6 +103,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
       className="customer-marketplace-search"
       onSubmit={(event) => {
         event.preventDefault();
+        if (invalidTime) return;
         const playTime = normalizeQuickBookingTime(playHour, playMinute);
         setNormalizedPlayTime(playHour, playMinute);
         const query = new URLSearchParams({
@@ -305,13 +316,18 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           ))}
         </select>
       </label>
-      <button className="customer-marketplace-search-submit" type="submit">
+      <button className="customer-marketplace-search-submit" type="submit" disabled={invalidTime}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
           <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <span>Booking</span>
       </button>
+      {invalidTime && (
+        <small role="alert" style={{ gridColumn: "1 / -1" }}>
+          {OPERATING_HOURS_TEXT} Pilih waktu lebih awal atau kurangi durasi.
+        </small>
+      )}
     </form>
   );
 }

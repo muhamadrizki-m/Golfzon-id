@@ -515,26 +515,21 @@ body.public-home-body #root {
   font-size: 16px;
   line-height: 1.6;
 }
-
 .public-home-testimonial-figure {
-  display: grid;
   min-width: 0;
+  margin: 0;
+}
+.public-home-testimonial-figure blockquote {
+  display: grid;
   gap: 16px;
-  overflow-wrap: anywhere;
+  margin: 0;
 }
-.public-home-testimonial-figure a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-.testimonial-byline,
-.testimonial-source {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.5;
+.public-home-testimonial-figure figcaption {
+  margin-top: 16px;
   color: #d2d5c2;
-}
-.public-home-testimonial-card p {
-  white-space: pre-line;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: right;
 }
 .public-home-testimonial-card {
   --testimonial-offset: clamp(24px, 5vw, 76px);
@@ -725,7 +720,9 @@ body.public-home-body #root {
     gap: 24px;
     padding: 36px 16px;
   }
-
+  .public-home-testimonial-card {
+    --testimonial-offset: 12px;
+  }
   .public-home-footer {
     margin-top: 48px;
     padding-bottom: 20px;
@@ -746,11 +743,5 @@ body.public-home-body #root {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .public-home-testimonial-card {
-    --testimonial-offset: 12px;
   }
 }

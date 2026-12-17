@@ -7,10 +7,10 @@
     "test": "node --test",
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint src test qa vite.config.js",
+    "lint": "eslint src test vite.config.js",
     "preview": "vite preview",
-    "format": "prettier --write src test qa vite.config.js",
-    "format:check": "prettier --check src test qa vite.config.js"
+    "format": "prettier --write src test vite.config.js",
+    "format:check": "prettier --check src test vite.config.js"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",

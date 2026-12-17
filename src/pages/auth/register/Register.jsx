@@ -1,5 +1,5 @@
 import PasswordToggle from "../../../components/auth/PasswordToggle.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/useAuth.js";
 import GoogleSignInButton from "../../../components/auth/GoogleSignInButton";
@@ -13,6 +13,21 @@ export default function Register({ onLogin }) {
   const [passwordStepOpen, setPasswordStepOpen] = useState(false);
   const [otpStepOpen, setOtpStepOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
+  const [retryAt, setRetryAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  function blockResend(seconds) {
+    setRetryAt(Date.now() + seconds * 1000);
+    setRemaining(seconds);
+  }
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (seconds === 0) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
   const [googleCredential, setGoogleCredential] = useState("");
   const [registrationDraft, setRegistrationDraft] = useState({
     name: "",
@@ -66,6 +81,7 @@ export default function Register({ onLogin }) {
         email,
         password: draft.password,
       });
+      blockResend(60);
       setOtpEmail(email);
       setOtpStepOpen(true);
       setMessage("");
@@ -96,12 +112,16 @@ export default function Register({ onLogin }) {
   }
 
   async function handleResendOtp() {
+    if (submitting || remaining > 0) return;
     setMessage("");
     setSubmitting(true);
     try {
       const result = await resendRegistrationOtp(otpEmail);
+      blockResend(60);
       setMessage(result.message);
     } catch (error) {
+      const retry = error.cause?.response?.data?.retry_after_seconds;
+      if (Number.isInteger(retry) && retry > 0) blockResend(retry);
       setMessage(error.message);
     } finally {
       setSubmitting(false);
@@ -150,7 +170,8 @@ export default function Register({ onLogin }) {
         {otpStepOpen ? (
           <>
             <p className="register-step-intro">
-              Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.
+              Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Gunakan kode terbaru dalam 5 menit.
+              Jika belum masuk, periksa folder Spam.
             </p>
             <div className="register-email-correction">
               <span>Bukan email Anda?</span>
@@ -186,11 +207,11 @@ export default function Register({ onLogin }) {
               </button>
               <button
                 className="register-resend-otp"
-                disabled={submitting}
+                disabled={submitting || remaining > 0}
                 onClick={handleResendOtp}
                 type="button"
               >
-                Kirim ulang kode
+                {remaining > 0 ? `Kirim ulang dalam ${remaining} detik` : "Kirim ulang kode"}
               </button>
             </form>
           </>

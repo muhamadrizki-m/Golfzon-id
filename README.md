@@ -46,5 +46,3 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Pemeriksaan kode lokal
 
 Gunakan `npm run lint`, `npm run format:check` dan `npm test` untuk memeriksa kode. Jalankan `npm run format` untuk menerapkan Prettier.
-
-Setelah `npm run build`, gunakan `node qa/customer.cjs dist` dengan Chrome dan playwright-core. Tes ini menggunakan respons simulasi untuk pembatalan, histori, perpindahan halaman dan perubahan durasi tanpa mengirim transaksi.

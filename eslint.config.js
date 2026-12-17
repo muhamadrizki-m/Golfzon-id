@@ -3,7 +3,6 @@ import globals from "globals";
 import hooks from "eslint-plugin-react-hooks";
 import refresh from "eslint-plugin-react-refresh";
 export default [
- {files:["qa/**"],languageOptions:{globals:globals.browser}},
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],
