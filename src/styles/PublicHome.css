@@ -495,90 +495,95 @@ body.public-home-body #root {
 .public-home-testimonial {
   display: grid;
   width: min(1320px, calc(100% - clamp(32px, 8vw, 144px)));
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 6vw, 96px);
+  gap: clamp(24px, 3vw, 44px);
   margin: 0 auto;
-  padding: clamp(48px, 8vw, 112px) clamp(24px, 6vw, 96px);
+  padding: clamp(48px, 8vw, 112px) clamp(24px, 3vw, 44px);
   border: 1px solid rgb(210 213 194 / 17%);
   border-radius: 18px;
   background: #223238;
 }
 .public-home main .public-home-testimonial-copy h2 {
-  max-width: 11ch;
+  max-width: 100%;
   font-size: clamp(38px, 5vw, 64px);
 }
 .public-home-testimonial-copy p {
-  max-width: 32ch;
+  max-width: 100%;
   margin: 20px 0 0;
   color: var(--muted);
   font-size: 16px;
   line-height: 1.6;
 }
-.public-home-testimonial-figure {
-  min-width: 0;
-  margin: 0;
-}
-.public-home-testimonial-figure blockquote {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-}
-.public-home-testimonial-figure figcaption {
-  margin-top: 16px;
-  color: #d2d5c2;
-  font-size: 14px;
-  font-weight: 750;
-  text-align: right;
-}
-.public-home-testimonial-card {
-  --testimonial-offset: clamp(24px, 5vw, 76px);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: clamp(10px, 1.4vw, 20px);
-  margin-inline-start: var(--testimonial-offset);
-  padding: clamp(12px, 2vw, 22px);
-  border: 1px solid rgb(210 213 194 / 17%);
-  border-inline-start: 5px solid #d2d5c2;
-  border-radius: 10px;
-  background: var(--paper);
-  box-shadow: 0 10px 22px rgb(4 14 12 / 18%);
-}
-.public-home-testimonial-card:nth-child(even) {
-  margin-inline: 0 var(--testimonial-offset);
-  border-inline-start-color: var(--orange);
-}
-.public-home main .public-home-testimonial-card p {
-  align-self: center;
-  margin: 0;
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.55;
-}
-.public-home-testimonial-icon {
-  display: grid;
-  width: clamp(34px, 4.5vw, 56px);
-  aspect-ratio: 1;
-  place-items: center;
-  align-self: center;
-  border-radius: 50%;
-  background: #d2d5c2;
-  color: #1b4c3b;
-  font-size: clamp(14px, 1.6vw, 20px);
-}
-.public-home-testimonial-quote {
-  color: #d2d5c2;
-  font-size: 16px;
-}
-.public-home-testimonial-card:nth-child(even) .public-home-testimonial-icon {
-  background: #1b4c3b;
-  color: var(--ink);
-}
-.public-home-testimonial-card:nth-child(even) .public-home-testimonial-quote {
-  color: var(--orange);
-}
 
+.google-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+.public-home-testimonial > .review-attribution a {
+  color: var(--ink);
+}
+.review-summary,
+.review-attribution,
+.google-review-panel figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.google-review-panel {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--paper);
+  border-radius: 14px;
+  color: var(--ink);
+  border: 1px solid #405055;
+  overflow-wrap: anywhere;
+}
+.review-summary,
+.google-review-panel figcaption {
+  justify-content: space-between;
+}
+.review-summary {
+  border-bottom: 1px solid #405055;
+  padding-bottom: 16px;
+}
+.google-review-panel figure {
+  margin: 22px 0;
+}
+.google-review-panel blockquote {
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 10px 0 16px;
+  white-space: pre-line;
+}
+.google-review-panel a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.google-review-panel figcaption a {
+  font-size: 17px;
+  font-weight: 700;
+}
+.google-review-panel span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-stars {
+  color: #ffcc65;
+  letter-spacing: 3px;
+  margin-top: 10px;
+}
+.review-attribution {
+  margin-top: 20px;
+}
+.review-attribution a {
+  font-family: Arial, sans-serif;
+  letter-spacing: normal;
+}
 .public-home-footer {
   margin-top: clamp(56px, 7vw, 96px);
   padding: clamp(36px, 5vw, 64px) clamp(24px, 8vw, 140px) 24px;
@@ -720,9 +725,7 @@ body.public-home-body #root {
     gap: 24px;
     padding: 36px 16px;
   }
-  .public-home-testimonial-card {
-    --testimonial-offset: 12px;
-  }
+
   .public-home-footer {
     margin-top: 48px;
     padding-bottom: 20px;

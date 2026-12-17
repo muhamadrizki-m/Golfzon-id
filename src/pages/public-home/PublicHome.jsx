@@ -1,13 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faBolt,
-  faBullseye,
-  faHouse,
-  faLocationDot,
-  faQuoteRight,
-} from "@fortawesome/free-solid-svg-icons";
+import { faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import GoogleReviews from "./GoogleReviews.jsx";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
 
 import Login from "../auth/login/Login.jsx";
@@ -62,24 +57,6 @@ const technologies = [
     text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior Tee-box, dan mode arcade.",
   },
 ];
-
-const testimonial = {
-  author: "Sung Jae-Im",
-  excerpts: [
-    {
-      icon: faHouse,
-      text: "GOLFZON membantu saya menjaga feeling golf meskipun berlatih di rumah.",
-    },
-    {
-      icon: faBolt,
-      text: "Saya bisa terus berlatih tanpa terpengaruh cuaca atau kondisi di luar, dengan umpan balik real-time dari sistem mereka.",
-    },
-    {
-      icon: faBullseye,
-      text: "Meski bermain di dalam ruangan, saya dapat mengayun dengan presisi kapan saja.",
-    },
-  ],
-};
 
 function AwardIcon() {
   return (
@@ -352,30 +329,7 @@ export default function PublicHome({ initialAuthMode = null }) {
           </ul>
         </section>
 
-        <section className="public-home-testimonial" aria-labelledby="testimonial-title">
-          <div className="public-home-testimonial-copy">
-            <h2 id="testimonial-title">What Our Clients Say</h2>
-            <p>Pengalaman berlatih golf di rumah dengan simulator GOLFZON.</p>
-          </div>
-          <figure className="public-home-testimonial-figure">
-            <blockquote>
-              {testimonial.excerpts.map(({ icon, text }) => (
-                <div className="public-home-testimonial-card" key={text}>
-                  <span className="public-home-testimonial-icon" aria-hidden="true">
-                    <FontAwesomeIcon icon={icon} />
-                  </span>
-                  <p>{text}</p>
-                  <FontAwesomeIcon
-                    className="public-home-testimonial-quote"
-                    icon={faQuoteRight}
-                    aria-hidden="true"
-                  />
-                </div>
-              ))}
-            </blockquote>
-            <figcaption>{testimonial.author}</figcaption>
-          </figure>
-        </section>
+        <GoogleReviews locations={jakartaLocations} />
       </main>
       <footer className="public-home-footer">
         <div className="public-home-footer-main">
@@ -402,22 +356,23 @@ export default function PublicHome({ initialAuthMode = null }) {
         >
           {authMode === "register" ? (
             <Register onLogin={() => setAuthMode("login")} />
+          ) : authMode === "reset" ? (
+            <ForgotPassword
+              onLogin={() => setAuthMode("login")}
+              onSuccess={() => {
+                setAuthMode("login");
+                navigate("/login", {
+                  replace: true,
+                  state: { from: location.state?.from, authNotice: "reset" },
+                });
+              }}
+            />
           ) : (
-            authMode === "reset" ? (
-              <ForgotPassword
-                onLogin={() => setAuthMode("login")}
-                onSuccess={() => {
-                  setAuthMode("login");
-                  navigate("/login", { replace: true, state: { from: location.state?.from, authNotice: "reset" } });
-                }}
-              />
-            ) : (
-              <Login
-                onClose={closeAuthPopup}
-                onRegister={() => setAuthMode("register")}
-                onForgotPassword={() => setAuthMode("reset")}
-              />
-            )
+            <Login
+              onClose={closeAuthPopup}
+              onRegister={() => setAuthMode("register")}
+              onForgotPassword={() => setAuthMode("reset")}
+            />
           )}
         </div>
       )}
