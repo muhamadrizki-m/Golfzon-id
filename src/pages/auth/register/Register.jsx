@@ -69,7 +69,7 @@ export default function Register({ onLogin }) {
     };
     setRegistrationDraft(draft);
     if (draft.password !== draft.confirmPassword) {
-      setMessage("Konfirmasi password belum sama.");
+      setMessage("Konfirmasi kata sandi belum sama.");
       return;
     }
     setMessage("");
@@ -132,7 +132,7 @@ export default function Register({ onLogin }) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     if (formData.get("password") !== formData.get("confirm-password")) {
-      setMessage("Konfirmasi password belum sama.");
+      setMessage("Konfirmasi kata sandi belum sama.");
       return;
     }
     setMessage("");
@@ -160,8 +160,8 @@ export default function Register({ onLogin }) {
           {otpStepOpen
             ? "Masukkan kode OTP"
             : passwordStepOpen
-              ? "Buat password"
-              : "Create Your GOLFZON Account"}
+              ? "Buat kata sandi"
+              : "Buat Akun GOLFZON"}
         </h1>
         <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
       </header>
@@ -217,10 +217,10 @@ export default function Register({ onLogin }) {
           </>
         ) : passwordStepOpen ? (
           <>
-            <p className="register-step-intro">Buat password minimal 8 karakter untuk akun Google Anda.</p>
+            <p className="register-step-intro">Buat kata sandi minimal 8 karakter untuk akun Google Anda.</p>
             <form onSubmit={handlePasswordSubmit}>
               <div className="form-field">
-                <label htmlFor="register-password">Password</label>
+                <label htmlFor="register-password">Kata sandi</label>
                 <div className="password-control">
                   <input
                     autoComplete="new-password"
@@ -233,7 +233,7 @@ export default function Register({ onLogin }) {
                     type={showPassword ? "text" : "password"}
                   />
                   <button
-                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                     className="password-toggle"
                     onClick={() => setShowPassword((visible) => !visible)}
                     type="button"
@@ -243,13 +243,13 @@ export default function Register({ onLogin }) {
                 </div>
               </div>
               <div className="form-field">
-                <label htmlFor="confirm-password">Konfirmasi password</label>
+                <label htmlFor="confirm-password">Konfirmasi kata sandi</label>
                 <input
                   autoComplete="new-password"
                   id="confirm-password"
                   minLength="8"
                   name="confirm-password"
-                  placeholder="Ulangi password"
+                  placeholder="Ulangi kata sandi"
                   required
                   type={showPassword ? "text" : "password"}
                 />
@@ -296,7 +296,7 @@ export default function Register({ onLogin }) {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="register-password-manual">Password</label>
+                <label htmlFor="register-password-manual">Kata sandi</label>
                 <div className="password-control">
                   <input
                     autoComplete="new-password"
@@ -315,7 +315,7 @@ export default function Register({ onLogin }) {
                 </div>
               </div>
               <div className="form-field">
-                <label htmlFor="confirm-password-manual">Konfirmasi password</label>
+                <label htmlFor="confirm-password-manual">Konfirmasi kata sandi</label>
                 <input
                   autoComplete="new-password"
                   id="confirm-password-manual"
@@ -324,7 +324,7 @@ export default function Register({ onLogin }) {
                   onChange={(event) =>
                     setRegistrationDraft((draft) => ({ ...draft, confirmPassword: event.target.value }))
                   }
-                  placeholder="Ulangi password"
+                  placeholder="Ulangi kata sandi"
                   required
                   type={showPassword ? "text" : "password"}
                   value={registrationDraft.confirmPassword}

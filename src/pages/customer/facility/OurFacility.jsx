@@ -1,3 +1,4 @@
+import { roomLabel } from "../../../utils/displayLabels.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
@@ -158,7 +159,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         className="customer-search-field customer-search-field--room-type"
         htmlFor="room-type-quick-booking"
       >
-        <span>Tipe room</span>
+        <span>Tipe ruangan</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />
           <path
@@ -176,7 +177,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         >
           {locationOfferings.map((offering) => (
             <option key={offering.offering_uuid} value={offering.offering_uuid}>
-              {offering.room_type_name} | {offering.equipment_type_name}
+              {roomLabel(offering.room_type_name)} | {offering.equipment_type_name}
             </option>
           ))}
         </select>
@@ -321,7 +322,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
           <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
-        <span>Booking</span>
+        <span>Pemesanan</span>
       </button>
       {invalidTime && (
         <small role="alert" style={{ gridColumn: "1 / -1" }}>
@@ -364,7 +365,7 @@ function OurFacilitySection({ offerings, loading, error }) {
   });
 
   return (
-    <section aria-label="Our Facility" className="our-facility-panel" id="our-facility">
+    <section aria-label="Fasilitas" className="our-facility-panel" id="our-facility">
       <div aria-label="Pilih lokasi" className="customer-marketplace-categories">
         {["Wijaya", "Kuningan"].map((item) => (
           <button
@@ -388,7 +389,7 @@ function OurFacilitySection({ offerings, loading, error }) {
           location.rooms.map((room) => {
             return (
               <Link
-                aria-label={`Booking ${room.roomType} ${room.name}, ${room.count} room, ${location.name}`}
+                aria-label={`Pesan ${roomLabel(room.roomType)} ${roomLabel(room.name)}, ${room.count} ruangan, ${location.name}`}
                 className="facility-room-card"
                 key={room.id}
                 role="listitem"
@@ -396,23 +397,23 @@ function OurFacilitySection({ offerings, loading, error }) {
               >
                 <div className="facility-room-image">
                   <img
-                    alt={`${room.name} di ${location.name}`}
+                    alt={`${roomLabel(room.name)} di ${location.name}`}
                     src={room.image}
                     style={{ objectPosition: room.position }}
                   />
                   <span className="facility-room-outlet">{location.name}</span>
                 </div>
                 <div className="facility-room-copy">
-                  <p className="facility-room-kicker">Simulator Indoor</p>
+                  <p className="facility-room-kicker">Simulator dalam ruangan</p>
                   <h3>
-                    {room.roomType} | {room.name}
+                    {roomLabel(room.roomType)} | {roomLabel(room.name)}
                   </h3>
 
                   <p className="facility-room-details">{room.description}</p>
                   <dl className="facility-room-meta">
                     <div>
                       <dt>Kosong saat ini</dt>
-                      <dd>{room.count} room</dd>
+                      <dd>{room.count} ruangan</dd>
                     </div>
                     <div className="facility-room-price">
                       <dt>Harga per jam</dt>
@@ -431,12 +432,12 @@ function OurFacilitySection({ offerings, loading, error }) {
           }),
         )}
       </div>
-      <Link aria-label="Buka FAQ GOLFZON" className="facility-faq-banner" to="/help-desk">
+      <Link aria-label="Buka pertanyaan umum GOLFZON" className="facility-faq-banner" to="/help-desk">
         <div className="facility-faq-banner-copy">
           <h2>Ada yang ingin ditanyakan?</h2>
-          <p>Temukan jawaban seputar fasilitas, booking, dan pembayaran GOLFZON.</p>
+          <p>Temukan jawaban seputar fasilitas, pemesanan, dan pembayaran GOLFZON.</p>
           <strong>
-            Jelajahi FAQ <span aria-hidden="true">→</span>
+            Jelajahi pertanyaan umum <span aria-hidden="true">→</span>
           </strong>
         </div>
         <img alt="" aria-hidden="true" src="/facility-faq-banner.png" />
@@ -456,7 +457,7 @@ export default function OurFacility() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("customer-dashboard-body");
-    document.title = "GOLFZON ID | Our Facility";
+    document.title = "GOLFZON ID | Fasilitas";
     return () => {
       document.body.classList.remove("customer-dashboard-body");
       document.title = previousTitle;
@@ -507,9 +508,9 @@ export default function OurFacility() {
   return (
     <div className={`our-facility-page${showGuestActions ? " our-facility-page--guest" : ""}`}>
       <NavbarDashboardCustomer />
-      <section aria-label="Area simulator indoor GOLFZON" className="customer-dashboard-hero">
+      <section aria-label="Area simulator dalam ruangan GOLFZON" className="customer-dashboard-hero">
         <img
-          alt="Area simulator indoor GOLFZON dengan beberapa bay dan layar golf"
+          alt="Area simulator dalam ruangan GOLFZON dengan beberapa area bermain dan layar golf"
           className="customer-dashboard-hero-image"
           fetchPriority="high"
           height="1350"
@@ -519,10 +520,10 @@ export default function OurFacility() {
         {showGuestActions && (
           <div aria-label="Akses akun" className="our-facility-auth-actions">
             <Link className="our-facility-auth-login" to="/login">
-              Log In
+              Masuk
             </Link>
             <Link className="our-facility-auth-register" to="/register">
-              Register
+              Daftar
             </Link>
           </div>
         )}
@@ -537,7 +538,7 @@ export default function OurFacility() {
       <main className="our-facility-main">
         <div className="our-facility-content">
           <div className="our-facility-search-wrap">
-            <h2 className="quick-booking-heading">Quick Booking</h2>
+            <h2 className="quick-booking-heading">Pesan Cepat</h2>
             <p className="quick-booking-subheading">
               Rencanakan permainan golf berikutnya dalam beberapa langkah mudah.
             </p>

@@ -124,7 +124,7 @@ export default function AccountPage() {
       };
       window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
       setProfile(nextProfile);
-      setPhotoMessage("Foto profil berhasil diperbarui di Supabase.");
+      setPhotoMessage("Foto profil diperbarui.");
       window.dispatchEvent(new Event("storage"));
     } catch {
       setPhotoMessage("Foto tidak dapat diproses. Coba pilih file gambar lain.");
@@ -144,7 +144,7 @@ export default function AccountPage() {
   async function sendAccountChangeOtp(event) {
     event?.preventDefault?.();
     if (accountChangeMode === "password" && newPassword !== confirmNewPassword) {
-      setAccountChangeMessage("Konfirmasi password belum sama.");
+      setAccountChangeMessage("Konfirmasi kata sandi belum sama.");
       return;
     }
     setAccountChangeBusy(true);
@@ -181,7 +181,7 @@ export default function AccountPage() {
       }
       setAccountChangeMode("");
       setSavedMessage(
-        accountChangeMode === "email" ? "Email berhasil diperbarui." : "Password berhasil diperbarui.",
+        accountChangeMode === "email" ? "Email berhasil diperbarui." : "Kata sandi berhasil diperbarui.",
       );
     } catch (error) {
       setAccountChangeMessage(error.message);
@@ -204,7 +204,7 @@ export default function AccountPage() {
       <NavbarDashboardCustomer hideMobileTopBar />
       <main className="account-page-main">
         <div className="account-mobile-header">
-          <strong>My Account</strong>
+          <strong>Akun Saya</strong>
           {mobileProfileOpen && (
             <button
               className="account-mobile-profile-back account-mobile-profile-back--header"
@@ -217,7 +217,7 @@ export default function AccountPage() {
         </div>
         <Link className="account-page-back" to="/dashboard">
           <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
-          Kembali ke Dashboard
+          Kembali ke beranda
         </Link>
         {!mobileProfileOpen && (
           <section aria-label="Ringkasan akun" className="account-mobile-overview">
@@ -246,8 +246,8 @@ export default function AccountPage() {
                 type="button"
               >
                 <span>
-                  <strong>Profile Information</strong>
-                  <small>Manage your personal information</small>
+                  <strong>Informasi Profil</strong>
+                  <small>Kelola data pribadi</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -257,8 +257,8 @@ export default function AccountPage() {
               </button>
               <Link className="account-mobile-link" to="/">
                 <span>
-                  <strong>About Us</strong>
-                  <small>Learn more about GOLFZON</small>
+                  <strong>Tentang Kami</strong>
+                  <small>Kenali GOLFZON</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -268,8 +268,8 @@ export default function AccountPage() {
               </Link>
               <Link className="account-mobile-link" to="/help-desk">
                 <span>
-                  <strong>Help Desk</strong>
-                  <small>Find answers and support</small>
+                  <strong>Pusat Bantuan</strong>
+                  <small>Cari jawaban dan bantuan</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -279,8 +279,8 @@ export default function AccountPage() {
               </Link>
               <Link className="account-mobile-link" to="/contact-us">
                 <span>
-                  <strong>Contact Us</strong>
-                  <small>Get in touch with our team</small>
+                  <strong>Hubungi Kami</strong>
+                  <small>Hubungi tim kami</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -298,7 +298,7 @@ export default function AccountPage() {
               >
                 <span>
                   <strong>Keluar</strong>
-                  <small>Sign out of your account</small>
+                  <small>Keluar dari akun</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -344,7 +344,7 @@ export default function AccountPage() {
                 type="button"
               >
                 <FontAwesomeIcon aria-hidden="true" icon={faCamera} />
-                Change Photo
+                Ganti Foto
               </button>
             </div>
             {photoMessage && (
@@ -353,10 +353,10 @@ export default function AccountPage() {
               </p>
             )}
             <form className="account-info-form" onSubmit={saveProfile}>
-              <h3 className="account-info-subheading">Personal Information</h3>
+              <h3 className="account-info-subheading">Data Pribadi</h3>
               <div className="account-info-fields">
                 <label>
-                  <span>Name</span>
+                  <span>Nama</span>
                   <input
                     autoComplete="name"
                     maxLength="100"
@@ -366,7 +366,7 @@ export default function AccountPage() {
                   />
                 </label>
                 <label>
-                  <span>Email address</span>
+                  <span>Alamat email</span>
                   <input
                     aria-label="Ubah email dengan verifikasi OTP"
                     onClick={() => openAccountChange("email")}
@@ -381,7 +381,7 @@ export default function AccountPage() {
                   />
                 </label>
                 <label>
-                  <span>Phone number</span>
+                  <span>Nomor telepon</span>
                   <input
                     autoComplete="tel"
                     inputMode="tel"
@@ -393,9 +393,9 @@ export default function AccountPage() {
                   />
                 </label>
                 <label className="account-password-field">
-                  <span>Password</span>
+                  <span>Kata sandi</span>
                   <input
-                    aria-label="Ubah password dengan verifikasi OTP"
+                    aria-label="Ubah kata sandi dengan verifikasi OTP"
                     onClick={() => openAccountChange("password")}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -411,7 +411,7 @@ export default function AccountPage() {
               </div>
               <div aria-live="polite" className="account-info-form-footer">
                 <p>{savedMessage || ""}</p>
-                <button type="submit">Save changes</button>
+                <button type="submit">Simpan perubahan</button>
               </div>
             </form>
             <p className="account-page-storage-note">
@@ -447,7 +447,7 @@ export default function AccountPage() {
             <h2 id="account-change-title">Pemberitahuan!</h2>
             <p className="account-change-copy">
               {accountChangeStep === "notice"
-                ? `Untuk mengubah ${accountChangeMode === "email" ? "email" : "password"}, kamu perlu verifikasi OTP. Kode akan dikirim ke email akunmu (${user?.email || form.email}).`
+                ? `Untuk mengubah ${accountChangeMode === "email" ? "email" : "kata sandi"}, masukkan kode OTP dari email Anda (${user?.email || form.email}).`
                 : `Kode OTP sudah dikirim ke email akunmu (${user?.email || form.email}). Masukkan kode untuk melanjutkan perubahan.`}
             </p>
             {accountChangeStep === "notice" ? (
@@ -467,7 +467,7 @@ export default function AccountPage() {
                 ) : (
                   <>
                     <label className="account-change-field">
-                      <span>Password baru</span>
+                      <span>Kata sandi baru</span>
                       <input
                         autoComplete="new-password"
                         minLength="8"
@@ -478,7 +478,7 @@ export default function AccountPage() {
                       />
                     </label>
                     <label className="account-change-field">
-                      <span>Konfirmasi password baru</span>
+                      <span>Konfirmasi kata sandi baru</span>
                       <input
                         autoComplete="new-password"
                         minLength="8"

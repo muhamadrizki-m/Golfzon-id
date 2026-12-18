@@ -1,3 +1,4 @@
+import { paymentStatusLabel, roomLabel } from "../../../utils/displayLabels.js";
 import { bookingStage, isUpcoming, canCancel, bookingAmount } from "../../../utils/customerBookings.js";
 import { cancelBooking } from "../../../services/cancelBooking.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -20,21 +21,13 @@ import "./MyBookingPage.css";
 const API_URL = API_BASE_URL;
 const bookingApi = axios.create({ baseURL: API_URL, timeout: 20000, withCredentials: true });
 
-const paymentLabels = {
-  unpaid: "UNPAID",
-  paid: "PAID",
-  expired: "EXPIRED",
-  cancelled: "CANCELLED",
-  failed: "FAILED",
-};
-
 const bookingLabels = {
   pending: "Menunggu pembayaran",
-  confirmed: "Menunggu check-in",
+  confirmed: "Menunggu lapor hadir",
   cancelled: "Dibatalkan",
   checked_in: "Sedang bermain",
   completed: "Selesai",
-  no_show: "No show",
+  no_show: "Tidak hadir",
 };
 
 function formatDate(value) {
@@ -69,7 +62,7 @@ function MyBookingRow({ booking, now, reload }) {
       const result = await cancelBooking(bookingApi, booking.order_id, paymentStatus);
       if (result) await reload();
     } catch (error) {
-      setMessage(error.response?.data?.message || "Booking belum dapat dibatalkan. Coba lagi.");
+      setMessage(error.response?.data?.message || "Pemesanan belum dapat dibatalkan. Coba lagi.");
     } finally {
       setBusy(false);
     }
@@ -81,11 +74,11 @@ function MyBookingRow({ booking, now, reload }) {
     <article className="my-booking-item">
       <div className="my-booking-item-top">
         <div>
-          <span className="my-booking-room-type">{booking.room_type_name || "GOLFZON Simulator"}</span>
-          <h2>{booking.room_name || "Sesi GOLFZON"}</h2>
+          <span className="my-booking-room-type">{roomLabel(booking.room_type_name) || "Simulator GOLFZON"}</span>
+          <h2>{roomLabel(booking.room_name) || "Sesi GOLFZON"}</h2>
         </div>
         <span className={`my-booking-state is-${bookingStatus}`}>
-          {bookingLabels[bookingStatus] || bookingStatus}
+          {bookingLabels[bookingStatus] || "Status belum tersedia"}
         </span>
       </div>
       <div className="my-booking-details">
@@ -109,18 +102,18 @@ function MyBookingRow({ booking, now, reload }) {
       <div className="my-booking-item-bottom">
         <div>
           <span className={`my-booking-payment is-${paymentStatus}`}>
-            {paymentLabels[paymentStatus] || paymentStatus.toUpperCase()}
+            {paymentStatusLabel(paymentStatus)}
           </span>
           {booking.booking_code && (
             <span className="my-booking-code">
-              Kode booking <strong>{booking.booking_code}</strong>
+              Kode pemesanan <strong>{booking.booking_code}</strong>
             </span>
           )}
         </div>
         {paymentStatus === "paid" && bookingStatus === "cancelled" && (
           <small>
             {booking.needs_review
-              ? "Pembayaran perlu diperiksa. Hubungi Help Desk."
+              ? "Pembayaran perlu diperiksa. Hubungi Pusat Bantuan."
               : "Tanpa pengembalian dana"}
           </small>
         )}
@@ -128,7 +121,7 @@ function MyBookingRow({ booking, now, reload }) {
       </div>
       {canCancel(booking, now) && (
         <button className="booking-cancel-action" type="button" disabled={busy} onClick={cancel}>
-          {busy ? "Membatalkan…" : "Batalkan booking"}
+          {busy ? "Membatalkan…" : "Batalkan pemesanan"}
         </button>
       )}
       {message && <p role="alert">{message}</p>}
@@ -158,7 +151,7 @@ export default function MyBookingPage() {
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
-          "Booking belum dapat dimuat. Pastikan backend berjalan lalu coba lagi.",
+          "Pemesanan belum dapat dimuat. Coba lagi.",
       );
     } finally {
       setIsLoading(false);
@@ -190,7 +183,7 @@ export default function MyBookingPage() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("my-booking-body");
-    document.title = "GOLFZON ID | My Booking";
+    document.title = "GOLFZON ID | Pemesanan Saya";
     return () => {
       document.body.classList.remove("my-booking-body");
       document.title = previousTitle;
@@ -209,16 +202,16 @@ export default function MyBookingPage() {
       <main className="my-booking-main">
         {!authLoading && !user ? (
           <GuestAccessPrompt
-            description="Log in atau register untuk melihat booking dan pesan sesi bermainmu."
+            description="Masuk atau daftar untuk melihat pemesanan dan pesan sesi bermainmu."
             title="Simpan rencana bermainmu!"
           />
         ) : (
           <>
             <Link className="my-booking-back" to="/dashboard">
               <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
-              Kembali ke Dashboard
+              Kembali ke beranda
             </Link>
-            <div aria-label="Filter booking" className="my-booking-filters" role="group">
+            <div aria-label="Filter pemesanan" className="my-booking-filters" role="group">
               {filters.map((item) => (
                 <button
                   aria-pressed={filter === item.id}
@@ -235,7 +228,7 @@ export default function MyBookingPage() {
 
             {isLoading ? (
               <div className="my-booking-message" role="status">
-                Memuat booking...
+                Memuat pemesanan...
               </div>
             ) : error ? (
               <div className="my-booking-message is-error" role="alert">
@@ -263,13 +256,13 @@ export default function MyBookingPage() {
                   className="my-booking-empty-illustration"
                   src="/booking-empty-illustration.png"
                 />
-                <h2>{filter === "history" ? "Belum ada riwayat booking" : "Belum ada booking"}</h2>
+                <h2>{filter === "history" ? "Belum ada riwayat pemesanan" : "Belum ada pemesanan"}</h2>
                 <p>
                   {filter === "history"
-                    ? "Booking yang sudah selesai akan muncul di sini."
-                    : "Pilih room dan jadwal untuk mulai bermain."}
+                    ? "Pemesanan yang sudah selesai akan muncul di sini."
+                    : "Pilih ruangan dan jadwal untuk mulai bermain."}
                 </p>
-                <Link to="/our-facility">Buat Booking</Link>
+                <Link to="/our-facility">Buat Pemesanan</Link>
               </div>
             )}
           </>

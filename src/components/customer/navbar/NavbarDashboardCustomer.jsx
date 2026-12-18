@@ -1,3 +1,4 @@
+import { supportText } from "../../../utils/displayLabels.js";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -26,8 +27,8 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
   const navigate = useNavigate();
   const brandPath = user ? "/dashboard" : "/";
   const items = [
-    { label: "Main", to: "/", end: true },
-    { label: "Our Facility", to: "/our-facility" },
+    { label: "Beranda", to: "/", end: true },
+    { label: "Fasilitas", to: "/our-facility" },
   ];
   const [isScrolled, setIsScrolled] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -179,7 +180,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               }}
               type="button"
             >
-              <span>Support</span>
+              <span>Bantuan</span>
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
                 <path
                   d="m4 6 4 4 4-4"
@@ -191,7 +192,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               </svg>
             </button>
             {supportOpen && (
-              <div aria-label="Support" className="customer-nav-support-menu" role="dialog">
+              <div aria-label="Bantuan" className="customer-nav-support-menu" role="dialog">
                 <Link
                   className="customer-nav-support-option"
                   to="/help-desk"
@@ -206,7 +207,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                       strokeLinecap="round"
                     />
                   </svg>
-                  Help Desk
+                  Pusat Bantuan
                 </Link>
                 <Link
                   className="customer-nav-support-option"
@@ -222,7 +223,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                     />
                     <path d="M8 11h8m-8 3h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                   </svg>
-                  Contact Us
+                  Hubungi Kami
                 </Link>
               </div>
             )}
@@ -282,8 +283,8 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                               onClick={() => setNotificationOpen(false)}
                               to="/notifications"
                             >
-                              <span>{item.title}</span>
-                              <small>{item.message}</small>
+                              <span>{supportText(item.title)}</span>
+                              <small>{supportText(item.message)}</small>
                             </Link>
                           ))}
                         </div>
@@ -388,7 +389,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                             strokeLinecap="round"
                           />
                         </svg>
-                        My Booking
+                        Pemesanan Saya
                       </Link>
                       <button
                         onClick={async () => {
@@ -433,17 +434,17 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               <div className="customer-nav-mobile-menu-group">
                 <span className="customer-nav-mobile-menu-label">Navigasi</span>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/">
-                  Main
+                  Beranda
                 </Link>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/our-facility">
-                  Our Facility
+                  Fasilitas
                 </Link>
-                <span className="customer-nav-mobile-menu-label">Support</span>
+                <span className="customer-nav-mobile-menu-label">Bantuan</span>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/help-desk">
-                  Help Desk
+                  Pusat Bantuan
                 </Link>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/contact-us">
-                  Contact Us
+                  Hubungi Kami
                 </Link>
               </div>
               <div className="customer-nav-mobile-menu-group">
@@ -455,13 +456,13 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                 ) : (
                   <>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/notifications">
-                      Notification
+                      Notifikasi
                     </Link>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/account">
                       Informasi Akun
                     </Link>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/my-booking">
-                      My Booking
+                      Pemesanan Saya
                     </Link>
                     <button
                       onClick={async () => {
@@ -481,7 +482,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
         </div>
       </header>
 
-      <nav aria-label="Navigasi mobile" className="customer-nav-mobile-bottom" ref={mobileBottomRef}>
+      <nav aria-label="Navigasi ponsel" className="customer-nav-mobile-bottom" ref={mobileBottomRef}>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
           to="/our-facility"
@@ -495,7 +496,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               strokeLinejoin="round"
             />
           </svg>
-          <span>Facility</span>
+          <span>Fasilitas</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -510,7 +511,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               strokeLinecap="round"
             />
           </svg>
-          <span>My Booking</span>
+          <span>Pemesanan Saya</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -532,7 +533,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               </span>
             )}
           </span>
-          <span>Notification</span>
+          <span>Notifikasi</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -542,7 +543,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
             <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
             <path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
           </svg>
-          <span>Account</span>
+          <span>Akun</span>
         </NavLink>
       </nav>
     </>

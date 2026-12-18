@@ -1,3 +1,4 @@
+import { supportText } from "../../../utils/displayLabels.js";
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../../../auth/useAuth.js";
@@ -78,7 +79,7 @@ export default function NotificationsPage() {
       <main className="notifications-page-main">
         {!authLoading && !user ? (
           <GuestAccessPrompt
-            description="Log in atau register agar tidak ketinggalan pengingat booking kamu."
+            description="Masuk atau daftar agar tidak ketinggalan pengingat pemesanan kamu."
             title="Jangan lewatkan pengingat penting!"
           />
         ) : loading ? (
@@ -97,7 +98,7 @@ export default function NotificationsPage() {
           <section aria-label="Daftar notifikasi" className="notifications-inbox">
             <div className="notifications-inbox-heading">
               <div>
-                <p>INBOX</p>
+                <p>KOTAK MASUK</p>
                 <h1>Notifikasi</h1>
               </div>
               {unreadCount > 0 && (
@@ -130,13 +131,13 @@ export default function NotificationsPage() {
                   </span>
                   <div className="notification-card-copy">
                     <div className="notification-card-title-row">
-                      <h2>{item.title}</h2>
+                      <h2>{supportText(item.title)}</h2>
                       <time>{formatNotificationDate(item.created_at)}</time>
                     </div>
-                    <p>{item.message}</p>
+                    <p>{supportText(item.message)}</p>
                     {item.booking_code && (
                       <span className="notification-booking-code">
-                        Kode booking: <strong>{item.booking_code}</strong>
+                        Kode pemesanan: <strong>{item.booking_code}</strong>
                       </span>
                     )}
                   </div>
@@ -159,7 +160,7 @@ export default function NotificationsPage() {
               </svg>
             </span>
             <h2>Belum ada notifikasi</h2>
-            <p>Pengingat booking akan muncul di sini, termasuk 10 menit sebelum jadwal bermain.</p>
+            <p>Pengingat pemesanan akan muncul di sini, termasuk 10 menit sebelum jadwal bermain.</p>
           </section>
         )}
       </main>

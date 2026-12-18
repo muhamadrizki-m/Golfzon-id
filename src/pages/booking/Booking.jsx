@@ -1,3 +1,4 @@
+import { paymentStatusLabel, roomLabel } from "../../utils/displayLabels.js";
 import { cancelBooking } from "../../services/cancelBooking.js";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import axios from "axios";
@@ -32,7 +33,7 @@ const VENUES = [
   {
     id: "ritz-carlton",
     name: "Golfzon Ritz-Carlton",
-    location: "Mega Kuningan · South Jakarta",
+    location: "Mega Kuningan · Jakarta Selatan",
     address:
       "The Ritz-Carlton Jakarta, Mega Kuningan, Jl. Dr. Ide Anak Agung Gde Agung No. 1, Kav. E.1.1, Jakarta Selatan 12950.",
   },
@@ -60,13 +61,14 @@ function formatPrice(value) {
 function getBookingStatusLabel(status) {
   const labels = {
     pending: "MENUNGGU PEMBAYARAN",
-    confirmed: "PAID · BELUM CHECK-IN",
-    cancelled: "CANCELLED",
-    completed: "CHECK-IN",
-    no_show: "NO SHOW",
+    confirmed: "LUNAS · BELUM LAPOR HADIR",
+    cancelled: "DIBATALKAN",
+    checked_in: "SEDANG BERMAIN",
+    completed: "SELESAI",
+    no_show: "TIDAK HADIR",
   };
   const normalizedStatus = String(status || "").toLowerCase();
-  return labels[normalizedStatus] || normalizedStatus.toUpperCase();
+  return labels[normalizedStatus] || "STATUS BELUM TERSEDIA";
 }
 
 function readPendingPayment() {
@@ -177,31 +179,31 @@ function QrisPaymentPage({ payment, onReturn }) {
           setPaymentStatus("paid");
           setStatusMessage(
             result.needs_review
-              ? "Pembayaran diterima, tetapi reservasi tidak aktif. Hubungi Help Desk."
+              ? "Pembayaran diterima, tetapi reservasi tidak aktif. Hubungi Pusat Bantuan."
               : normalizedBookingStatus === "cancelled"
-                ? "Booking dibatalkan. Pembayaran yang sudah berhasil tidak dikembalikan."
+                ? "Pemesanan dibatalkan. Pembayaran yang sudah berhasil tidak dikembalikan."
                 : normalizedBookingStatus === "no_show"
-                  ? "Pembayaran tercatat dan booking berstatus NO SHOW."
+                  ? "Pembayaran tercatat dan pemesanan berstatus TIDAK HADIR."
                   : normalizedBookingStatus === "completed"
-                    ? "Check-in sudah tercatat untuk booking ini."
+                    ? "Kehadiran sudah tercatat."
                     : "Pembayaran berhasil dikonfirmasi Midtrans.",
           );
           window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
         } else if (normalizedStatus === "EXPIRED") {
           settled = true;
           setPaymentStatus("expired");
-          setStatusMessage("QRIS kedaluwarsa dan booking dibatalkan.");
+          setStatusMessage("QRIS kedaluwarsa dan pemesanan dibatalkan.");
         } else if (["CANCELLED", "FAILED"].includes(normalizedStatus)) {
           settled = true;
           setPaymentStatus(normalizedStatus.toLowerCase());
           setStatusMessage(normalizedStatus === "CANCELLED" ? "Pembayaran dibatalkan." : "Pembayaran gagal.");
         } else if (normalizedBookingStatus === "cancelled") {
           settled = true;
-          setStatusMessage("Booking dibatalkan sebelum pembayaran selesai.");
+          setStatusMessage("Pemesanan dibatalkan sebelum pembayaran selesai.");
           window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
         } else {
           setPaymentStatus("unpaid");
-          setStatusMessage("UNPAID · Belum dibayar. Status diperiksa otomatis.");
+          setStatusMessage("Belum dibayar. Status diperiksa otomatis.");
         }
       } catch (error) {
         if (active && !cancelled.current && [401, 403, 404].includes(error.response?.status)) {
@@ -243,13 +245,13 @@ function QrisPaymentPage({ payment, onReturn }) {
       if (!result) return;
       setPaymentStatus(String(result.payment_status || "UNPAID").toLowerCase());
       setBookingStatus(String(result.booking_status || "CANCELLED").toLowerCase());
-      setStatusMessage(result.message || "Booking dibatalkan.");
+      setStatusMessage(result.message || "Pemesanan dibatalkan.");
       cancelled.current = true;
       setShowSuccessModal(false);
       setShowCancelledModal(true);
       window.sessionStorage.removeItem(PENDING_PAYMENT_KEY);
     } catch (error) {
-      setStatusMessage(getPaymentError(error, "Booking belum dapat dibatalkan."));
+      setStatusMessage(getPaymentError(error, "Pemesanan belum dapat dibatalkan."));
     } finally {
       setIsCancelling(false);
     }
@@ -263,7 +265,7 @@ function QrisPaymentPage({ payment, onReturn }) {
       <NavbarDashboardCustomer />
       <main className="qris-page">
         <div className="qris-checkout-layout">
-          <section aria-label="QRIS payment" className={`qris-code-card is-${paymentStatus}`}>
+          <section aria-label="Pembayaran QRIS" className={`qris-code-card is-${paymentStatus}`}>
             {paymentStatus === "paid" && !bookingIsCancelled && !bookingIsNoShow ? (
               <div aria-hidden="true" className="qris-success-mark">
                 ✓
@@ -280,7 +282,7 @@ function QrisPaymentPage({ payment, onReturn }) {
             ) : (
               <>
                 <img
-                  alt="QRIS untuk pembayaran booking Golfzon"
+                  alt="QRIS untuk pembayaran pemesanan Golfzon"
                   className="qris-code-image"
                   src={payment.qr_image}
                 />
@@ -300,7 +302,7 @@ function QrisPaymentPage({ payment, onReturn }) {
 
           <aside className="qris-order-card">
             <div className="qris-order-card-heading">
-              <span>RINGKASAN BOOKING</span>
+              <span>RINGKASAN PEMESANAN</span>
               <strong>QRIS</strong>
             </div>
             <dl className="qris-order-details">
@@ -312,35 +314,35 @@ function QrisPaymentPage({ payment, onReturn }) {
                     className={`qris-payment-status is-${paymentStatus}`}
                     role="status"
                   >
-                    {paymentStatus.toUpperCase()}
+                    {paymentStatusLabel(paymentStatus)}
                   </span>
                 </dd>
               </div>
               <div>
-                <dt>Status booking</dt>
+                <dt>Status pemesanan</dt>
                 <dd>
                   <strong>{getBookingStatusLabel(bookingStatus)}</strong>
                 </dd>
               </div>
               {payment.booking_code && (
                 <div>
-                  <dt>Booking Code</dt>
+                  <dt>Kode pemesanan</dt>
                   <dd>
                     <strong>{payment.booking_code}</strong>
                   </dd>
                 </div>
               )}
               <div>
-                <dt>Order ID</dt>
+                <dt>ID pesanan</dt>
                 <dd>{payment.order_id}</dd>
               </div>
               <div>
-                <dt>Venue</dt>
+                <dt>Lokasi</dt>
                 <dd>{payment.booking.venue}</dd>
               </div>
               <div>
-                <dt>Room</dt>
-                <dd>{payment.booking.room}</dd>
+                <dt>Ruangan</dt>
+                <dd>{roomLabel(payment.booking.room) || "Belum tersedia"}</dd>
               </div>
               <div>
                 <dt>Tanggal</dt>
@@ -360,12 +362,12 @@ function QrisPaymentPage({ payment, onReturn }) {
               <strong>{formatPrice(payment.amount)}</strong>
             </div>
             <p className="qris-scan-hint">
-              Buka aplikasi pembayaran, pilih Scan QR, lalu pastikan nama merchant dan nominal cocok sebelum
+              Buka aplikasi pembayaran, pilih Pindai QR, lalu pastikan nama penerima dan nominal cocok sebelum
               membayar.
             </p>
             {(paymentStatus !== "unpaid" || bookingIsCancelled || bookingIsNoShow) && (
               <button className="qris-return-button" onClick={onReturn} type="button">
-                Kembali ke booking
+                Kembali ke pemesanan
               </button>
             )}
             {!["cancelled", "completed", "no_show"].includes(bookingStatus) && (
@@ -375,7 +377,7 @@ function QrisPaymentPage({ payment, onReturn }) {
                 onClick={handleCancelBooking}
                 type="button"
               >
-                {isCancelling ? "Membatalkan…" : "Batalkan booking"}
+                {isCancelling ? "Membatalkan…" : "Batalkan pemesanan"}
               </button>
             )}
           </aside>
@@ -396,7 +398,7 @@ function QrisPaymentPage({ payment, onReturn }) {
           >
             <header className="auth-popup-header auth-popup-header--login qris-success-header">
               <h1 id="qris-success-title">
-                Yay! Pembayaran
+                Pembayaran
                 <br />
                 Berhasil!
               </h1>
@@ -412,16 +414,16 @@ function QrisPaymentPage({ payment, onReturn }) {
                 ✓
               </div>
               <p className="qris-success-message">
-                Booking kamu berhasil dikonfirmasi. Simpan kode booking ini dan tunjukkan kepada kasir saat
-                check-in.
+                Pemesanan kamu berhasil dikonfirmasi. Simpan kode pemesanan ini dan tunjukkan kepada kasir saat
+                lapor hadir.
               </p>
               <div className="qris-success-booking-code">
-                <span>KODE BOOKING</span>
+                <span>KODE PEMESANAN</span>
                 <strong>
                   {payment.booking_code ||
                     payment.booking?.bookingCode ||
                     payment.booking?.booking_code ||
-                    "Lihat di My Booking"}
+                    "Lihat di Pemesanan Saya"}
                 </strong>
               </div>
               <p className="qris-success-total">
@@ -448,7 +450,7 @@ function QrisPaymentPage({ payment, onReturn }) {
             role="dialog"
           >
             <header className="auth-popup-header auth-popup-header--login qris-cancelled-header">
-              <h1 id="qris-cancelled-title">Yah, booking kamu berhasil dibatalkan.</h1>
+              <h1 id="qris-cancelled-title">Pemesanan dibatalkan.</h1>
             </header>
             <div className="auth-popup-content auth-popup-content--login qris-success-content qris-cancelled-content">
               <p>
@@ -572,8 +574,8 @@ function BookingPage() {
   const priceDisplay =
     estimatedTotal === null
       ? pricingLoading
-        ? "Loading price..."
-        : "Price unavailable"
+        ? "Memuat harga…"
+        : "Harga belum tersedia"
       : formatPrice(estimatedTotal);
   const selectedRoomName = roomForDetails?.name || "";
   const selectedRoomType = roomForDetails?.typeLabel || "";
@@ -592,7 +594,7 @@ function BookingPage() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("booking-body");
-    document.title = "Booking | GOLFZON ID";
+    document.title = "Pemesanan | GOLFZON ID";
     return () => {
       document.body.classList.remove("booking-body");
       document.title = previousTitle;
@@ -645,8 +647,8 @@ function BookingPage() {
 
   function openFullRoomDialog(room, slot) {
     setAvailabilityDialog({
-      title: "Room sudah penuh",
-      message: `${room.typeLabel} | ${room.name} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe room lain.`,
+      title: "Ruangan sudah penuh",
+      message: `${roomLabel(room.typeLabel)} | ${roomLabel(room.name)} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe ruangan lain.`,
     });
   }
 
@@ -770,11 +772,11 @@ function BookingPage() {
 
     if (checkingSlot || isPaying) return;
     if (pricingLoading) {
-      showMessage("Harga booking sedang dimuat. Coba lagi sebentar.", "error");
+      showMessage("Harga pemesanan sedang dimuat. Coba lagi sebentar.", "error");
       return;
     }
     if (estimatedTotal === null) {
-      showMessage("Harga untuk pilihan room ini belum tersedia.", "error");
+      showMessage("Harga untuk pilihan ruangan ini belum tersedia.", "error");
       return;
     }
 
@@ -795,7 +797,7 @@ function BookingPage() {
     }
 
     if (!ownerId) {
-      showMessage("Masuk kembali untuk melakukan booking.", "error");
+      showMessage("Masuk kembali untuk melakukan pemesanan.", "error");
       return;
     }
     if (
@@ -895,12 +897,12 @@ function BookingPage() {
           <form className="booking-form-card" id="booking-form" onSubmit={handleBooking}>
             <section aria-labelledby="booking-info-title" className="booking-section">
               <div className="booking-section-title">
-                <h2 id="booking-info-title">Booking Information</h2>
+                <h2 id="booking-info-title">Data Pemesan</h2>
               </div>
               <div className="booking-divider" />
               <div className="booking-fields">
                 <label className="booking-field">
-                  <span>Name</span>
+                  <span>Nama</span>
                   <input
                     autoComplete="name"
                     maxLength="100"
@@ -908,7 +910,7 @@ function BookingPage() {
                       customerNameEdited.current = true;
                       setCustomerName(event.target.value);
                     }}
-                    placeholder="Your name"
+                    placeholder="Nama Anda"
                     required
                     value={customerName}
                   />
@@ -918,14 +920,14 @@ function BookingPage() {
                   <input autoComplete="email" readOnly value={accountEmail} />
                 </label>
                 <label className="booking-field booking-field-wide">
-                  <span>Whatsapp Number</span>
+                  <span>Nomor WhatsApp</span>
                   <input
                     autoComplete="tel"
                     inputMode="tel"
                     maxLength="20"
                     onChange={(event) => setCustomerPhone(event.target.value)}
                     pattern="[0-9\\x2B\\x28\\x29\\x20\\x2D]{8,20}"
-                    placeholder="Enter your active WhatsApp number"
+                    placeholder="Masukkan nomor WhatsApp aktif"
                     required
                     type="tel"
                     value={customerPhone}
@@ -933,19 +935,19 @@ function BookingPage() {
                 </label>
               </div>
               <p className="booking-helper">
-                Your name and email are filled from your profile. You can edit your name before continuing.
+                Nama dan email diambil dari profil. Anda bisa mengubah nama.
               </p>
             </section>
 
             <section aria-labelledby="order-details-title" className="booking-section booking-order-section">
               <div className="booking-section-title">
-                <h2 id="order-details-title">Order Details</h2>
+                <h2 id="order-details-title">Rincian Pemesanan</h2>
               </div>
               <div className="booking-fields booking-order-fields">
                 <label className="booking-field">
-                  <span>Play Date</span>
+                  <span>Tanggal bermain</span>
                   <input
-                    aria-label="Play date"
+                    aria-label="Tanggal bermain"
                     min={today}
                     onChange={handleDateChange}
                     required
@@ -955,7 +957,7 @@ function BookingPage() {
                 </label>
                 <div className="booking-field booking-field--time">
                   <span id="booking-time-label">
-                    Start time <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
+                    Jam mulai <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
                   </span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.map((slot) => {
@@ -964,7 +966,7 @@ function BookingPage() {
                       const selected = selection?.slot === slot;
                       return (
                         <button
-                          aria-label={`${slot} WIB${past ? ", passed" : closed ? ", ends after closing time" : ""}`}
+                          aria-label={`${slot} WIB${past ? ", sudah lewat" : closed ? ", berakhir setelah jam tutup" : ""}`}
                           aria-pressed={selected}
                           className={`booking-time-option${selected ? " is-selected" : ""}`}
                           key={slot}
@@ -980,7 +982,7 @@ function BookingPage() {
                   </div>
                 </div>
                 <label className="booking-field">
-                  <span>Game Duration</span>
+                  <span>Durasi bermain</span>
                   <span className="booking-duration-input">
                     <input
                       aria-describedby="booking-duration-unit"
@@ -991,18 +993,18 @@ function BookingPage() {
                       onFocus={focusDurationInput}
                       onKeyDown={handleDurationKeyDown}
                       pattern="(?:[1-9]|1[0-2])"
-                      placeholder="Enter hours"
+                      placeholder="Masukkan jumlah jam"
                       required
                       type="text"
                       value={durationInput}
                     />
                     <span aria-hidden="true" className="booking-duration-unit" id="booking-duration-unit">
-                      {Number(durationInput) === 1 ? "hour" : "hours"}
+                      jam
                     </span>
                   </span>
                 </label>
                 <label className="booking-field">
-                  <span>Players</span>
+                  <span>Jumlah pemain</span>
                   <select onChange={(event) => setPlayers(Number(event.target.value))} value={players}>
                     {[1, 2, 3, 4, 5, 6].map((count) => (
                       <option key={count} value={count}>
@@ -1057,8 +1059,7 @@ function BookingPage() {
                     <div>
                       <h4>Multi-Sesi &amp; Antrean Reservasi FIFO</h4>
                       <p>
-                        Pelanggan dapat memesan beberapa sesi jam bermain sekaligus (misal 11:00-12:00 &amp;
-                        12:00-13:00) dengan urutan prioritas First-In, First-Out.
+                        Anda bisa memesan beberapa sesi sekaligus. Pemesanan dilayani sesuai urutan masuk.
                       </p>
                     </div>
                   </li>
@@ -1082,10 +1083,9 @@ function BookingPage() {
                       </svg>
                     </span>
                     <div>
-                      <h4>Full Payment QRIS &amp; Timer 30 Menit</h4>
+                      <h4>Bayar Penuh Lewat QRIS</h4>
                       <p>
-                        Wajib pelunasan penuh di awal tanpa DP. Melewati 30 menit, pesanan otomatis gugur
-                        (auto-cancel) dan slot dialihkan ke antrean berikutnya.
+                        Bayar penuh dalam 30 menit. Jika lewat, pesanan otomatis batal dan jadwal dibuka lagi.
                       </p>
                     </div>
                   </li>
@@ -1108,10 +1108,9 @@ function BookingPage() {
                       </svg>
                     </span>
                     <div>
-                      <h4>Kebijakan Dana Hangus (Non-Refundable)</h4>
+                      <h4>Dana Tidak Dikembalikan</h4>
                       <p>
-                        Reservasi yang sudah dilunasi bersifat final dan tidak dapat diuangkan kembali apabila
-                        pemesan batal hadir (no-show).
+                        Dana pemesanan yang sudah lunas tidak dikembalikan jika Anda tidak hadir.
                       </p>
                     </div>
                   </li>
@@ -1129,18 +1128,18 @@ function BookingPage() {
           <aside aria-labelledby="venue-panel-title" className="booking-venue-card">
             <div className="booking-venue-summary">
               <img
-                alt={`${selectedRoomType} ${selectedRoomName}`.trim()}
+                alt={`${roomLabel(selectedRoomType)} ${roomLabel(selectedRoomName)}`.trim()}
                 className="booking-venue-photo"
                 src={selectedRoomImage}
               />
-              <p className="booking-room-kicker">SIMULATOR INDOOR</p>
+              <p className="booking-room-kicker">SIMULATOR DALAM RUANGAN</p>
               <h2 id="venue-panel-title">
-                {selectedRoomType || (pricingLoading ? "Loading room…" : "Room unavailable")}
-                {selectedRoomName ? ` | ${selectedRoomName}` : ""}
+                {roomLabel(selectedRoomType) || (pricingLoading ? "Memuat ruangan…" : "Ruangan tidak tersedia")}
+                {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""}
               </h2>
               <p className="booking-venue-address">{selectedVenue.address}</p>
             </div>
-            <section aria-label="Price details" className="booking-notes">
+            <section aria-label="Rincian harga" className="booking-notes">
               <div className="booking-price-heading">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                   <path
@@ -1151,7 +1150,7 @@ function BookingPage() {
                   />
                   <circle cx="8" cy="9" r="1.5" stroke="currentColor" strokeWidth="1.7" />
                 </svg>
-                <h3>Price details</h3>
+                <h3>Rincian harga</h3>
                 <svg aria-hidden="true" className="booking-price-chevron" viewBox="0 0 24 24" fill="none">
                   <path
                     d="m6 14 6-6 6 6"
@@ -1164,24 +1163,24 @@ function BookingPage() {
               </div>
               <div className="booking-price-lines">
                 <div className="booking-price-row">
-                  <span>Room Price</span>
+                  <span>Harga ruangan</span>
                   <strong>{priceDisplay}</strong>
                 </div>
                 <p className="booking-price-description">
-                  (1x) {selectedRoomType || "Room"}
-                  {selectedRoomName ? ` | ${selectedRoomName}` : ""} ({duration}{" "}
-                  {duration === 1 ? "hour" : "hours"})
+                  (1x) {roomLabel(selectedRoomType) || "Ruangan"}
+                  {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""} ({duration}{" "}
+                  jam)
                 </p>
                 <div className="booking-price-row">
-                  <span>Taxes and Fees</span>
-                  <strong>Calculated at payment</strong>
+                  <span>Pajak dan biaya</span>
+                  <strong>Dihitung saat pembayaran</strong>
                 </div>
               </div>
               <div className="booking-price-total">
                 <div>
                   <strong>Total</strong>
                   <span>
-                    1 room, {duration} {duration === 1 ? "hour" : "hours"}
+                    1 ruangan · {duration} jam
                   </span>
                 </div>
                 <strong>{priceDisplay}</strong>
@@ -1192,11 +1191,10 @@ function BookingPage() {
                 form="booking-form"
                 type="submit"
               >
-                {isPaying ? "Creating QRIS..." : pricingLoading ? "Loading price..." : "Continue to QRIS"}
+                {isPaying ? "Membuat QRIS…" : pricingLoading ? "Memuat harga…" : "Lanjut ke QRIS"}
               </button>
               <p className="booking-price-terms">
-                Payment is made in full by QRIS. The status will update automatically after Midtrans confirms
-                it.
+                Bayar penuh lewat QRIS. Status diperbarui setelah Midtrans mengonfirmasi.
               </p>
             </section>
           </aside>
@@ -1249,7 +1247,7 @@ function BookingPage() {
                 onClick={() => navigate("/our-facility")}
                 type="button"
               >
-                Pilih tipe room lain
+                Pilih tipe ruangan lain
               </button>
             </div>
           </section>

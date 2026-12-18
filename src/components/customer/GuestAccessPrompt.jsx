@@ -15,10 +15,10 @@ export default function GuestAccessPrompt({ description, title }) {
       </div>
       <div className="customer-guest-access-actions">
         <Link className="customer-guest-login" to="/login">
-          Log In
+          Masuk
         </Link>
         <Link className="customer-guest-register" to="/register">
-          Register
+          Daftar
         </Link>
       </div>
       <p className="customer-guest-about-copy">

@@ -1,7 +1,7 @@
 export default function PasswordToggle({ showPassword, setShowPassword }) {
   return (
     <button
-      aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+      aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
       className="password-toggle"
       onClick={() => setShowPassword((visible) => !visible)}
       type="button"

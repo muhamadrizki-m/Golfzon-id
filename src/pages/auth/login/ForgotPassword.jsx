@@ -41,7 +41,7 @@ export default function ForgotPassword({ onLogin, onSuccess }) {
     const values = new FormData(event.currentTarget);
     const password = values.get("password");
     if (password !== values.get("confirm-password")) {
-      setMessage("Konfirmasi password belum sama.");
+      setMessage("Konfirmasi kata sandi belum sama.");
       return;
     }
     pending.current = true;
@@ -61,7 +61,7 @@ export default function ForgotPassword({ onLogin, onSuccess }) {
   return (
     <section className="auth-popup auth-popup--register" role="dialog" aria-modal="true" aria-labelledby="reset-title">
       <header className="auth-popup-header auth-popup-header--register">
-        <h1 id="reset-title">{codeSent ? "Buat password baru" : "Lupa password"}</h1>
+        <h1 id="reset-title">{codeSent ? "Buat kata sandi baru" : "Lupa kata sandi"}</h1>
         <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
       </header>
       <div className="auth-popup-content auth-popup-content--register">
@@ -73,15 +73,15 @@ export default function ForgotPassword({ onLogin, onSuccess }) {
               <input id="reset-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
             </div>
             <div className="form-field">
-              <label htmlFor="reset-password">Password baru</label>
+              <label htmlFor="reset-password">Kata sandi baru</label>
               <input id="reset-password" name="password" type="password" autoComplete="new-password" minLength={8} required />
             </div>
             <div className="form-field">
-              <label htmlFor="reset-confirm-password">Konfirmasi password baru</label>
+              <label htmlFor="reset-confirm-password">Konfirmasi kata sandi baru</label>
               <input id="reset-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} required />
             </div>
             <p role="status" className="form-message">{message}</p>
-            <button className="login-submit" type="submit" disabled={submitting}>Simpan password baru</button>
+            <button className="login-submit" type="submit" disabled={submitting}>Simpan kata sandi baru</button>
             <button className="register-resend-otp" type="button" onClick={sendCode} disabled={submitting || resendDisabled}>Kirim ulang kode</button>
           </form>
         ) : (
@@ -96,7 +96,7 @@ export default function ForgotPassword({ onLogin, onSuccess }) {
           </form>
         )}
         <div className="auth-popup-switch">
-          <button className="auth-reset-link" type="button" onClick={onLogin} disabled={submitting}>Kembali ke Login</button>
+          <button className="auth-reset-link" type="button" onClick={onLogin} disabled={submitting}>Kembali ke halaman masuk</button>
         </div>
       </div>
     </section>

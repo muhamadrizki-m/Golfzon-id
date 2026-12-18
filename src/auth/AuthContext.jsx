@@ -67,7 +67,7 @@ export function AuthProvider({ children }) {
     const result = await authApi.googleLogin(credential);
 
     if (!result.user?.user_id) {
-      throw new Error("Login Google berhasil, tetapi data akun tidak lengkap.");
+      throw new Error("Masuk Google berhasil, tetapi data akun tidak lengkap.");
     }
 
     let session;
@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       await authApi.logout().catch(() => {});
       throw new Error(
-        "Login Google berhasil, tetapi sesi browser tidak dapat diverifikasi. Coba masuk kembali.",
+        "Masuk Google berhasil, tetapi sesi browser tidak dapat diverifikasi. Coba masuk kembali.",
       );
     }
 

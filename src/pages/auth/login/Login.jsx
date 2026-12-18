@@ -148,9 +148,9 @@ function Login({ onClose, onRegister, onForgotPassword }) {
           <h1 id="login-otp-title">Masukkan kode OTP</h1>
         ) : (
           <h1 id="login-title">
-            We've Got the Perfect Swing
+            Temukan Ayunan
             <br />
-            for You!
+            Terbaikmu!
           </h1>
         )}
         <img
@@ -223,13 +223,13 @@ function Login({ onClose, onRegister, onForgotPassword }) {
               </div>
 
               <div className="form-field">
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">Kata sandi</label>
                 <div className="password-control">
                   <input
                     autoComplete="current-password"
                     id="password"
                     name="password"
-                    placeholder="Masukkan password"
+                    placeholder="Masukkan kata sandi"
                     required
                     type={showPassword ? "text" : "password"}
                   />
@@ -239,7 +239,7 @@ function Login({ onClose, onRegister, onForgotPassword }) {
 
               {onForgotPassword && (
                 <button className="auth-reset-link" type="button" onClick={onForgotPassword} disabled={submitting}>
-                  Lupa password?
+                  Lupa kata sandi?
                 </button>
               )}
               <button className="login-submit" disabled={submitting} type="submit">
@@ -250,7 +250,7 @@ function Login({ onClose, onRegister, onForgotPassword }) {
               </div>
               <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} />
               <button className="login-guest" onClick={browseAsGuest} type="button">
-                Browse as a guest
+                Lanjutkan sebagai tamu
               </button>
               <p aria-live="polite" className="form-message" role="status">
                 {message}

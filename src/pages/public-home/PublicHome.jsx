@@ -47,19 +47,19 @@ const technologies = [
   },
   {
     title: "Respons tanpa jeda",
-    text: "Penerbangan bola tampil di layar tanpa jeda. Umpan balik real-time menghubungkan ayunan fisik pemain dengan permainan virtual.",
+    text: "Penerbangan bola tampil di layar tanpa jeda. Umpan balik langsung menghubungkan ayunan fisik pemain dengan permainan virtual.",
   },
   {
-    title: "Moving swing plate",
-    text: "Motion Plate dan Dual Plate menirukan kontur alami berbagai medan. Lima jenis mat merepresentasikan fairway, rough, dan bunker.",
+    title: "Pijakan yang bergerak",
+    text: "Motion Plate dan Dual Plate menirukan kontur alami berbagai medan. Lima jenis alas merepresentasikan jalur utama, rumput tinggi, dan area pasir.",
   },
   {
-    title: "Auto tee-up",
-    text: "Sistem menyiapkan bola secara otomatis pada swing plate dan mengingat tinggi tee yang sesuai bagi setiap pemain.",
+    title: "Bola siap otomatis",
+    text: "Sistem menyiapkan bola secara otomatis pada pijakan dan mengingat tinggi penyangga bola yang sesuai bagi setiap pemain.",
   },
   {
-    title: "Software permainan",
-    text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior Tee-box, dan mode arcade.",
+    title: "Perangkat lunak permainan",
+    text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior penyangga bola-box, dan mode permainan santai.",
   },
 ];
 
@@ -68,11 +68,11 @@ const testimonial = {
   excerpts: [
     {
       icon: faHouse,
-      text: "GOLFZON membantu saya menjaga feeling golf meskipun berlatih di rumah.",
+      text: "GOLFZON membantu saya menjaga keterampilan golf meskipun berlatih di rumah.",
     },
     {
       icon: faBolt,
-      text: "Saya bisa terus berlatih tanpa terpengaruh cuaca atau kondisi di luar, dengan umpan balik real-time dari sistem mereka.",
+      text: "Saya bisa terus berlatih tanpa terpengaruh cuaca atau kondisi di luar, dengan umpan balik langsung dari sistem mereka.",
     },
     {
       icon: faBullseye,
@@ -235,10 +235,10 @@ export default function PublicHome({ initialAuthMode = null }) {
             alt="Pegolf sedang menyelesaikan ayunan di dalam simulator GOLFZON."
           />
           <div className="public-home-hero-inner">
-            <p className="public-home-eyebrow">The ultimate standard in golf simulation</p>
+            <p className="public-home-eyebrow">Simulasi golf kelas dunia</p>
             <h1 id="home-title">
-              GOLFZON GOLF
-              <span>SIMULATOR</span>
+              GOLFZON
+              <span>SIMULATOR GOLF</span>
               INDONESIA
             </h1>
             <p className="public-home-hero-copy">
@@ -258,7 +258,7 @@ export default function PublicHome({ initialAuthMode = null }) {
               <figure className="public-home-profile-photo public-home-profile-photo--main">
                 <img
                   src={siteImage("home.gallery.main")}
-                  alt="Area simulator indoor GOLFZON dengan beberapa bay permainan."
+                  alt="Area simulator dalam ruangan GOLFZON dengan beberapa area bermain permainan."
                   loading="lazy"
                 />
               </figure>
@@ -272,7 +272,7 @@ export default function PublicHome({ initialAuthMode = null }) {
               <figure className="public-home-profile-photo public-home-profile-photo--wide">
                 <img
                   src={siteImage("home.gallery.wide")}
-                  alt="Pemain berlatih di beberapa bay simulator GOLFZON."
+                  alt="Pemain berlatih di beberapa area bermain simulator GOLFZON."
                   loading="lazy"
                 />
               </figure>
@@ -299,7 +299,7 @@ export default function PublicHome({ initialAuthMode = null }) {
                   <AwardIcon />
                   <p>
                     <strong>Golf Digest</strong>
-                    <span>Editors’ Choice, 2017–2021</span>
+                    <span>Pilihan Redaksi, 2017–2021</span>
                   </p>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function PublicHome({ initialAuthMode = null }) {
 
         <section className="public-home-testimonial" aria-labelledby="testimonial-title">
           <div className="public-home-testimonial-copy">
-            <h2 id="testimonial-title">What Our Clients Say</h2>
+            <h2 id="testimonial-title">Kata Pelanggan Kami</h2>
             <p>Pengalaman berlatih golf di rumah dengan simulator GOLFZON.</p>
           </div>
           <figure className="public-home-testimonial-figure">
@@ -390,7 +390,7 @@ export default function PublicHome({ initialAuthMode = null }) {
           </Suspense>
         </div>
         <div className="public-home-footer-bottom">
-          <span>Copyright {new Date().getFullYear()} GOLFZON Indonesia</span>
+          <span>Hak cipta {new Date().getFullYear()} GOLFZON Indonesia</span>
         </div>
       </footer>
       {!authLoading && !user && authMode && (

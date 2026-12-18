@@ -60,13 +60,13 @@ export default function SupportLayout({
       <footer className="support-footer">
         <Link aria-label="GOLFZON Indonesia, halaman utama" className="support-footer-brand" to="/">
           <img alt="GOLFZON" src="/golfzon-logo.svg" />
-          <span>Play Better. Live Better.</span>
+          <span>Bermain Lebih Baik.</span>
         </Link>
         <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
-        <nav aria-label="Tautan support">
-          <Link to="/help-desk">Help Desk</Link>
-          <Link to="/contact-us">Contact Us</Link>
-          <Link to="/our-facility">Our Facility</Link>
+        <nav aria-label="Tautan bantuan">
+          <Link to="/help-desk">Pusat Bantuan</Link>
+          <Link to="/contact-us">Hubungi Kami</Link>
+          <Link to="/our-facility">Fasilitas</Link>
         </nav>
         <small>© {new Date().getFullYear()} GOLFZON Indonesia</small>
       </footer>

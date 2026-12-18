@@ -1,3 +1,4 @@
+import { supportText } from "../../utils/displayLabels.js";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -17,6 +18,7 @@ import { isSupportRealtimeConfigured, subscribeToSupportTicket } from "../../ser
 
 const ACTIVE_TICKET_KEY = "golfzon-support-active-ticket";
 const TICKET_HISTORY_KEY = "golfzon-support-ticket-history";
+const ticketStatusLabels = { open: "Menunggu balasan", in_progress: "Sedang ditangani", resolved: "Ditutup" };
 
 function readStoredTicket() {
   try {
@@ -47,9 +49,9 @@ function mergeTickets(current, additions) {
 }
 
 function formatTicketDate(value) {
-  if (!value) return "Now";
+  if (!value) return "Baru saja";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Now";
+  if (Number.isNaN(date.getTime())) return "Baru saja";
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
     day: "2-digit",
@@ -78,11 +80,11 @@ function toTicketMessage(message) {
     id: isAgent ? `agent-${message.id}` : isSystem ? `system-${message.id}` : `ticket-${message.id}`,
     sender: isAgent ? "assistant" : message.sender,
     sender_name: isAgent
-      ? "Customer Service"
+      ? "Layanan Pelanggan"
       : isSystem
         ? "GOLFZON"
         : message.sender === "assistant"
-          ? "GOLFZON Assist"
+          ? "Asisten GOLFZON"
           : undefined,
     text: message.text,
     created_at: message.created_at,
@@ -108,7 +110,7 @@ function withServerMessages(current, transcript = []) {
 
 const CLOSURE_TEXT = {
   customer: (code) => `Anda telah menutup tiket ${code}.`,
-  agent: (code) => `Tim Customer Service telah menyelesaikan tiket ${code}.`,
+  agent: (code) => `Tim Layanan Pelanggan telah menyelesaikan tiket ${code}.`,
 };
 
 // "Apakah Anda terbantu?" thumbs up / down for a closed ticket. The customer may change their answer.
@@ -196,7 +198,7 @@ export default function ContactUs() {
       {
         id: 1,
         sender: "assistant",
-        text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
+        text: "Halo! Saya Asisten GOLFZON. Tanyakan apa saja tentang akun, fasilitas, pemesanan, atau pembayaran.",
       },
     ];
   });
@@ -309,7 +311,7 @@ export default function ContactUs() {
           /* keep the locally cached conversation visible */
         }
         if (active)
-          setTicketError("Chat tetap tersimpan di perangkat ini, tetapi belum tersambung ke server.");
+          setTicketError("Percakapan tersimpan. Koneksi ke server terputus.");
       }
     };
     const stopRealtime = subscribeToSupportTicket(ticket.ticket_id, syncTicketMessages);
@@ -438,7 +440,7 @@ export default function ContactUs() {
       {
         id: Date.now(),
         sender: "assistant",
-        text: "Halo! Saya GOLFZON Assist. Tanyakan apa saja tentang akun, fasilitas, booking, atau pembayaran.",
+        text: "Halo! Saya Asisten GOLFZON. Tanyakan apa saja tentang akun, fasilitas, pemesanan, atau pembayaran.",
       },
     ]);
   }
@@ -482,7 +484,7 @@ export default function ContactUs() {
         sender: "assistant",
         text:
           error.message ||
-          "Asisten AI sedang tidak tersedia. Anda tetap bisa menghubungkan chat ke Customer Service.",
+          "Asisten AI sedang tidak tersedia. Anda tetap bisa menghubungkan chat ke Layanan Pelanggan.",
         showHandoff: true,
       };
       setMessages((current) => [...current, assistantMessage]);
@@ -533,7 +535,7 @@ export default function ContactUs() {
       const confirmation = {
         id: Date.now(),
         sender: "assistant",
-        text: `Tiket ${createdTicket.ticket_code} sudah dibuat. Tim Customer Service dapat melihat percakapan kita dari awal dan akan menindaklanjutinya. Anda tidak perlu membuat akun.`,
+        text: `Tiket ${createdTicket.ticket_code} sudah dibuat. Tim Layanan Pelanggan dapat melihat percakapan kita dari awal dan akan menindaklanjutinya. Anda tidak perlu membuat akun.`,
       };
       setMessages((current) => [...current, confirmation]);
       supportApi
@@ -554,18 +556,18 @@ export default function ContactUs() {
   const today = formatTicketDate(new Date());
 
   return (
-    <SupportLayout pageTitle="GOLFZON ID | Contact Us" pageClassName="support-contact-room-page">
+    <SupportLayout pageTitle="GOLFZON ID | Hubungi Kami" pageClassName="support-contact-room-page">
       <div className="support-room-layout" data-mobile-view={mobileView} ref={layoutRef}>
         <aside aria-label="Daftar percakapan" className="support-inbox-panel">
           <header className="support-inbox-heading">
-            <h1 ref={inboxHeadingRef} tabIndex={-1}>Inbox</h1>
+            <h1 ref={inboxHeadingRef} tabIndex={-1}>Kotak Masuk</h1>
             <button className="support-mobile-inbox-new" onClick={startNewConversation} type="button">Tiket baru</button>
           </header>
           <nav aria-label="Filter percakapan" className="support-inbox-filters">
             {[
-              { id: "all", label: "All" },
-              { id: "ongoing", label: "Ongoing" },
-              { id: "closed", label: "Closed" },
+              { id: "all", label: "Semua" },
+              { id: "ongoing", label: "Berlangsung" },
+              { id: "closed", label: "Ditutup" },
             ].map((filter) => (
               <button
                 aria-pressed={statusFilter === filter.id}
@@ -585,10 +587,10 @@ export default function ContactUs() {
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
                 <span className="support-inbox-ticket-content">
-                  <span className="support-inbox-case">GOLFZON Assist</span>
+                  <span className="support-inbox-case">Asisten GOLFZON</span>
                   <strong>Percakapan baru</strong>
                   <span className="support-inbox-preview">
-                    Tanyakan sesuatu atau teruskan ke Customer Service.
+                    Tanyakan sesuatu atau teruskan ke Layanan Pelanggan.
                   </span>
                 </span>
               </button>
@@ -614,21 +616,21 @@ export default function ContactUs() {
                     <span className="support-inbox-ticket-meta">
                       <span className={`support-inbox-status support-inbox-status--${item.status || "open"}`}>
                         {item.status === "resolved"
-                          ? "Closed"
+                          ? "Ditutup"
                           : item.status === "in_progress"
-                            ? "Ongoing"
+                            ? "Berlangsung"
                             : "Menunggu balasan CS"}
                       </span>
-                      <span className="support-inbox-case">Case ID {item.ticket_code || "Support"}</span>
+                      <span className="support-inbox-case">ID tiket {item.ticket_code || "Bantuan"}</span>
                       <time>{formatTicketDate(item.updated_at)}</time>
                     </span>
-                    <strong>{item.issue_category || "General Information general inquiry"}</strong>
+                    <strong>{supportText(item.issue_category) || "Pertanyaan umum"}</strong>
                     <span className="support-inbox-preview">
                       {item.latest_message ||
                         item.messages?.at(-1)?.text ||
                         item.transcript?.at(-1)?.text ||
                         item.issue_summary ||
-                        "Percakapan dengan Customer Service"}
+                        "Percakapan dengan Layanan Pelanggan"}
                     </span>
                   </span>
                 </button>
@@ -644,28 +646,28 @@ export default function ContactUs() {
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
                 <span className="support-inbox-ticket-content">
-                  <span className="support-inbox-case">GOLFZON Assist</span>
-                  <strong>General Information general inquiry</strong>
-                  <span className="support-inbox-preview">Mulai percakapan dengan GOLFZON Assist.</span>
+                  <span className="support-inbox-case">Asisten GOLFZON</span>
+                  <strong>Pertanyaan umum</strong>
+                  <span className="support-inbox-preview">Mulai percakapan dengan Asisten GOLFZON.</span>
                 </span>
               </button>
             )}
           </div>
           <Link className="support-inbox-contact-card" to="/help-desk">
-            <strong>Still have questions?</strong>
-            <span>Visit our Help Desk for more answers</span>
+            <strong>Masih ada pertanyaan?</strong>
+            <span>Lihat jawaban di Pusat Bantuan</span>
             <b aria-hidden="true">›</b>
           </Link>
         </aside>
 
-        <section aria-label="Room Chat GOLFZON Assist" className="support-room-panel">
+        <section aria-label="Percakapan Asisten GOLFZON" className="support-room-panel">
           <header className="support-room-header">
             <div className="support-room-heading">
               <h2 ref={roomTitleRef} tabIndex={-1}>
-                <span className="support-room-desktop-title">General Information general inquiry</span>
-                <span className="support-room-mobile-title">{ticket ? "Customer Service" : "GOLFZON Assist"}</span>
+                <span className="support-room-desktop-title">Pertanyaan umum</span>
+                <span className="support-room-mobile-title">{ticket ? "Layanan Pelanggan" : "Asisten GOLFZON"}</span>
               </h2>
-              <span>{ticket ? "Case ID " + ticket.ticket_code : "GOLFZON Assist · Customer Support"}</span>
+              <span>{ticket ? "ID tiket " + ticket.ticket_code : "Asisten GOLFZON · Bantuan Pelanggan"}</span>
             </div>
             <button
               aria-label="Kembali ke riwayat tiket"
@@ -683,7 +685,7 @@ export default function ContactUs() {
               <span
                 className={`support-inbox-status${ticket ? ` support-inbox-status--${ticket.status}` : ""}`}
               >
-                <span className="support-room-desktop-status">{ticket?.status === "resolved" ? "Closed" : ticket ? "Menunggu balasan CS" : "Online"}</span>
+                <span className="support-room-desktop-status">{ticket?.status === "resolved" ? "Ditutup" : ticket ? "Menunggu balasan CS" : "Daring"}</span>
                 <span className="support-room-mobile-status">{ticket?.status === "resolved" ? "Tiket ditutup" : ticket ? "Tiket aktif" : "Asisten virtual"}</span>
               </span>
               {ticket?.status !== "resolved" && ticket && (
@@ -718,9 +720,9 @@ export default function ContactUs() {
             </div>
             {showTicketInfo && (
               <aside className="support-room-info">
-                <strong>Conversation details</strong>
-                <span>{ticket ? `Case ID ${ticket.ticket_code}` : "Chat with GOLFZON Assist"}</span>
-                <span>{ticket ? `Status: ${ticket.status}` : "Asisten virtual · tersedia sekarang"}</span>
+                <strong>Detail percakapan</strong>
+                <span>{ticket ? `ID tiket ${ticket.ticket_code}` : "Percakapan Asisten GOLFZON"}</span>
+                <span>{ticket ? `Status: ${ticketStatusLabels[ticket.status] || "Belum tersedia"}` : "Asisten virtual · tersedia sekarang"}</span>
               </aside>
             )}
           </header>
@@ -732,7 +734,7 @@ export default function ContactUs() {
             ref={messageListRef}
             role="log"
           >
-            <p className="support-room-date">TODAY</p>
+            <p className="support-room-date">HARI INI</p>
             {messages.map((message, index) => {
               const date = getMessageDate(message);
               const day = date && formatTicketDate(date);
@@ -750,7 +752,7 @@ export default function ContactUs() {
                     )}
                     <div className="support-chat-bubble-wrap">
                       {message.sender === "assistant" && (
-                        <span className="support-chat-sender">{message.sender_name || "GOLFZON ASSIST"}</span>
+                        <span className="support-chat-sender">{supportText(message.sender_name) || "Asisten GOLFZON"}</span>
                       )}
                       {message.sender === "system" && (
                         <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>
@@ -816,7 +818,7 @@ export default function ContactUs() {
                 <span />
                 <span />
                 <span />
-                <small>GOLFZON Assist sedang mengetik</small>
+                <small>Asisten GOLFZON sedang mengetik</small>
               </div>
             )}
           </div>
@@ -830,7 +832,7 @@ export default function ContactUs() {
               }}
             >
               <button
-                aria-label="Attachments"
+                aria-label="Lampiran"
                 className="support-room-attach"
                 disabled
                 title="Lampiran belum tersedia"
@@ -851,7 +853,7 @@ export default function ContactUs() {
                 placeholder={
                   ticket?.status === "resolved"
                     ? "Tiket sudah ditutup. Mulai tiket baru untuk melanjutkan."
-                    : "Type your message here..."
+                    : "Tulis pesan…"
                 }
                 value={draft}
               />
@@ -859,7 +861,7 @@ export default function ContactUs() {
                 {ticket?.status === "resolved" ? "Tiket sudah ditutup" : "Tulis pesan…"}
               </span>
               <button
-                aria-label="Send message"
+                aria-label="Kirim pesan"
                 disabled={!draft.trim() || isTyping || ticketCreating || ticket?.status === "resolved"}
                 type="submit"
               >

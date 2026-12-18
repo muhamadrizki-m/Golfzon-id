@@ -1,3 +1,4 @@
+import { supportText } from "../../utils/displayLabels.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -229,9 +230,9 @@ export default function CsDashboard() {
       <main className="cs-dashboard cs-dashboard-login">
         <section className="cs-login-card">
           <img alt="GOLFZON" src="/golfzon-logo.svg" />
-          <p className="cs-eyebrow">CUSTOMER SERVICE</p>
-          <h1>Dashboard CS</h1>
-          <p>Masuk menggunakan token agen Customer Service.</p>
+          <p className="cs-eyebrow">Layanan Pelanggan</p>
+          <h1>Panel Layanan Pelanggan</h1>
+          <p>Masuk menggunakan token agen Layanan Pelanggan.</p>
           <form onSubmit={signIn}>
             <label htmlFor="cs-agent-token">Token agen</label>
             <input
@@ -244,7 +245,7 @@ export default function CsDashboard() {
               value={draftToken}
             />
             <button disabled={busy} type="submit">
-              {busy ? "Memeriksa…" : "Masuk ke dashboard"}
+              {busy ? "Memeriksa…" : "Masuk ke panel"}
             </button>
           </form>
           {error && (
@@ -252,7 +253,7 @@ export default function CsDashboard() {
               {error}
             </p>
           )}
-          <small>Akses ini hanya untuk tim Customer Service.</small>
+          <small>Akses ini hanya untuk tim Layanan Pelanggan.</small>
         </section>
       </main>
     );
@@ -262,9 +263,9 @@ export default function CsDashboard() {
     <main className="cs-dashboard cs-room-chat">
       <section className="cs-inbox-panel">
         <header className="cs-inbox-heading">
-          <h1>Inbox</h1>
+          <h1>Kotak Masuk</h1>
           <button
-            aria-label="Keluar dari dashboard"
+            aria-label="Keluar dari panel"
             className="cs-signout"
             onClick={signOut}
             title="Keluar"
@@ -315,11 +316,11 @@ export default function CsDashboard() {
                   <span className={`cs-status cs-status--${ticket.status}`}>
                     {statusLabels[ticket.status]}
                   </span>
-                  <span className="cs-case-id">Case ID {ticket.ticket_code}</span>
+                  <span className="cs-case-id">ID tiket {ticket.ticket_code}</span>
                   <time>{formatDate(ticket.updated_at)}</time>
                 </span>
                 <strong className="cs-ticket-list-title">
-                  {ticket.issue_category || "General Information"} {ticket.issue_summary}
+                  {supportText(ticket.issue_category) || "Informasi umum"} {ticket.issue_summary}
                 </strong>
                 <span className="cs-ticket-list-summary">
                   {ticket.latest_message || ticket.issue_summary}
@@ -336,7 +337,7 @@ export default function CsDashboard() {
         </div>
         <a className="cs-contact-card" href="/contact-us">
           <strong>Masih ada pertanyaan?</strong>
-          <span>Kunjungi halaman Contact Us</span>
+          <span>Kunjungi halaman Hubungi Kami</span>
           <b aria-hidden="true">›</b>
         </a>
       </section>
@@ -347,10 +348,10 @@ export default function CsDashboard() {
             <header className="cs-room-header">
               <div>
                 <h2>
-                  {selectedTicket.issue_category}{" "}
+                  {supportText(selectedTicket.issue_category)}{" "}
                   {selectedTicket.issue_summary ? `· ${selectedTicket.issue_summary}` : ""}
                 </h2>
-                <span>Case ID {selectedTicket.ticket_code}</span>
+                <span>ID tiket {selectedTicket.ticket_code}</span>
               </div>
               <div className="cs-room-header-actions">
                 <select
@@ -392,7 +393,7 @@ export default function CsDashboard() {
                   >
                     {sender !== "customer" && (
                       <strong>
-                        {message.sender_name || (sender === "agent" ? "Customer Service" : "GOLFZON Assist")}
+                        {supportText(message.sender_name) || (sender === "agent" ? "Layanan Pelanggan" : "Asisten GOLFZON")}
                       </strong>
                     )}
                     <p>{message.text}</p>
@@ -445,7 +446,7 @@ export default function CsDashboard() {
           <div className="cs-no-ticket">
             <span>✦</span>
             <h2>Pilih percakapan</h2>
-            <p>Pilih tiket dari Inbox untuk membaca pesan dan membalas pelanggan.</p>
+            <p>Pilih tiket dari kotak masuk untuk membaca pesan dan membalas pelanggan.</p>
           </div>
         )}
       </section>

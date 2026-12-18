@@ -43,7 +43,7 @@ export default function GoogleSignInButton({ onCredential, onError, text = "sign
           ux_mode: "popup",
         });
       })
-      .catch(() => callbacksRef.current.onError("Google Sign-In gagal dimuat. Periksa koneksi internet."));
+      .catch(() => callbacksRef.current.onError("Masuk dengan Google gagal dimuat. Periksa koneksi internet."));
 
     return () => {
       active = false;
@@ -52,14 +52,14 @@ export default function GoogleSignInButton({ onCredential, onError, text = "sign
 
   function handleGoogleSignIn() {
     if (!window.google?.accounts?.id) {
-      onError("Google Sign-In belum siap. Coba lagi sebentar.");
+      onError("Masuk dengan Google belum siap. Coba lagi sebentar.");
       return;
     }
 
     window.google.accounts.id.prompt((notification) => {
       if (notification.isNotDisplayed()) {
         callbacksRef.current.onError(
-          "Google Sign-In tidak tersedia di browser ini. Coba lagi atau gunakan email dan password.",
+          "Masuk dengan Google tidak tersedia di browser ini. Coba lagi atau gunakan email dan kata sandi.",
         );
       }
     });
@@ -73,7 +73,7 @@ export default function GoogleSignInButton({ onCredential, onError, text = "sign
       onClick={() =>
         GOOGLE_CLIENT_ID
           ? handleGoogleSignIn()
-          : onError("Tambahkan VITE_GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_ID untuk mengaktifkan Google Sign-In.")
+          : onError("Masuk dengan Google belum tersedia. Gunakan email dan kata sandi.")
       }
       type="button"
     >

@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const messages = {
-  login: { title: "Login berhasil", text: "Kamu sudah masuk ke akun GOLFZON ID.", button: "Lanjutkan" },
-  register: { title: "Akun berhasil dibuat", text: "Silakan login dengan akun GOLFZON ID yang baru.", button: "Login" },
-  reset: { title: "Password berhasil diubah", text: "Silakan login dengan password baru.", button: "Login" },
+  login: { title: "Berhasil masuk", text: "Kamu sudah masuk ke akun GOLFZON ID.", button: "Lanjutkan" },
+  register: { title: "Akun berhasil dibuat", text: "Silakan masuk dengan akun GOLFZON ID yang baru.", button: "Masuk" },
+  reset: { title: "Kata sandi berhasil diubah", text: "Silakan masuk dengan kata sandi baru.", button: "Masuk" },
 };
 
 export default function AuthNotice() {
