@@ -72,11 +72,28 @@ export default function SlotRecommendation({ request, onChoose }) {
       {result?.time ? (
         <>
           <span>Jam terdekat yang tersedia</span>
-          <strong>{result.time} WIB</strong>
+          <strong>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            {result.time} WIB
+          </strong>
           <span>
             {dateLabel.format(new Date(bookingDate))} · {duration} jam
           </span>
-          <button className="login-submit" onClick={() => onChoose(result.time)} type="button">
+          <button
+            className="booking-recommendation-choose"
+            onClick={() => onChoose(result.time)}
+            type="button"
+          >
             Pilih jam {result.time}
           </button>
         </>

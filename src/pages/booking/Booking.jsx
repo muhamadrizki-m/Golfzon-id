@@ -586,6 +586,7 @@ function BookingPage() {
   const [message, setMessage] = useState(null);
   const [availabilityDialog, setAvailabilityDialog] = useState(null);
   const [checkingSlot, setCheckingSlot] = useState(false);
+  const dialogRef = useRef(null);
   const availabilityCheckRef = useRef(0);
 
   useEffect(() => {
@@ -665,9 +666,12 @@ function BookingPage() {
 
   useEffect(() => {
     if (!availabilityDialog) return undefined;
+    const dialog = dialogRef.current;
+    dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
     };
   }, [availabilityDialog]);
@@ -1194,46 +1198,42 @@ function BookingPage() {
         </div>
       </div>
       {availabilityDialog && (
-        <div
-          className="auth-popup-backdrop booking-availability-backdrop"
-          onMouseDown={(event) => {
+        <dialog
+          ref={dialogRef}
+          className="booking-availability-dialog"
+          aria-labelledby="booking-availability-title"
+          onCancel={() => setAvailabilityDialog(null)}
+          onClick={(event) => {
             if (event.target === event.currentTarget) setAvailabilityDialog(null);
           }}
         >
-          <section
-            aria-labelledby="booking-availability-title"
-            aria-modal="true"
-            className="auth-popup auth-popup--login booking-availability-dialog"
-            role="dialog"
-          >
-            <header className="auth-popup-header auth-popup-header--login booking-availability-header">
-              <h1 id="booking-availability-title">Jam sudah dipesan</h1>
-              <img
-                alt=""
-                aria-hidden="true"
-                className="booking-availability-art"
-                src="/login-popup-close.png"
-              />
+          <div>
+            <header className="booking-availability-header">
+              <h2 id="booking-availability-title">Jam sudah dipesan</h2>
+              <img className="booking-availability-art" src="/login-popup-close.png" alt="" />
               <button
-                aria-label="Tutup"
-                className="auth-popup-close booking-availability-close"
-                onClick={() => setAvailabilityDialog(null)}
                 type="button"
+                className="booking-availability-close"
+                aria-label="Tutup"
+                onClick={() => setAvailabilityDialog(null)}
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="m6 6 12 12M18 6 6 18"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
                 </svg>
               </button>
             </header>
-            <div className="auth-popup-content auth-popup-content--login booking-availability-content">
+            <div className="booking-availability-content">
               <p>
-                {roomLabel(availabilityDialog.room.typeLabel)} · {roomLabel(availabilityDialog.room.name)}{" "}
-                sudah penuh pukul {availabilityDialog.slot} WIB.
+                {roomLabel(availabilityDialog.room.typeLabel)} · {roomLabel(availabilityDialog.room.name)}
+                <br />
+                Slot <strong>{availabilityDialog.slot} WIB</strong> sudah penuh.
               </p>
               <SlotRecommendation
                 key={JSON.stringify(availabilityDialog)}
@@ -1243,23 +1243,25 @@ function BookingPage() {
                   return selectSlot(availabilityDialog.room, slot, availabilityDialog.bookingDate);
                 }}
               />
-              <button
-                className="booking-availability-other"
-                onClick={() => setAvailabilityDialog(null)}
-                type="button"
-              >
-                Cari waktu lain
-              </button>
-              <button
-                className="booking-availability-other"
-                onClick={() => navigate("/our-facility")}
-                type="button"
-              >
-                Pilih tipe ruangan lain
-              </button>
+              <div className="booking-availability-actions">
+                <button
+                  className="booking-availability-other"
+                  onClick={() => setAvailabilityDialog(null)}
+                  type="button"
+                >
+                  Pilih jam lain
+                </button>
+                <button
+                  className="booking-availability-other"
+                  onClick={() => navigate("/our-facility")}
+                  type="button"
+                >
+                  Ganti ruangan
+                </button>
+              </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </dialog>
       )}
     </div>
   );

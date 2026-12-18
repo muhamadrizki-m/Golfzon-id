@@ -1265,109 +1265,152 @@ body.booking-body select {
   cursor: pointer;
 }
 
-.booking-availability-backdrop {
-  z-index: 1200;
-}
-
-.booking-recommendation {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #edf7f1;
-  color: #15563c;
-  font-size: 14px;
-  line-height: 1.45;
-}
-.booking-recommendation strong {
-  font-size: 22px;
-}
 .booking-availability-dialog {
-  overflow-y: auto;
-  width: min(408px, 100%);
-  height: auto;
-  min-height: 0;
-  max-height: calc(100dvh - 40px);
+  width: min(410px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  color: #19362e;
+  box-shadow: 0 18px 64px #07191340;
+  font:
+    15px/1.45 "DM Sans",
+    Arial,
+    sans-serif;
 }
-
+.booking-availability-dialog::backdrop {
+  background: rgb(5 19 22 / 58%);
+  backdrop-filter: blur(4px);
+}
 .booking-availability-header {
-  height: auto !important;
-  min-height: 110px !important;
-  flex: 0 0 auto !important;
+  position: relative;
+  display: flex;
   align-items: center;
-  padding: 24px 52px 24px 26px !important;
+  min-height: 110px;
+  padding: 18px 0 24px 24px;
+  background: url("/login-popup-banner.png") center / 100% 100% no-repeat;
 }
-
-.booking-availability-header h1 {
-  max-width: 190px;
-  font-size: 22px;
+.booking-availability-header h2 {
+  margin: 0;
+  max-width: 55%;
+  color: #faf9f5;
+  font-size: 21px;
+  line-height: 1.22;
+  letter-spacing: -0.6px;
 }
-
 .booking-availability-art {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  display: block;
-  width: 140px;
-  height: 93px;
+  right: 28px;
+  top: 6px;
+  width: 32%;
+  height: 90px;
   object-fit: contain;
   pointer-events: none;
 }
-
-.booking-availability-header .auth-popup-close {
-  top: 14px;
-  right: 16px;
+.booking-availability-dialog button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
 }
-
-.auth-popup--login .booking-availability-header .booking-availability-close {
-  top: 14px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border: 1px solid rgb(27 40 45 / 12%);
+.booking-availability-header .booking-availability-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #ffffff54;
   border-radius: 50%;
-  background: rgb(255 255 255 / 92%);
-  color: #1b282d;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  color: white;
+  background: #112c2deb;
 }
-
+.booking-availability-close:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.booking-availability-close svg {
+  width: 18px;
+}
+.booking-availability-header .booking-availability-close:hover {
+  background: #ffffff38;
+}
 .booking-availability-content {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-  padding: 24px 28px 28px !important;
+  padding: 18px 22px 22px;
+}
+.booking-availability-content p {
+  margin: 0 0 14px;
   text-align: center;
 }
-
-.booking-availability-content p {
-  margin: 0 0 4px;
-  color: #53615b;
-  font-size: 15px;
-  line-height: 1.55;
+.booking-recommendation {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  padding: 16px;
+  border: 1px solid #cee8da;
+  border-radius: 15px;
+  background: #f0f9f4;
+  color: #366253;
+  font-size: 14px;
 }
-
-.booking-availability-content .login-submit {
-  margin: 0;
+.booking-recommendation strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #105b40;
+  font-size: 28px;
+  line-height: 1.35;
 }
-
-.booking-availability-other {
-  align-self: center;
-  padding: 5px 8px;
+.booking-recommendation svg {
+  width: 23px;
+}
+.booking-recommendation .booking-recommendation-choose {
+  margin-top: 10px;
+  min-height: 44px;
   border: 0;
-  background: transparent;
-  color: #087ec2;
-  font:
-    650 14px "DM Sans",
-    Arial,
-    sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  border-radius: 10px;
+  color: white;
+  background: #126344;
 }
-
+.booking-recommendation-choose:hover {
+  background: #0b4d35;
+}
+.booking-availability-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.booking-availability-actions .booking-availability-other {
+  min-height: 44px;
+  border-radius: 10px;
+  background: white;
+  color: #26493e;
+  border: 1px solid #cddbd5;
+  font-size: 14px;
+}
+.booking-availability-other:hover {
+  background: #f2f7f4;
+}
+@media (max-width: 380px) {
+  .booking-availability-content {
+    padding: 15px;
+  }
+  .booking-availability-header h2 {
+    font-size: 18px;
+  }
+  .booking-availability-actions .booking-availability-other {
+    font-size: 13px;
+  }
+}
 .qris-success-content .login-submit {
   max-width: 320px;
 }
@@ -1482,8 +1525,7 @@ body.booking-body select {
 }
 
 @media (max-width: 640px) {
-  .qris-success-dialog,
-  .booking-availability-dialog {
+  .qris-success-dialog {
     width: 100%;
     max-height: 92dvh;
     overflow-x: hidden;
@@ -1492,8 +1534,7 @@ body.booking-body select {
     overscroll-behavior: contain;
   }
 
-  .qris-success-content,
-  .booking-availability-content {
+  .qris-success-content {
     padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)) !important;
   }
 }
