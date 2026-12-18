@@ -9,7 +9,8 @@ import {
   OPENING_MINUTE,
   CLOSING_MINUTE,
   endsBeforeClosing,
-  OPERATING_HOURS_TEXT,
+  operatingHoursText,
+  venueForLocation,
 } from "../../../utils/bookingTimes.js";
 import { API_BASE_URL } from "../../../config/api.js";
 import { useSiteMedia } from "../../../services/siteMedia.js";
@@ -50,7 +51,8 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
   const [playMinute, setPlayMinute] = useState("00");
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [duration, setDuration] = useState("1");
-  const invalidTime = !endsBeforeClosing(normalizeQuickBookingTime(playHour, playMinute), duration);
+  const venueId = venueForLocation(location);
+  const invalidTime = !endsBeforeClosing(normalizeQuickBookingTime(playHour, playMinute), duration, venueId);
   const [selectedOfferingId, setSelectedOfferingId] = useState("");
   const timePickerRef = useRef(null);
   const locationOfferings = useMemo(
@@ -326,7 +328,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
       </button>
       {invalidTime && (
         <small role="alert" style={{ gridColumn: "1 / -1" }}>
-          {OPERATING_HOURS_TEXT} Pilih waktu lebih awal atau kurangi durasi.
+          {operatingHoursText(venueId)} Pilih waktu lebih awal atau kurangi durasi.
         </small>
       )}
     </form>

@@ -1269,7 +1269,21 @@ body.booking-body select {
   z-index: 1200;
 }
 
+.booking-recommendation {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #edf7f1;
+  color: #15563c;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.booking-recommendation strong {
+  font-size: 22px;
+}
 .booking-availability-dialog {
+  overflow-y: auto;
   width: min(408px, 100%);
   height: auto;
   min-height: 0;

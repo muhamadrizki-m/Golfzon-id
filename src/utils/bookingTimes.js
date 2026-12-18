@@ -1,7 +1,13 @@
-// Outlet opening hours (WIB), the same as Golfzon-Services config/operatingHours.js:
-// sessions start from 06:00 and must end by 24:00, so none crosses midnight.
 export const OPENING_MINUTE = 6 * 60;
 export const CLOSING_MINUTE = 24 * 60;
+export function closingMinute(venueId) {
+  return venueId === "ritz-carlton" ? 23 * 60 : CLOSING_MINUTE;
+}
+
+export function venueForLocation(location) {
+  return /kuningan|ritz[- ]carlton/i.test(location) ? "ritz-carlton" : "wijaya";
+}
+
 const FIRST_BOOKING_MINUTE = OPENING_MINUTE;
 const LAST_BOOKING_MINUTE = CLOSING_MINUTE - 60; // a 1-hour session still fits
 const BOOKING_INTERVAL_MINUTES = 15;
@@ -19,11 +25,13 @@ export const BOOKING_TIME_SLOTS = Array.from(
 );
 
 // True when a session starting at `slot` ("HH:MM") for `durationHours` ends by closing time.
-export function endsBeforeClosing(slot, durationHours) {
+export function endsBeforeClosing(slot, durationHours, venueId) {
   const hours = Number(durationHours);
   if (!BOOKING_TIME_SLOTS.includes(slot) || !Number.isInteger(hours) || hours < 1 || hours > 12) return false;
   const [hour, minute] = slot.split(":").map(Number);
-  return hour * 60 + minute + hours * 60 <= CLOSING_MINUTE;
+  return hour * 60 + minute + hours * 60 <= closingMinute(venueId);
 }
 
-export const OPERATING_HOURS_TEXT = "Jam operasional 06.00–24.00 WIB.";
+export function operatingHoursText(venueId) {
+  return "Jam operasional 06.00–" + closingMinute(venueId) / 60 + ".00 WIB.";
+}

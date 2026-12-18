@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/recommendations/nearest-slot",
+      "destination": "https://ai-golfzon-production.up.railway.app/api/recommendations/nearest-slot"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
