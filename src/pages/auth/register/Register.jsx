@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import PasswordToggle from "../../../components/auth/PasswordToggle.jsx";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -7,6 +8,7 @@ import "../../../styles/Login.css";
 import "../../../styles/Register.css";
 
 export default function Register({ onLogin }) {
+  useLanguage();
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -158,10 +160,10 @@ export default function Register({ onLogin }) {
       <header className="auth-popup-header auth-popup-header--register">
         <h1 id="register-title">
           {otpStepOpen
-            ? "Masukkan kode OTP"
+            ? t("Masukkan kode OTP")
             : passwordStepOpen
-              ? "Buat kata sandi"
-              : "Buat Akun GOLFZON"}
+              ? t("Buat kata sandi")
+              : t("Buat Akun GOLFZON")}
         </h1>
         <img alt="" aria-hidden="true" className="register-otp-art" src="/login-popup-close.png" />
       </header>
@@ -170,11 +172,10 @@ export default function Register({ onLogin }) {
         {otpStepOpen ? (
           <>
             <p className="register-step-intro">
-              Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Gunakan kode terbaru dalam 5 menit.
-              Jika belum masuk, periksa folder Spam.
+              {t("Kami mengirim kode 6 digit ke")} <strong>{otpEmail}</strong>{t(". Gunakan kode terbaru dalam 5 menit. Jika belum masuk, periksa folder Spam.")}
             </p>
             <div className="register-email-correction">
-              <span>Bukan email Anda?</span>
+              <span>{t("Bukan email Anda?")}</span>
               <button
                 className="register-change-email"
                 onClick={() => {
@@ -183,12 +184,12 @@ export default function Register({ onLogin }) {
                 }}
                 type="button"
               >
-                Ubah email
+                {t("Ubah email")}
               </button>
             </div>
             <form onSubmit={handleVerifyOtp}>
               <div className="form-field">
-                <label htmlFor="register-otp">Kode OTP</label>
+                <label htmlFor="register-otp">{t("Kode OTP")}</label>
                 <input
                   autoComplete="one-time-code"
                   autoFocus
@@ -200,10 +201,10 @@ export default function Register({ onLogin }) {
                 />
               </div>
               <p aria-live="polite" className="form-message" role="status">
-                {message}
+                {t(message)}
               </p>
               <button className="login-submit" disabled={submitting} type="submit">
-                {submitting ? "Memverifikasi…" : "Verifikasi email"}
+                {submitting ? t("Memverifikasi…") : t("Verifikasi email")}
               </button>
               <button
                 className="register-resend-otp"
@@ -211,16 +212,16 @@ export default function Register({ onLogin }) {
                 onClick={handleResendOtp}
                 type="button"
               >
-                {remaining > 0 ? `Kirim ulang dalam ${remaining} detik` : "Kirim ulang kode"}
+                {remaining > 0 ? `Kirim ulang dalam ${remaining} detik` : t("Kirim ulang kode")}
               </button>
             </form>
           </>
         ) : passwordStepOpen ? (
           <>
-            <p className="register-step-intro">Buat kata sandi minimal 8 karakter untuk akun Google Anda.</p>
+            <p className="register-step-intro">{t("Buat kata sandi minimal 8 karakter untuk akun Google Anda.")}</p>
             <form onSubmit={handlePasswordSubmit}>
               <div className="form-field">
-                <label htmlFor="register-password">Kata sandi</label>
+                <label htmlFor="register-password">{t("Kata sandi")}</label>
                 <div className="password-control">
                   <input
                     autoComplete="new-password"
@@ -228,37 +229,37 @@ export default function Register({ onLogin }) {
                     id="register-password"
                     minLength="8"
                     name="password"
-                    placeholder="Minimal 8 karakter"
+                    placeholder={t("Minimal 8 karakter")}
                     required
                     type={showPassword ? "text" : "password"}
                   />
                   <button
-                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                    aria-label={showPassword ? t("Sembunyikan kata sandi") : t("Tampilkan kata sandi")}
                     className="password-toggle"
                     onClick={() => setShowPassword((visible) => !visible)}
                     type="button"
                   >
-                    {showPassword ? "SEMBUNYIKAN" : "TAMPILKAN"}
+                    {showPassword ? t("SEMBUNYIKAN") : t("TAMPILKAN")}
                   </button>
                 </div>
               </div>
               <div className="form-field">
-                <label htmlFor="confirm-password">Konfirmasi kata sandi</label>
+                <label htmlFor="confirm-password">{t("Konfirmasi kata sandi")}</label>
                 <input
                   autoComplete="new-password"
                   id="confirm-password"
                   minLength="8"
                   name="confirm-password"
-                  placeholder="Ulangi kata sandi"
+                  placeholder={t("Ulangi kata sandi")}
                   required
                   type={showPassword ? "text" : "password"}
                 />
               </div>
               <button className="login-submit" disabled={submitting} type="submit">
-                {submitting ? "Memproses…" : "Buat akun"}
+                {submitting ? t("Memproses…") : t("Buat akun")}
               </button>
               <p aria-live="polite" className="form-message" role="status">
-                {message}
+                {t(message)}
               </p>
             </form>
           </>
@@ -266,7 +267,7 @@ export default function Register({ onLogin }) {
           <>
             <form onSubmit={handleSubmit}>
               <div className="form-field">
-                <label htmlFor="register-name">Nama lengkap</label>
+                <label htmlFor="register-name">{t("Nama lengkap")}</label>
                 <input
                   autoComplete="name"
                   id="register-name"
@@ -275,7 +276,7 @@ export default function Register({ onLogin }) {
                   onChange={(event) =>
                     setRegistrationDraft((draft) => ({ ...draft, name: event.target.value }))
                   }
-                  placeholder="Masukkan nama lengkap"
+                  placeholder={t("Masukkan nama lengkap")}
                   required
                   value={registrationDraft.name}
                 />
@@ -289,14 +290,14 @@ export default function Register({ onLogin }) {
                   onChange={(event) =>
                     setRegistrationDraft((draft) => ({ ...draft, email: event.target.value }))
                   }
-                  placeholder="Masukkan email"
+                  placeholder={t("Masukkan email")}
                   required
                   type="email"
                   value={registrationDraft.email}
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="register-password-manual">Kata sandi</label>
+                <label htmlFor="register-password-manual">{t("Kata sandi")}</label>
                 <div className="password-control">
                   <input
                     autoComplete="new-password"
@@ -306,7 +307,7 @@ export default function Register({ onLogin }) {
                     onChange={(event) =>
                       setRegistrationDraft((draft) => ({ ...draft, password: event.target.value }))
                     }
-                    placeholder="Minimal 8 karakter"
+                    placeholder={t("Minimal 8 karakter")}
                     required
                     type={showPassword ? "text" : "password"}
                     value={registrationDraft.password}
@@ -315,7 +316,7 @@ export default function Register({ onLogin }) {
                 </div>
               </div>
               <div className="form-field">
-                <label htmlFor="confirm-password-manual">Konfirmasi kata sandi</label>
+                <label htmlFor="confirm-password-manual">{t("Konfirmasi kata sandi")}</label>
                 <input
                   autoComplete="new-password"
                   id="confirm-password-manual"
@@ -324,21 +325,21 @@ export default function Register({ onLogin }) {
                   onChange={(event) =>
                     setRegistrationDraft((draft) => ({ ...draft, confirmPassword: event.target.value }))
                   }
-                  placeholder="Ulangi kata sandi"
+                  placeholder={t("Ulangi kata sandi")}
                   required
                   type={showPassword ? "text" : "password"}
                   value={registrationDraft.confirmPassword}
                 />
               </div>
               <button className="login-submit" disabled={submitting} type="submit">
-                {submitting ? "Memproses…" : "Buat akun"}
+                {submitting ? t("Memproses…") : t("Buat akun")}
               </button>
               <p aria-live="polite" className="form-message" role="status">
-                {message}
+                {t(message)}
               </p>
             </form>
             <div aria-hidden="true" className="login-divider">
-              <span>atau</span>
+              <span>{t("atau")}</span>
             </div>
             <GoogleSignInButton
               onCredential={handleGoogleCredential}
@@ -346,9 +347,9 @@ export default function Register({ onLogin }) {
               text="signup_with"
             />
             <div className="auth-popup-switch">
-              <span>Sudah punya akun?</span>
+              <span>{t("Sudah punya akun?")}</span>
               <button onClick={goToLogin} type="button">
-                Masuk
+                {t("Masuk")}
               </button>
             </div>
           </>

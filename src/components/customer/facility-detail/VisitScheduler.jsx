@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,6 +11,7 @@ import { BOOKING_TIME_SLOTS } from "../../../utils/bookingTimes.js";
 import "../../../styles/VisitScheduler.css";
 
 export default function VisitScheduler() {
+  useLanguage();
   const navigate = useNavigate();
   const today = getJakartaDate();
   const dates = useMemo(() => getUpcomingJakartaDates(today), [today]);
@@ -26,13 +28,13 @@ export default function VisitScheduler() {
   }
 
   return (
-    <aside aria-label="Jadwalkan kunjungan" className="visit-scheduler">
+    <aside aria-label={t("Jadwalkan kunjungan")} className="visit-scheduler">
       <div className="visit-scheduler-price">
-        <span>Harga</span>
-        <strong>Belum tersedia</strong>
+        <span>{t("Harga")}</span>
+        <strong>{t("Belum tersedia")}</strong>
       </div>
-      <h2>Jadwalkan kunjungan</h2>
-      <div aria-label="Pilih tanggal" className="visit-scheduler-dates">
+      <h2>{t("Jadwalkan kunjungan")}</h2>
+      <div aria-label={t("Pilih tanggal")} className="visit-scheduler-dates">
         {dates.map((item, index) => (
           <button
             aria-pressed={date === item}
@@ -45,16 +47,16 @@ export default function VisitScheduler() {
             }}
             type="button"
           >
-            <span>{index === 0 ? "Hari ini" : formatJakartaDate(item, { weekday: "short" })}</span>
+            <span>{index === 0 ? t("Hari ini") : formatJakartaDate(item, { weekday: "short" })}</span>
             <strong>{formatJakartaDate(item, { day: "numeric", month: "short" })}</strong>
           </button>
         ))}
       </div>
       <div className="visit-scheduler-times-heading">
-        <strong>Pilih jam</strong>
+        <strong>{t("Pilih jam")}</strong>
         <span>WIB</span>
       </div>
-      <div aria-label="Pilih jam kunjungan" className="visit-scheduler-times">
+      <div aria-label={t("Pilih jam kunjungan")} className="visit-scheduler-times">
         {BOOKING_TIME_SLOTS.map((time) => {
           const expired = isPastJakartaTime(date, time);
           return (
@@ -75,18 +77,18 @@ export default function VisitScheduler() {
         })}
       </div>
       <div className="visit-scheduler-total">
-        <span>Total saat ini</span>
-        <strong>Belum tersedia</strong>
+        <span>{t("Total saat ini")}</span>
+        <strong>{t("Belum tersedia")}</strong>
       </div>
       {message && (
         <p className="visit-scheduler-message" role="status">
-          {message}
+          {t(message)}
         </p>
       )}
       <button className="visit-scheduler-confirm" onClick={continueToBooking} type="button">
-        Lanjutkan pemesanan <span aria-hidden="true">→</span>
+        {t("Lanjutkan pemesanan")} <span aria-hidden="true">→</span>
       </button>
-      <p className="visit-scheduler-note">Harga final akan ditampilkan saat informasi tarif tersedia.</p>
+      <p className="visit-scheduler-note">{t("Harga final akan ditampilkan saat informasi tarif tersedia.")}</p>
     </aside>
   );
 }

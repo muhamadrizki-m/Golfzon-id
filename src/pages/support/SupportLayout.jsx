@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../i18n/language.js";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer.jsx";
@@ -17,18 +18,20 @@ export default function SupportLayout({
   heroClassName = "",
   pageClassName = "",
 }) {
+  useLanguage();
+  const translatedTitle = t(pageTitle);
   const siteImage = useSiteMedia();
   const heroImage = heroImageProp || siteImage("support.hero");
 
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("support-page-body");
-    document.title = pageTitle;
+    document.title = translatedTitle;
     return () => {
       document.body.classList.remove("support-page-body");
       document.title = previousTitle;
     };
-  }, [pageTitle]);
+  }, [translatedTitle]);
 
   return (
     <div className={`support-page${pageClassName ? ` ${pageClassName}` : ""}`}>
@@ -48,9 +51,9 @@ export default function SupportLayout({
         )}
         {!heroImageAsBackground && <div className="support-hero-shade" />}
         <div className="support-hero-copy">
-          {eyebrow && <p className="support-eyebrow">{eyebrow}</p>}
-          <h1>{title}</h1>
-          {description && <p className="support-hero-description">{description}</p>}
+          {eyebrow && <p className="support-eyebrow">{t(eyebrow)}</p>}
+          <h1>{t(title)}</h1>
+          {description && <p className="support-hero-description">{t(description)}</p>}
           {heroContent}
         </div>
       </header>
@@ -58,15 +61,15 @@ export default function SupportLayout({
         <div className="support-content">{children}</div>
       </main>
       <footer className="support-footer">
-        <Link aria-label="GOLFZON Indonesia, halaman utama" className="support-footer-brand" to="/">
+        <Link aria-label={t("GOLFZON Indonesia, halaman utama")} className="support-footer-brand" to="/">
           <img alt="GOLFZON" src="/golfzon-logo.svg" />
-          <span>Bermain Lebih Baik.</span>
+          <span>{t("Bermain Lebih Baik.")}</span>
         </Link>
-        <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
-        <nav aria-label="Tautan bantuan">
-          <Link to="/help-desk">Pusat Bantuan</Link>
-          <Link to="/contact-us">Hubungi Kami</Link>
-          <Link to="/our-facility">Fasilitas</Link>
+        <p>{t("Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.")}</p>
+        <nav aria-label={t("Tautan bantuan")}>
+          <Link to="/help-desk">{t("Pusat Bantuan")}</Link>
+          <Link to="/contact-us">{t("Hubungi Kami")}</Link>
+          <Link to="/our-facility">{t("Fasilitas")}</Link>
         </nav>
         <small>© {new Date().getFullYear()} GOLFZON Indonesia</small>
       </footer>

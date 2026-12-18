@@ -1,7 +1,9 @@
+import { t, useLanguage } from "../../i18n/language.js";
 export default function PasswordToggle({ showPassword, setShowPassword }) {
+  useLanguage();
   return (
     <button
-      aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+      aria-label={showPassword ? t("Sembunyikan kata sandi") : t("Tampilkan kata sandi")}
       className="password-toggle"
       onClick={() => setShowPassword((visible) => !visible)}
       type="button"

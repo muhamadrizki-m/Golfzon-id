@@ -1,3 +1,5 @@
+import LanguageSwitch from "../../components/customer/LanguageSwitch.jsx";
+import { t, useLanguage, getLocale } from "../../i18n/language.js";
 import { supportText } from "../../utils/displayLabels.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -21,7 +23,7 @@ const statusLabels = { open: "Menunggu respons", in_progress: "Sedang ditangani"
 
 function formatDate(value) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Asia/Jakarta",
     day: "2-digit",
     month: "short",
@@ -33,7 +35,7 @@ function formatDate(value) {
 
 function formatTime(value) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Asia/Jakarta",
     hour: "2-digit",
     minute: "2-digit",
@@ -41,6 +43,7 @@ function formatTime(value) {
 }
 
 export default function CsDashboard() {
+  useLanguage();
   const [token, setToken] = useState(() => window.sessionStorage.getItem(TOKEN_KEY) || "");
   const [authenticated, setAuthenticated] = useState(false);
   const [tickets, setTickets] = useState([]);
@@ -228,32 +231,33 @@ export default function CsDashboard() {
   if (!authenticated) {
     return (
       <main className="cs-dashboard cs-dashboard-login">
+        <div className="dashboard-language"><LanguageSwitch /></div>
         <section className="cs-login-card">
           <img alt="GOLFZON" src="/golfzon-logo.svg" />
-          <p className="cs-eyebrow">Layanan Pelanggan</p>
-          <h1>Panel Layanan Pelanggan</h1>
-          <p>Masuk menggunakan token agen Layanan Pelanggan.</p>
+          <p className="cs-eyebrow">{t("Layanan Pelanggan")}</p>
+          <h1>{t("Panel Layanan Pelanggan")}</h1>
+          <p>{t("Masuk menggunakan token agen Layanan Pelanggan.")}</p>
           <form onSubmit={signIn}>
-            <label htmlFor="cs-agent-token">Token agen</label>
+            <label htmlFor="cs-agent-token">{t("Token agen")}</label>
             <input
               autoComplete="current-password"
               id="cs-agent-token"
               onChange={(event) => setDraftToken(event.target.value)}
-              placeholder="Masukkan token CS"
+              placeholder={t("Masukkan token CS")}
               required
               type="password"
               value={draftToken}
             />
             <button disabled={busy} type="submit">
-              {busy ? "Memeriksa…" : "Masuk ke panel"}
+              {busy ? t("Memeriksa…") : t("Masuk ke panel")}
             </button>
           </form>
           {error && (
             <p className="cs-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
-          <small>Akses ini hanya untuk tim Layanan Pelanggan.</small>
+          <small>{t("Akses ini hanya untuk tim Layanan Pelanggan.")}</small>
         </section>
       </main>
     );
@@ -263,22 +267,23 @@ export default function CsDashboard() {
     <main className="cs-dashboard cs-room-chat">
       <section className="cs-inbox-panel">
         <header className="cs-inbox-heading">
-          <h1>Kotak Masuk</h1>
+          <h1>{t("Kotak Masuk")}</h1>
+          <LanguageSwitch />
           <button
-            aria-label="Keluar dari panel"
+            aria-label={t("Keluar dari panel")}
             className="cs-signout"
             onClick={signOut}
-            title="Keluar"
+            title={t("Keluar")}
             type="button"
           >
             <FontAwesomeIcon icon={faArrowRightFromBracket} />
           </button>
         </header>
-        <nav aria-label="Filter tiket" className="cs-status-filters">
+        <nav aria-label={t("Filter tiket")} className="cs-status-filters">
           {[
-            { key: "all", label: "Semua" },
-            { key: "ongoing", label: "Berlangsung" },
-            { key: "closed", label: "Selesai" },
+            { key: "all", label: t("Semua") },
+            { key: "ongoing", label: t("Berlangsung") },
+            { key: "closed", label: t("Selesai") },
           ].map((filter) => (
             <button
               aria-pressed={statusFilter === filter.key}
@@ -287,13 +292,13 @@ export default function CsDashboard() {
               onClick={() => setStatusFilter(filter.key)}
               type="button"
             >
-              {filter.label}
+              {t(filter.label)}
             </button>
           ))}
         </nav>
         {error && (
           <p className="cs-error cs-room-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         <div className="cs-ticket-list-items">
@@ -314,13 +319,13 @@ export default function CsDashboard() {
               <span className="cs-ticket-list-copy">
                 <span className="cs-ticket-list-item-top">
                   <span className={`cs-status cs-status--${ticket.status}`}>
-                    {statusLabels[ticket.status]}
+                    {t(statusLabels[ticket.status])}
                   </span>
-                  <span className="cs-case-id">ID tiket {ticket.ticket_code}</span>
+                  <span className="cs-case-id">{t("ID tiket")} {ticket.ticket_code}</span>
                   <time>{formatDate(ticket.updated_at)}</time>
                 </span>
                 <strong className="cs-ticket-list-title">
-                  {supportText(ticket.issue_category) || "Informasi umum"} {ticket.issue_summary}
+                  {t(supportText(ticket.issue_category)) || t("Informasi umum")} {ticket.issue_summary}
                 </strong>
                 <span className="cs-ticket-list-summary">
                   {ticket.latest_message || ticket.issue_summary}
@@ -330,42 +335,42 @@ export default function CsDashboard() {
           ))}
           {!filteredTickets.length && (
             <div className="cs-empty-state">
-              <span>Belum ada percakapan</span>
-              <p>Tiket bantuan pelanggan akan muncul di sini.</p>
+              <span>{t("Belum ada percakapan")}</span>
+              <p>{t("Tiket bantuan pelanggan akan muncul di sini.")}</p>
             </div>
           )}
         </div>
         <a className="cs-contact-card" href="/contact-us">
-          <strong>Masih ada pertanyaan?</strong>
-          <span>Kunjungi halaman Hubungi Kami</span>
+          <strong>{t("Masih ada pertanyaan?")}</strong>
+          <span>{t("Kunjungi halaman Hubungi Kami")}</span>
           <b aria-hidden="true">›</b>
         </a>
       </section>
 
-      <section aria-label="Ruang chat tiket" className="cs-chat-panel">
+      <section aria-label={t("Ruang chat tiket")} className="cs-chat-panel">
         {selectedTicket ? (
           <>
             <header className="cs-room-header">
               <div>
                 <h2>
-                  {supportText(selectedTicket.issue_category)}{" "}
+                  {t(supportText(selectedTicket.issue_category))}{" "}
                   {selectedTicket.issue_summary ? `· ${selectedTicket.issue_summary}` : ""}
                 </h2>
-                <span>ID tiket {selectedTicket.ticket_code}</span>
+                <span>{t("ID tiket")} {selectedTicket.ticket_code}</span>
               </div>
               <div className="cs-room-header-actions">
                 <select
-                  aria-label="Status tiket"
+                  aria-label={t("Status tiket")}
                   disabled={busy}
                   onChange={(event) => changeStatus(event.target.value)}
                   value={selectedTicket.status}
                 >
-                  <option value="open">Menunggu respons</option>
-                  <option value="in_progress">Sedang ditangani</option>
-                  <option value="resolved">Selesai</option>
+                  <option value="open">{t("Menunggu respons")}</option>
+                  <option value="in_progress">{t("Sedang ditangani")}</option>
+                  <option value="resolved">{t("Selesai")}</option>
                 </select>
                 <button
-                  aria-label="Informasi tiket"
+                  aria-label={t("Informasi tiket")}
                   aria-pressed={showInfo}
                   className="cs-info-button"
                   onClick={() => setShowInfo((current) => !current)}
@@ -377,10 +382,10 @@ export default function CsDashboard() {
             </header>
             {showInfo && (
               <aside className="cs-ticket-info">
-                <strong>Detail percakapan</strong>
-                <span>{selectedTicket.customer_name || "Pelanggan"}</span>
-                <span>{selectedTicket.customer_email || "Email tidak tersedia"}</span>
-                <span>Dibuat {formatDate(selectedTicket.created_at)}</span>
+                <strong>{t("Detail percakapan")}</strong>
+                <span>{selectedTicket.customer_name || t("Pelanggan")}</span>
+                <span>{selectedTicket.customer_email || t("Email tidak tersedia")}</span>
+                <span>{t("Dibuat")} {formatDate(selectedTicket.created_at)}</span>
               </aside>
             )}
             <div aria-live="polite" className="cs-chat-transcript" ref={transcriptRef} role="log">
@@ -393,32 +398,32 @@ export default function CsDashboard() {
                   >
                     {sender !== "customer" && (
                       <strong>
-                        {supportText(message.sender_name) || (sender === "agent" ? "Layanan Pelanggan" : "Asisten GOLFZON")}
+                        {t(supportText(message.sender_name)) || (sender === "agent" ? t("Layanan Pelanggan") : t("Asisten GOLFZON"))}
                       </strong>
                     )}
-                    <p>{message.text}</p>
+                    <p>{message.sender === "user" ? message.text : t(message.text)}</p>
                     <time>{formatTime(message.created_at)}</time>
                   </article>
                 );
               })}
               {!selectedTicket.transcript?.length && (
                 <div className="cs-empty-state">
-                  <span>Belum ada pesan</span>
+                  <span>{t("Belum ada pesan")}</span>
                 </div>
               )}
             </div>
             <form className="cs-chat-composer" onSubmit={sendReply}>
               <button
-                aria-label="Tambah lampiran"
+                aria-label={t("Tambah lampiran")}
                 className="cs-attach-button"
                 disabled
-                title="Lampiran belum tersedia"
+                title={t("Lampiran belum tersedia")}
                 type="button"
               >
                 <FontAwesomeIcon icon={faPlus} />
               </button>
               <textarea
-                aria-label="Tulis balasan"
+                aria-label={t("Tulis balasan")}
                 maxLength={6000}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -427,13 +432,13 @@ export default function CsDashboard() {
                     event.currentTarget.form?.requestSubmit();
                   }
                 }}
-                placeholder="Ketik pesan di sini…"
+                placeholder={t("Ketik pesan di sini…")}
                 ref={composerRef}
                 rows={1}
                 value={draft}
               />
               <button
-                aria-label="Kirim balasan"
+                aria-label={t("Kirim balasan")}
                 className="cs-send-button"
                 disabled={busy || !draft.trim() || selectedTicket.status === "resolved"}
                 type="submit"
@@ -445,8 +450,8 @@ export default function CsDashboard() {
         ) : (
           <div className="cs-no-ticket">
             <span>✦</span>
-            <h2>Pilih percakapan</h2>
-            <p>Pilih tiket dari kotak masuk untuk membaca pesan dan membalas pelanggan.</p>
+            <h2>{t("Pilih percakapan")}</h2>
+            <p>{t("Pilih tiket dari kotak masuk untuk membaca pesan dan membalas pelanggan.")}</p>
           </div>
         )}
       </section>

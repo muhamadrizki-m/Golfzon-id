@@ -1,3 +1,4 @@
+import { t, useLanguage } from "./i18n/language.js";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import PublicHome from "./pages/public-home/PublicHome.jsx";
@@ -26,11 +27,12 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  useLanguage();
   return (
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <Suspense fallback={<p role="status">Memuat halaman…</p>}>
+        <Suspense fallback={<p role="status">{t("Memuat halaman…")}</p>}>
           <Routes>
             <Route element={<PublicHome />} path="/" />
             <Route element={<PublicHome />} path="/dashboard" />

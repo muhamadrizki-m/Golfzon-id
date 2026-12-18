@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../i18n/language.js";
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -8,6 +9,7 @@ const messages = {
 };
 
 export default function AuthNotice() {
+  useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const dialogRef = useRef(null);
@@ -31,9 +33,9 @@ export default function AuthNotice() {
   if (!content) return null;
   return (
     <dialog className="auth-notice" ref={dialogRef} aria-labelledby="auth-notice-title" onCancel={dismiss}>
-      <h2 id="auth-notice-title">{content.title}</h2>
-      <p>{content.text}</p>
-      <button type="button" className="login-submit" onClick={dismiss}>{content.button}</button>
+      <h2 id="auth-notice-title">{t(content.title)}</h2>
+      <p>{t(content.text)}</p>
+      <button type="button" className="login-submit" onClick={dismiss}>{t(content.button)}</button>
     </dialog>
   );
 }

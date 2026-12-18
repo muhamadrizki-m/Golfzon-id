@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import "../../../styles/FacilityOverview.css";
 
 const FEATURE_ICONS = {
@@ -29,19 +30,20 @@ const FEATURE_ICONS = {
 };
 
 export default function FacilityOverview({ facility }) {
+  useLanguage();
   return (
     <>
       <section className="facility-overview" aria-labelledby="facility-title">
         <div className="facility-overview-heading">
           <div>
             <p>
-              {facility.spaceType} · {facility.outlet}
+              {t(facility.spaceType)} · {facility.outlet}
             </p>
-            <h1 id="facility-title">{facility.title}</h1>
+            <h1 id="facility-title">{t(facility.title)}</h1>
           </div>
-          <span className="facility-overview-rating">Ulasan belum tersedia</span>
+          <span className="facility-overview-rating">{t("Ulasan belum tersedia")}</span>
         </div>
-        <ul aria-label="Fasilitas yang tersedia" className="facility-overview-features">
+        <ul aria-label={t("Fasilitas yang tersedia")} className="facility-overview-features">
           {facility.details.map((detail) => (
             <li key={detail.label}>
               <svg
@@ -55,14 +57,14 @@ export default function FacilityOverview({ facility }) {
               >
                 {FEATURE_ICONS[detail.icon]}
               </svg>
-              <strong>{detail.label}</strong>
+              <strong>{t(detail.label)}</strong>
             </li>
           ))}
         </ul>
       </section>
       <section className="facility-about" aria-labelledby="facility-about-title">
-        <h2 id="facility-about-title">Tentang fasilitas</h2>
-        <p>{facility.description}</p>
+        <h2 id="facility-about-title">{t("Tentang fasilitas")}</h2>
+        <p>{t(facility.description)}</p>
       </section>
     </>
   );

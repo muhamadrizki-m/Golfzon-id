@@ -1,3 +1,5 @@
+import LanguageSwitch from "../../components/customer/LanguageSwitch.jsx";
+import { t, useLanguage, getLocale } from "../../i18n/language.js";
 import { supportText } from "../../utils/displayLabels.js";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -52,7 +54,7 @@ function formatTicketDate(value) {
   if (!value) return "Baru saja";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Baru saja";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Asia/Jakarta",
     day: "2-digit",
     month: "short",
@@ -115,6 +117,7 @@ const CLOSURE_TEXT = {
 
 // "Apakah Anda terbantu?" thumbs up / down for a closed ticket. The customer may change their answer.
 function TicketRating({ ticket, onRate, onStartNew }) {
+  useLanguage();
   const [saving, setSaving] = useState(null);
   const [error, setError] = useState("");
   const questionId = `support-rating-question-${ticket.ticket_id}`;
@@ -135,7 +138,7 @@ function TicketRating({ ticket, onRate, onStartNew }) {
   return (
     <div className="support-rating-block">
       <p className="support-closed-question" id={questionId}>
-        {typeof ticket.rating === "boolean" ? "Penilaian Anda" : "Apakah Anda terbantu?"}
+        {typeof ticket.rating === "boolean" ? t("Penilaian Anda") : t("Apakah Anda terbantu?")}
       </p>
       <div aria-labelledby={questionId} className="support-rating" role="group">
         <button
@@ -146,7 +149,7 @@ function TicketRating({ ticket, onRate, onStartNew }) {
           type="button"
         >
           <FontAwesomeIcon aria-hidden="true" icon={faThumbsUp} />
-          {saving === true ? "Menyimpan…" : "Ya, terbantu"}
+          {saving === true ? t("Menyimpan…") : t("Ya, terbantu")}
         </button>
         <button
           aria-pressed={ticket.rating === false}
@@ -156,19 +159,19 @@ function TicketRating({ ticket, onRate, onStartNew }) {
           type="button"
         >
           <FontAwesomeIcon aria-hidden="true" icon={faThumbsDown} />
-          {saving === false ? "Menyimpan…" : "Belum terbantu"}
+          {saving === false ? t("Menyimpan…") : t("Belum terbantu")}
         </button>
       </div>
       <p aria-live="polite" className={`support-rating-feedback${error ? " is-error" : ""}`} role="status">
         {error ||
           (ticket.rating === true
-            ? "Senang bisa membantu! Terima kasih atas penilaian Anda."
+            ? t("Senang bisa membantu! Terima kasih atas penilaian Anda.")
             : ticket.rating === false
-              ? "Maaf kami belum bisa membantu sepenuhnya. Masukan Anda akan kami gunakan untuk menjadi lebih baik."
+              ? t("Maaf kami belum bisa membantu sepenuhnya. Masukan Anda akan kami gunakan untuk menjadi lebih baik.")
               : "")}
       </p>
       <button className="support-closed-new" onClick={onStartNew} type="button">
-        Masih ada pertanyaan? Mulai percakapan baru
+        {t("Masih ada pertanyaan? Mulai percakapan baru")}
       </button>
     </div>
   );
@@ -176,14 +179,15 @@ function TicketRating({ ticket, onRate, onStartNew }) {
 
 // Fallback for tickets closed before automatic messages existed.
 function TicketClosedCard({ ticket, onRate, onStartNew }) {
+  useLanguage();
   const code = ticket.ticket_code || "ini";
   const closureText = (CLOSURE_TEXT[ticket.closed_by] || ((value) => `Tiket ${value} sudah ditutup.`))(code);
   return (
-    <section aria-label="Tiket ditutup" className="support-closed-card">
+    <section aria-label={t("Tiket ditutup")} className="support-closed-card">
       <span aria-hidden="true" className="support-closed-icon">
         <FontAwesomeIcon icon={faCircleCheck} />
       </span>
-      <h3>Terima kasih sudah menghubungi kami!</h3>
+      <h3>{t("Terima kasih sudah menghubungi kami!")}</h3>
       <p className="support-closed-text">{closureText}</p>
       <TicketRating onRate={onRate} onStartNew={onStartNew} ticket={ticket} />
     </section>
@@ -191,6 +195,7 @@ function TicketClosedCard({ ticket, onRate, onStartNew }) {
 }
 
 export default function ContactUs() {
+  useLanguage();
   const [messages, setMessages] = useState(() => {
     const saved = readStoredTicket();
     if (Array.isArray(saved?.messages) && saved.messages.length) return saved.messages;
@@ -556,18 +561,18 @@ export default function ContactUs() {
   const today = formatTicketDate(new Date());
 
   return (
-    <SupportLayout pageTitle="GOLFZON ID | Hubungi Kami" pageClassName="support-contact-room-page">
+    <SupportLayout pageTitle={t("GOLFZON ID | Hubungi Kami")} pageClassName="support-contact-room-page">
       <div className="support-room-layout" data-mobile-view={mobileView} ref={layoutRef}>
-        <aside aria-label="Daftar percakapan" className="support-inbox-panel">
+        <aside aria-label={t("Daftar percakapan")} className="support-inbox-panel">
           <header className="support-inbox-heading">
-            <h1 ref={inboxHeadingRef} tabIndex={-1}>Kotak Masuk</h1>
-            <button className="support-mobile-inbox-new" onClick={startNewConversation} type="button">Tiket baru</button>
+            <h1 ref={inboxHeadingRef} tabIndex={-1}>{t("Kotak Masuk")}</h1>
+            <button className="support-mobile-inbox-new" onClick={startNewConversation} type="button">{t("Tiket baru")}</button>
           </header>
-          <nav aria-label="Filter percakapan" className="support-inbox-filters">
+          <nav aria-label={t("Filter percakapan")} className="support-inbox-filters">
             {[
-              { id: "all", label: "Semua" },
-              { id: "ongoing", label: "Berlangsung" },
-              { id: "closed", label: "Ditutup" },
+              { id: "all", label: t("Semua") },
+              { id: "ongoing", label: t("Berlangsung") },
+              { id: "closed", label: t("Ditutup") },
             ].map((filter) => (
               <button
                 aria-pressed={statusFilter === filter.id}
@@ -576,21 +581,21 @@ export default function ContactUs() {
                 onClick={() => setStatusFilter(filter.id)}
                 type="button"
               >
-                {filter.label}
+                {t(filter.label)}
               </button>
             ))}
           </nav>
-          <div className="support-inbox-history" aria-label="Riwayat tiket">
+          <div className="support-inbox-history" aria-label={t("Riwayat tiket")}>
             {!ticket && startingNewConversation && statusFilter !== "closed" && (
               <button aria-current="page" className="support-inbox-ticket is-selected" onClick={() => showMobileView("chat")} type="button">
                 <span aria-hidden="true" className="support-inbox-avatar">
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
                 <span className="support-inbox-ticket-content">
-                  <span className="support-inbox-case">Asisten GOLFZON</span>
-                  <strong>Percakapan baru</strong>
+                  <span className="support-inbox-case">{t("Asisten GOLFZON")}</span>
+                  <strong>{t("Percakapan baru")}</strong>
                   <span className="support-inbox-preview">
-                    Tanyakan sesuatu atau teruskan ke Layanan Pelanggan.
+                    {t("Tanyakan sesuatu atau teruskan ke Layanan Pelanggan.")}
                   </span>
                 </span>
               </button>
@@ -616,21 +621,21 @@ export default function ContactUs() {
                     <span className="support-inbox-ticket-meta">
                       <span className={`support-inbox-status support-inbox-status--${item.status || "open"}`}>
                         {item.status === "resolved"
-                          ? "Ditutup"
+                          ? t("Ditutup")
                           : item.status === "in_progress"
-                            ? "Berlangsung"
-                            : "Menunggu balasan CS"}
+                            ? t("Berlangsung")
+                            : t("Menunggu balasan CS")}
                       </span>
-                      <span className="support-inbox-case">ID tiket {item.ticket_code || "Bantuan"}</span>
+                      <span className="support-inbox-case">{t("ID tiket")} {item.ticket_code || t("Bantuan")}</span>
                       <time>{formatTicketDate(item.updated_at)}</time>
                     </span>
-                    <strong>{supportText(item.issue_category) || "Pertanyaan umum"}</strong>
+                    <strong>{t(supportText(item.issue_category)) || t("Pertanyaan umum")}</strong>
                     <span className="support-inbox-preview">
                       {item.latest_message ||
                         item.messages?.at(-1)?.text ||
                         item.transcript?.at(-1)?.text ||
                         item.issue_summary ||
-                        "Percakapan dengan Layanan Pelanggan"}
+                        t("Percakapan dengan Layanan Pelanggan")}
                     </span>
                   </span>
                 </button>
@@ -639,38 +644,38 @@ export default function ContactUs() {
               (item) =>
                 statusFilter === "all" ||
                 (statusFilter === "closed" ? item.status === "resolved" : item.status !== "resolved"),
-            ).length === 0 && <p className="support-inbox-empty">Belum ada tiket di riwayat ini.</p>}
+            ).length === 0 && <p className="support-inbox-empty">{t("Belum ada tiket di riwayat ini.")}</p>}
             {!ticket && !startingNewConversation && ticketHistory.length === 0 && (
               <button className="support-inbox-ticket support-inbox-desktop-empty" onClick={() => setStatusFilter("all")} type="button">
                 <span aria-hidden="true" className="support-inbox-avatar">
                   <FontAwesomeIcon icon={faGlobe} />
                 </span>
                 <span className="support-inbox-ticket-content">
-                  <span className="support-inbox-case">Asisten GOLFZON</span>
-                  <strong>Pertanyaan umum</strong>
-                  <span className="support-inbox-preview">Mulai percakapan dengan Asisten GOLFZON.</span>
+                  <span className="support-inbox-case">{t("Asisten GOLFZON")}</span>
+                  <strong>{t("Pertanyaan umum")}</strong>
+                  <span className="support-inbox-preview">{t("Mulai percakapan dengan Asisten GOLFZON.")}</span>
                 </span>
               </button>
             )}
           </div>
           <Link className="support-inbox-contact-card" to="/help-desk">
-            <strong>Masih ada pertanyaan?</strong>
-            <span>Lihat jawaban di Pusat Bantuan</span>
+            <strong>{t("Masih ada pertanyaan?")}</strong>
+            <span>{t("Lihat jawaban di Pusat Bantuan")}</span>
             <b aria-hidden="true">›</b>
           </Link>
         </aside>
 
-        <section aria-label="Percakapan Asisten GOLFZON" className="support-room-panel">
+        <section aria-label={t("Percakapan Asisten GOLFZON")} className="support-room-panel">
           <header className="support-room-header">
             <div className="support-room-heading">
               <h2 ref={roomTitleRef} tabIndex={-1}>
-                <span className="support-room-desktop-title">Pertanyaan umum</span>
-                <span className="support-room-mobile-title">{ticket ? "Layanan Pelanggan" : "Asisten GOLFZON"}</span>
+                <span className="support-room-desktop-title">{t("Pertanyaan umum")}</span>
+                <span className="support-room-mobile-title">{ticket ? t("Layanan Pelanggan") : t("Asisten GOLFZON")}</span>
               </h2>
-              <span>{ticket ? "ID tiket " + ticket.ticket_code : "Asisten GOLFZON · Bantuan Pelanggan"}</span>
+              <span>{ticket ? t("ID tiket") + " " + ticket.ticket_code : t("Asisten GOLFZON · Bantuan Pelanggan")}</span>
             </div>
             <button
-              aria-label="Kembali ke riwayat tiket"
+              aria-label={t("Kembali ke riwayat tiket")}
               className="support-room-back"
               onClick={() => {
                 setShowTicketInfo(false);
@@ -685,8 +690,8 @@ export default function ContactUs() {
               <span
                 className={`support-inbox-status${ticket ? ` support-inbox-status--${ticket.status}` : ""}`}
               >
-                <span className="support-room-desktop-status">{ticket?.status === "resolved" ? "Ditutup" : ticket ? "Menunggu balasan CS" : "Daring"}</span>
-                <span className="support-room-mobile-status">{ticket?.status === "resolved" ? "Tiket ditutup" : ticket ? "Tiket aktif" : "Asisten virtual"}</span>
+                <span className="support-room-desktop-status">{ticket?.status === "resolved" ? t("Ditutup") : ticket ? t("Menunggu balasan CS") : t("Daring")}</span>
+                <span className="support-room-mobile-status">{ticket?.status === "resolved" ? t("Tiket ditutup") : ticket ? t("Tiket aktif") : t("Asisten virtual")}</span>
               </span>
               {ticket?.status !== "resolved" && ticket && (
                 <button
@@ -695,21 +700,21 @@ export default function ContactUs() {
                   onClick={closeTicket}
                   type="button"
                 >
-                  Tutup tiket
+                  {t("Tutup tiket")}
                 </button>
               )}
               {ticket?.status === "resolved" && (
                 <button className="support-ticket-action" onClick={startNewConversation} type="button">
-                  Tiket baru
+                  {t("Tiket baru")}
                 </button>
               )}
               {!ticket && ticketHistory.length > 0 && (
                 <button className="support-ticket-action" onClick={startNewConversation} type="button">
-                  Tiket baru
+                  {t("Tiket baru")}
                 </button>
               )}
               <button
-                aria-label="Informasi percakapan"
+                aria-label={t("Informasi percakapan")}
                 className="support-room-info-button"
                 aria-expanded={showTicketInfo}
                 onClick={() => setShowTicketInfo((current) => !current)}
@@ -720,9 +725,10 @@ export default function ContactUs() {
             </div>
             {showTicketInfo && (
               <aside className="support-room-info">
-                <strong>Detail percakapan</strong>
-                <span>{ticket ? `ID tiket ${ticket.ticket_code}` : "Percakapan Asisten GOLFZON"}</span>
-                <span>{ticket ? `Status: ${ticketStatusLabels[ticket.status] || "Belum tersedia"}` : "Asisten virtual · tersedia sekarang"}</span>
+                <strong>{t("Detail percakapan")}</strong>
+                <LanguageSwitch />
+                <span>{ticket ? `ID tiket ${ticket.ticket_code}` : t("Percakapan Asisten GOLFZON")}</span>
+                <span>{ticket ? `Status: ${ticketStatusLabels[ticket.status] || t("Belum tersedia")}` : t("Asisten virtual · tersedia sekarang")}</span>
               </aside>
             )}
           </header>
@@ -734,7 +740,7 @@ export default function ContactUs() {
             ref={messageListRef}
             role="log"
           >
-            <p className="support-room-date">HARI INI</p>
+            <p className="support-room-date">{t("HARI INI")}</p>
             {messages.map((message, index) => {
               const date = getMessageDate(message);
               const day = date && formatTicketDate(date);
@@ -742,7 +748,7 @@ export default function ContactUs() {
               return (
                 <Fragment key={message.id}>
                   {day && (!previousDate || day !== formatTicketDate(previousDate)) && (
-                    <p className="support-room-date support-room-mobile-date">{day === today ? "Hari ini" : day}</p>
+                    <p className="support-room-date support-room-mobile-date">{day === today ? t("Hari ini") : day}</p>
                   )}
                   <article
                     className={`support-chat-message support-chat-message--${message.sender}`}
@@ -752,16 +758,16 @@ export default function ContactUs() {
                     )}
                     <div className="support-chat-bubble-wrap">
                       {message.sender === "assistant" && (
-                        <span className="support-chat-sender">{supportText(message.sender_name) || "Asisten GOLFZON"}</span>
+                        <span className="support-chat-sender">{t(supportText(message.sender_name)) || t("Asisten GOLFZON")}</span>
                       )}
                       {message.sender === "system" && (
-                        <span className="support-chat-sender">GOLFZON · Pesan otomatis</span>
+                        <span className="support-chat-sender">{t("GOLFZON · Pesan otomatis")}</span>
                       )}
                       <div className="support-chat-bubble">
                         {message.relatedQuestion && (
                           <strong className="support-chat-related">{message.relatedQuestion}</strong>
                         )}
-                        <p>{message.text}</p>
+                        <p>{message.sender === "user" ? message.text : t(message.text)}</p>
                         {date && <time className="support-room-message-time" dateTime={date.toISOString()}>{messageTimeFormatter.format(date)}</time>}
                         {ticket?.status === "resolved" && index === lastSystemIndex && (
                           <TicketRating onRate={rateTicket} onStartNew={startNewConversation} ticket={ticket} />
@@ -770,7 +776,7 @@ export default function ContactUs() {
                       {message.askIfHelpful && (
                         <div className="support-chat-feedback">
                           <button onClick={markHelpful} type="button">
-                            <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> Membantu
+                            <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} /> {t("Membantu")}
                           </button>
                           <button
                             disabled={Boolean(ticket) || ticketCreating}
@@ -778,10 +784,10 @@ export default function ContactUs() {
                             type="button"
                           >
                             {ticketCreating
-                              ? "Membuat tiket…"
+                              ? t("Membuat tiket…")
                               : ticket
                                 ? `Tiket ${ticket.ticket_code}`
-                                : "Belum terbantu · hubungi CS"}
+                                : t("Belum terbantu · hubungi CS")}
                           </button>
                         </div>
                       )}
@@ -793,10 +799,10 @@ export default function ContactUs() {
                           type="button"
                         >
                           {ticketCreating
-                            ? "Membuat tiket…"
+                            ? t("Membuat tiket…")
                             : ticket
                               ? `Tiket ${ticket.ticket_code}`
-                              : "Teruskan percakapan ke CS"}{" "}
+                              : t("Teruskan percakapan ke CS")}{" "}
                           <span aria-hidden="true">→</span>
                         </button>
                       )}
@@ -818,7 +824,7 @@ export default function ContactUs() {
                 <span />
                 <span />
                 <span />
-                <small>Asisten GOLFZON sedang mengetik</small>
+                <small>{t("Asisten GOLFZON sedang mengetik")}</small>
               </div>
             )}
           </div>
@@ -832,16 +838,16 @@ export default function ContactUs() {
               }}
             >
               <button
-                aria-label="Lampiran"
+                aria-label={t("Lampiran")}
                 className="support-room-attach"
                 disabled
-                title="Lampiran belum tersedia"
+                title={t("Lampiran belum tersedia")}
                 type="button"
               >
                 <FontAwesomeIcon icon={faPlus} />
               </button>
               <input
-                aria-label="Tulis pesan"
+                aria-label={t("Tulis pesan")}
                 disabled={ticket?.status === "resolved"}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -852,16 +858,16 @@ export default function ContactUs() {
                 }}
                 placeholder={
                   ticket?.status === "resolved"
-                    ? "Tiket sudah ditutup. Mulai tiket baru untuk melanjutkan."
-                    : "Tulis pesan…"
+                    ? t("Tiket sudah ditutup. Mulai tiket baru untuk melanjutkan.")
+                    : t("Tulis pesan…")
                 }
                 value={draft}
               />
               <span className="support-room-mobile-placeholder" aria-hidden="true">
-                {ticket?.status === "resolved" ? "Tiket sudah ditutup" : "Tulis pesan…"}
+                {ticket?.status === "resolved" ? t("Tiket sudah ditutup") : t("Tulis pesan…")}
               </span>
               <button
-                aria-label="Kirim pesan"
+                aria-label={t("Kirim pesan")}
                 disabled={!draft.trim() || isTyping || ticketCreating || ticket?.status === "resolved"}
                 type="submit"
               >
@@ -870,7 +876,7 @@ export default function ContactUs() {
             </form>
             {ticketError && (
               <p aria-live="polite" className="support-ticket-error" role="status">
-                {ticketError}
+                {t(ticketError)}
               </p>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { t, useLanguage, getLocale } from "../../../i18n/language.js";
 import { paymentStatusLabel, roomLabel } from "../../../utils/displayLabels.js";
 import { bookingStage, isUpcoming, canCancel, bookingAmount } from "../../../utils/customerBookings.js";
 import { cancelBooking } from "../../../services/cancelBooking.js";
@@ -33,7 +34,7 @@ const bookingLabels = {
 function formatDate(value) {
   if (!value) return "Tanggal belum tersedia";
   const date = new Date(`${String(value).slice(0, 10)}T12:00:00+07:00`);
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -53,6 +54,7 @@ function formatPrice(value) {
 }
 
 function MyBookingRow({ booking, now, reload }) {
+  useLanguage();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function cancel() {
@@ -74,11 +76,11 @@ function MyBookingRow({ booking, now, reload }) {
     <article className="my-booking-item">
       <div className="my-booking-item-top">
         <div>
-          <span className="my-booking-room-type">{roomLabel(booking.room_type_name) || "Simulator GOLFZON"}</span>
-          <h2>{roomLabel(booking.room_name) || "Sesi GOLFZON"}</h2>
+          <span className="my-booking-room-type">{roomLabel(booking.room_type_name) || t("Simulator GOLFZON")}</span>
+          <h2>{roomLabel(booking.room_name) || t("Sesi GOLFZON")}</h2>
         </div>
         <span className={`my-booking-state is-${bookingStatus}`}>
-          {bookingLabels[bookingStatus] || "Status belum tersedia"}
+          {t(bookingLabels[bookingStatus] || "Status belum tersedia")}
         </span>
       </div>
       <div className="my-booking-details">
@@ -92,44 +94,45 @@ function MyBookingRow({ booking, now, reload }) {
         </span>
         <span>
           <FontAwesomeIcon aria-hidden="true" icon={faClock} />
-          {booking.start_time || `${String(booking.start_hour).padStart(2, "0")}:00`} WIB · {duration} jam
+          {booking.start_time || `${String(booking.start_hour).padStart(2, "0")}:00`} WIB · {duration} {t("jam")}
         </span>
         <span>
           <FontAwesomeIcon aria-hidden="true" icon={faUsers} />
-          {booking.players_count || 1} pemain
+          {booking.players_count || 1} {t("pemain")}
         </span>
       </div>
       <div className="my-booking-item-bottom">
         <div>
           <span className={`my-booking-payment is-${paymentStatus}`}>
-            {paymentStatusLabel(paymentStatus)}
+            {t(paymentStatusLabel(paymentStatus))}
           </span>
           {booking.booking_code && (
             <span className="my-booking-code">
-              Kode pemesanan <strong>{booking.booking_code}</strong>
+              {t("Kode pemesanan")} <strong>{booking.booking_code}</strong>
             </span>
           )}
         </div>
         {paymentStatus === "paid" && bookingStatus === "cancelled" && (
           <small>
             {booking.needs_review
-              ? "Pembayaran perlu diperiksa. Hubungi Pusat Bantuan."
-              : "Tanpa pengembalian dana"}
+              ? t("Pembayaran perlu diperiksa. Hubungi Pusat Bantuan.")
+              : t("Tanpa pengembalian dana")}
           </small>
         )}
         <strong className="my-booking-amount">{formatPrice(bookingAmount(booking))}</strong>
       </div>
       {canCancel(booking, now) && (
         <button className="booking-cancel-action" type="button" disabled={busy} onClick={cancel}>
-          {busy ? "Membatalkan…" : "Batalkan pemesanan"}
+          {busy ? t("Membatalkan…") : t("Batalkan pemesanan")}
         </button>
       )}
-      {message && <p role="alert">{message}</p>}
+      {message && <p role="alert">{t(message)}</p>}
     </article>
   );
 }
 
 export default function MyBookingPage() {
+  const language = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -183,12 +186,12 @@ export default function MyBookingPage() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("my-booking-body");
-    document.title = "GOLFZON ID | Pemesanan Saya";
+    document.title = t("GOLFZON ID | Pemesanan Saya");
     return () => {
       document.body.classList.remove("my-booking-body");
       document.title = previousTitle;
     };
-  }, []);
+  }, [language]);
 
   const filters = [
     { id: "upcoming", label: "Aktif", count: counts.upcoming },
@@ -202,16 +205,16 @@ export default function MyBookingPage() {
       <main className="my-booking-main">
         {!authLoading && !user ? (
           <GuestAccessPrompt
-            description="Masuk atau daftar untuk melihat pemesanan dan pesan sesi bermainmu."
-            title="Simpan rencana bermainmu!"
+            description={t("Masuk atau daftar untuk melihat pemesanan dan pesan sesi bermainmu.")}
+            title={t("Simpan rencana bermainmu!")}
           />
         ) : (
           <>
             <Link className="my-booking-back" to="/dashboard">
               <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
-              Kembali ke beranda
+              {t("Kembali ke beranda")}
             </Link>
-            <div aria-label="Filter pemesanan" className="my-booking-filters" role="group">
+            <div aria-label={t("Filter pemesanan")} className="my-booking-filters" role="group">
               {filters.map((item) => (
                 <button
                   aria-pressed={filter === item.id}
@@ -220,7 +223,7 @@ export default function MyBookingPage() {
                   onClick={() => setParams({ tab: item.id })}
                   type="button"
                 >
-                  {item.label}
+                  {t(item.label)}
                   {item.count !== undefined && <span>{item.count}</span>}
                 </button>
               ))}
@@ -228,13 +231,13 @@ export default function MyBookingPage() {
 
             {isLoading ? (
               <div className="my-booking-message" role="status">
-                Memuat pemesanan...
+                {t("Memuat pemesanan...")}
               </div>
             ) : error ? (
               <div className="my-booking-message is-error" role="alert">
-                <p>{error}</p>
+                <p>{t(error)}</p>
                 <button onClick={loadBookings} type="button">
-                  Coba lagi
+                  {t("Coba lagi")}
                 </button>
               </div>
             ) : filteredBookings.length ? (
@@ -256,13 +259,13 @@ export default function MyBookingPage() {
                   className="my-booking-empty-illustration"
                   src="/booking-empty-illustration.png"
                 />
-                <h2>{filter === "history" ? "Belum ada riwayat pemesanan" : "Belum ada pemesanan"}</h2>
+                <h2>{filter === "history" ? t("Belum ada riwayat pemesanan") : t("Belum ada pemesanan")}</h2>
                 <p>
                   {filter === "history"
-                    ? "Pemesanan yang sudah selesai akan muncul di sini."
-                    : "Pilih ruangan dan jadwal untuk mulai bermain."}
+                    ? t("Pemesanan yang sudah selesai akan muncul di sini.")
+                    : t("Pilih ruangan dan jadwal untuk mulai bermain.")}
                 </p>
-                <Link to="/our-facility">Buat Pemesanan</Link>
+                <Link to="/our-facility">{t("Buat Pemesanan")}</Link>
               </div>
             )}
           </>

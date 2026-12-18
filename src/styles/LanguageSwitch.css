@@ -1,0 +1,30 @@
+.language-switch {
+  display: inline-flex;
+  min-width: 46px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 700 12px "DM Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.language-switch:hover { background: rgb(128 147 133 / 17%); }
+.language-switch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.language-switch-label { display: none; }
+.auth-popup-language { position: absolute; top: 14px; right: 14px; z-index: 2; color: #fff; }
+
+@media (max-width: 700px) {
+  .customer-nav-mobile-bottom:has(.language-switch) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .customer-nav-mobile-bottom:has(.language-switch) .customer-nav-mobile-bottom-item { font-size: clamp(8px, 2.65vw, 10px); }
+  .customer-nav-mobile-bottom > .language-switch { min-width: 0; font-weight: 700; }
+  .auth-popup-language { top: max(12px, env(safe-area-inset-top)); }
+}
+
+.dashboard-language { position: absolute; top: 16px; right: 16px; color: #1b4c3b; }
+.cs-inbox-heading .language-switch { margin-inline-start: auto; margin-inline-end: 8px; }

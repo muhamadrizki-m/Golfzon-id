@@ -1,3 +1,4 @@
+import { getLocale, t } from "../i18n/language.js";
 const paymentLabels = {
   unpaid: "Belum dibayar",
   pending: "Menunggu pembayaran",
@@ -39,6 +40,7 @@ export function paymentStatusLabel(status) {
 }
 
 export function roomLabel(name) {
+  if (getLocale() === "en-GB") return t(name);
   return name
     ?.replace(/\bVIP Room\b/gi, "Ruang VIP")
     .replace(/\bOpen Bay\b/gi, "Area Terbuka")

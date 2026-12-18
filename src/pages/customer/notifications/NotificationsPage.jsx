@@ -1,3 +1,4 @@
+import { t, useLanguage, getLocale } from "../../../i18n/language.js";
 import { supportText } from "../../../utils/displayLabels.js";
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
@@ -10,8 +11,8 @@ import "./NotificationsPage.css";
 const notificationsApi = axios.create({ baseURL: API_BASE_URL, timeout: 20000, withCredentials: true });
 
 function formatNotificationDate(value) {
-  if (!value) return "Baru saja";
-  return new Intl.DateTimeFormat("id-ID", {
+  if (!value) return t("Baru saja");
+  return new Intl.DateTimeFormat(getLocale(), {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -21,6 +22,7 @@ function formatNotificationDate(value) {
 }
 
 export default function NotificationsPage() {
+  useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -79,37 +81,37 @@ export default function NotificationsPage() {
       <main className="notifications-page-main">
         {!authLoading && !user ? (
           <GuestAccessPrompt
-            description="Masuk atau daftar agar tidak ketinggalan pengingat pemesanan kamu."
-            title="Jangan lewatkan pengingat penting!"
+            description={t("Masuk atau daftar agar tidak ketinggalan pengingat pemesanan kamu.")}
+            title={t("Jangan lewatkan pengingat penting!")}
           />
         ) : loading ? (
           <section aria-live="polite" className="notifications-empty-state">
-            Memuat notifikasi…
+            {t("Memuat notifikasi…")}
           </section>
         ) : error && !notifications.length ? (
           <section className="notifications-empty-state" role="alert">
-            <h2>Notifikasi belum dapat dimuat</h2>
-            <p>{error}</p>
+            <h2>{t("Notifikasi belum dapat dimuat")}</h2>
+            <p>{t(error)}</p>
             <button className="notifications-retry" onClick={loadNotifications} type="button">
-              Coba lagi
+              {t("Coba lagi")}
             </button>
           </section>
         ) : notifications.length ? (
-          <section aria-label="Daftar notifikasi" className="notifications-inbox">
+          <section aria-label={t("Daftar notifikasi")} className="notifications-inbox">
             <div className="notifications-inbox-heading">
               <div>
-                <p>KOTAK MASUK</p>
-                <h1>Notifikasi</h1>
+                <p>{t("KOTAK MASUK")}</p>
+                <h1>{t("Notifikasi")}</h1>
               </div>
               {unreadCount > 0 && (
                 <button disabled={markingRead} onClick={markAllRead} type="button">
-                  {markingRead ? "Memperbarui…" : "Tandai semua dibaca"}
+                  {markingRead ? t("Memperbarui…") : t("Tandai semua dibaca")}
                 </button>
               )}
             </div>
             {error && (
               <p className="notifications-inline-error" role="alert">
-                {error}
+                {t(error)}
               </p>
             )}
             <div className="notifications-list">
@@ -131,23 +133,23 @@ export default function NotificationsPage() {
                   </span>
                   <div className="notification-card-copy">
                     <div className="notification-card-title-row">
-                      <h2>{supportText(item.title)}</h2>
+                      <h2>{t(supportText(item.title))}</h2>
                       <time>{formatNotificationDate(item.created_at)}</time>
                     </div>
-                    <p>{supportText(item.message)}</p>
+                    <p>{t(supportText(item.message))}</p>
                     {item.booking_code && (
                       <span className="notification-booking-code">
-                        Kode pemesanan: <strong>{item.booking_code}</strong>
+                        {t("Kode pemesanan:")} <strong>{item.booking_code}</strong>
                       </span>
                     )}
                   </div>
-                  {!item.read_at && <span aria-label="Belum dibaca" className="notification-unread-dot" />}
+                  {!item.read_at && <span aria-label={t("Belum dibaca")} className="notification-unread-dot" />}
                 </article>
               ))}
             </div>
           </section>
         ) : (
-          <section aria-label="Daftar notifikasi" className="notifications-empty-state">
+          <section aria-label={t("Daftar notifikasi")} className="notifications-empty-state">
             <span aria-hidden="true" className="notifications-empty-icon">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
@@ -159,8 +161,8 @@ export default function NotificationsPage() {
                 />
               </svg>
             </span>
-            <h2>Belum ada notifikasi</h2>
-            <p>Pengingat pemesanan akan muncul di sini, termasuk 10 menit sebelum jadwal bermain.</p>
+            <h2>{t("Belum ada notifikasi")}</h2>
+            <p>{t("Pengingat pemesanan akan muncul di sini, termasuk 10 menit sebelum jadwal bermain.")}</p>
           </section>
         )}
       </main>

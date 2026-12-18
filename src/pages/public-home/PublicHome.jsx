@@ -1,3 +1,5 @@
+import LanguageSwitch from "../../components/customer/LanguageSwitch.jsx";
+import { t, useLanguage } from "../../i18n/language.js";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -59,7 +61,7 @@ const technologies = [
   },
   {
     title: "Perangkat lunak permainan",
-    text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior penyangga bola-box, dan mode permainan santai.",
+    text: "Unreal Engine 5.x menghadirkan visual lapangan yang realistis. GDR dan myPRACTICE mendukung latihan berbasis data; pilihan permainan mencakup Scramble, Las Vegas, Junior Tee-box, dan mode permainan santai.",
   },
 ];
 
@@ -97,6 +99,8 @@ function AwardIcon() {
 }
 
 export default function PublicHome({ initialAuthMode = null }) {
+  const pageTitle = t("GOLFZON Indonesia | Beranda");
+  useLanguage();
   const { user, loading: authLoading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -142,12 +146,12 @@ export default function PublicHome({ initialAuthMode = null }) {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("public-home-body");
-    document.title = "GOLFZON Indonesia | Home";
+    document.title = pageTitle;
     return () => {
       document.body.classList.remove("public-home-body");
       document.title = previousTitle;
     };
-  }, []);
+  }, [pageTitle]);
 
   useEffect(() => {
     const revealItems = document.querySelectorAll(
@@ -232,18 +236,17 @@ export default function PublicHome({ initialAuthMode = null }) {
           <img
             className="public-home-hero-image"
             src={siteImage("home.hero")}
-            alt="Pegolf sedang menyelesaikan ayunan di dalam simulator GOLFZON."
+            alt={t("Pegolf sedang menyelesaikan ayunan di dalam simulator GOLFZON.")}
           />
           <div className="public-home-hero-inner">
-            <p className="public-home-eyebrow">Simulasi golf kelas dunia</p>
+            <p className="public-home-eyebrow">{t("Simulasi golf kelas dunia")}</p>
             <h1 id="home-title">
               GOLFZON
-              <span>SIMULATOR GOLF</span>
+              <span>{t("SIMULATOR GOLF")}</span>
               INDONESIA
             </h1>
             <p className="public-home-hero-copy">
-              Pengalaman simulasi golf dengan presisi, detail visual, dan teknologi untuk bermain maupun
-              berlatih.
+              {t("Pengalaman simulasi golf dengan presisi, detail visual, dan teknologi untuk bermain maupun berlatih.")}
             </p>
           </div>
         </section>
@@ -252,54 +255,52 @@ export default function PublicHome({ initialAuthMode = null }) {
           <div className="public-home-profile-grid">
             <div
               className="public-home-profile-collage"
-              aria-label="Pengalaman bermain golf bersama GOLFZON"
+              aria-label={t("Pengalaman bermain golf bersama GOLFZON")}
               role="group"
             >
               <figure className="public-home-profile-photo public-home-profile-photo--main">
                 <img
                   src={siteImage("home.gallery.main")}
-                  alt="Area simulator dalam ruangan GOLFZON dengan beberapa area bermain permainan."
+                  alt={t("Area simulator dalam ruangan GOLFZON dengan beberapa area bermain.")}
                   loading="lazy"
                 />
               </figure>
               <figure className="public-home-profile-photo public-home-profile-photo--course">
                 <img
                   src={siteImage("home.gallery.course")}
-                  alt="Pemain menikmati simulator golf GOLFZON."
+                  alt={t("Pemain menikmati simulator golf GOLFZON.")}
                   loading="lazy"
                 />
               </figure>
               <figure className="public-home-profile-photo public-home-profile-photo--wide">
                 <img
                   src={siteImage("home.gallery.wide")}
-                  alt="Pemain berlatih di beberapa area bermain simulator GOLFZON."
+                  alt={t("Pemain berlatih di beberapa area bermain simulator GOLFZON.")}
                   loading="lazy"
                 />
               </figure>
             </div>
             <div className="public-home-profile-copy">
-              <h2 id="about-title">Menghadirkan Teknologi Simulator Golf Kelas Dunia Sejak 2000</h2>
+              <h2 id="about-title">{t("Menghadirkan Teknologi Simulator Golf Kelas Dunia Sejak 2000")}</h2>
               <p className="public-home-profile-lead">
-                GOLFZON menghadirkan pengalaman golf yang realistis dan menyenangkan melalui inovasi simulator
-                kelas dunia.
+                {t("GOLFZON menghadirkan pengalaman golf yang realistis dan menyenangkan melalui inovasi simulator kelas dunia.")}
               </p>
               <p>
-                Dari teknologi sensor presisi hingga visual lapangan yang imersif, kami membuat golf lebih
-                mudah dinikmati kapan saja dan oleh siapa saja.
+                {t("Dari teknologi sensor presisi hingga visual lapangan yang imersif, kami membuat golf lebih mudah dinikmati kapan saja dan oleh siapa saja.")}
               </p>
-              <div className="public-home-profile-awards" aria-label="Penghargaan GOLFZON">
+              <div className="public-home-profile-awards" aria-label={t("Penghargaan GOLFZON")}>
                 <div className="public-home-profile-award">
                   <AwardIcon />
                   <p>
                     <strong>Golf Inc. Magazine</strong>
-                    <span>Produk paling inovatif, 2022</span>
+                    <span>{t("Produk paling inovatif, 2022")}</span>
                   </p>
                 </div>
                 <div className="public-home-profile-award">
                   <AwardIcon />
                   <p>
                     <strong>Golf Digest</strong>
-                    <span>Pilihan Redaksi, 2017–2021</span>
+                    <span>{t("Pilihan Redaksi, 2017–2021")}</span>
                   </p>
                 </div>
               </div>
@@ -310,7 +311,7 @@ export default function PublicHome({ initialAuthMode = null }) {
         <section className="public-home-locations" aria-labelledby="locations-title">
           <div className="public-home-heading-row">
             <div>
-              <h2 id="locations-title">Temukan GOLFZON di Jakarta</h2>
+              <h2 id="locations-title">{t("Temukan GOLFZON di Jakarta")}</h2>
             </div>
           </div>
           <div className="public-home-location-list">
@@ -338,14 +339,14 @@ export default function PublicHome({ initialAuthMode = null }) {
 
         <section className="public-home-why" id="why" aria-labelledby="why-title">
           <div className="public-home-why-heading">
-            <h2 id="why-title">Teknologi di balik setiap ayunan</h2>
+            <h2 id="why-title">{t("Teknologi di balik setiap ayunan")}</h2>
           </div>
           <ul className="public-home-technology-list" role="list">
             {technologies.map(({ title, text }) => (
               <li className="public-home-technology" key={title}>
                 <div className="public-home-technology-card">
-                  <h3>{title}</h3>
-                  <p>{text}</p>
+                  <h3>{t(title)}</h3>
+                  <p>{t(text)}</p>
                 </div>
               </li>
             ))}
@@ -354,8 +355,8 @@ export default function PublicHome({ initialAuthMode = null }) {
 
         <section className="public-home-testimonial" aria-labelledby="testimonial-title">
           <div className="public-home-testimonial-copy">
-            <h2 id="testimonial-title">Kata Pelanggan Kami</h2>
-            <p>Pengalaman berlatih golf di rumah dengan simulator GOLFZON.</p>
+            <h2 id="testimonial-title">{t("Kata Pelanggan Kami")}</h2>
+            <p>{t("Pengalaman berlatih golf di rumah dengan simulator GOLFZON.")}</p>
           </div>
           <figure className="public-home-testimonial-figure">
             <blockquote>
@@ -364,7 +365,7 @@ export default function PublicHome({ initialAuthMode = null }) {
                   <span className="public-home-testimonial-icon" aria-hidden="true">
                     <FontAwesomeIcon icon={icon} />
                   </span>
-                  <p>{text}</p>
+                  <p>{t(text)}</p>
                   <FontAwesomeIcon
                     className="public-home-testimonial-quote"
                     icon={faQuoteRight}
@@ -380,17 +381,17 @@ export default function PublicHome({ initialAuthMode = null }) {
       <footer className="public-home-footer">
         <div className="public-home-footer-main">
           <div className="public-home-footer-brand">
-            <a href="#home" aria-label="GOLFZON Indonesia, kembali ke atas">
+            <a href="#home" aria-label={t("GOLFZON Indonesia, kembali ke atas")}>
               <img src="/golfzon-logo.svg" alt="" width="270" height="97" loading="lazy" />
             </a>
-            <p>Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.</p>
+            <p>{t("Pengalaman simulasi golf untuk bermain dan berlatih di dalam ruang.")}</p>
           </div>
-          <Suspense fallback={<p role="status">Memuat peta…</p>}>
+          <Suspense fallback={<p role="status">{t("Memuat peta…")}</p>}>
             <JakartaLocationMap locations={jakartaLocations} />
           </Suspense>
         </div>
         <div className="public-home-footer-bottom">
-          <span>Hak cipta {new Date().getFullYear()} GOLFZON Indonesia</span>
+          <span>{t("Hak cipta")} {new Date().getFullYear()} GOLFZON Indonesia</span>
         </div>
       </footer>
       {!authLoading && !user && authMode && (
@@ -400,6 +401,7 @@ export default function PublicHome({ initialAuthMode = null }) {
             if (event.target === event.currentTarget) closeAuthPopup();
           }}
         >
+          <div className="auth-popup-language"><LanguageSwitch /></div>
           {authMode === "register" ? (
             <Register onLogin={() => setAuthMode("login")} />
           ) : authMode === "reset" ? (

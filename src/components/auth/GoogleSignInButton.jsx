@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../i18n/language.js";
 import { useEffect, useRef } from "react";
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -21,6 +22,7 @@ function loadGoogleScript() {
 }
 
 export default function GoogleSignInButton({ onCredential, onError, text = "signin_with" }) {
+  useLanguage();
   const callbacksRef = useRef({ onCredential, onError });
   callbacksRef.current = { onCredential, onError };
 
@@ -68,7 +70,7 @@ export default function GoogleSignInButton({ onCredential, onError, text = "sign
   const action = text === "signup_with" ? "Daftar" : "Masuk";
   return (
     <button
-      aria-label={`${action} dengan Google`}
+      aria-label={t(action + " dengan Google")}
       className="google-login-button"
       onClick={() =>
         GOOGLE_CLIENT_ID

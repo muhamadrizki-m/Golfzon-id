@@ -1,3 +1,5 @@
+import LanguageSwitch from "../LanguageSwitch.jsx";
+import { t, useLanguage } from "../../../i18n/language.js";
 import { supportText } from "../../../utils/displayLabels.js";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -23,6 +25,7 @@ function readCustomerProfile() {
 }
 
 export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
+  useLanguage();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const brandPath = user ? "/dashboard" : "/";
@@ -151,21 +154,21 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
       <header
         className={`customer-nav${isScrolled ? " is-scrolled" : ""}${keyboardOpen ? " is-keyboard-open" : ""}${hideMobileTopBar ? " customer-nav--hide-mobile-top" : ""}`}
       >
-        <Link aria-label="Golfzon ID halaman utama" className="customer-nav-brand" to={brandPath}>
+        <Link aria-label={t("Golfzon ID halaman utama")} className="customer-nav-brand" to={brandPath}>
           <img alt="GOLFZON" className="customer-nav-logo" src="/golfzon-logo.svg" />
         </Link>
 
-        <nav aria-label="Navigasi pelanggan" className="customer-nav-items">
+        <nav aria-label={t("Navigasi pelanggan")} className="customer-nav-items">
           {items.map((item) => (
             <NavLink
-              aria-label={item.label}
+              aria-label={t(item.label)}
               className={({ isActive }) => `customer-nav-item${isActive ? " is-active" : ""}`}
               end={item.end}
               key={item.to}
-              title={item.label}
+              title={t(item.label)}
               to={item.to}
             >
-              <span className="customer-nav-label">{item.label}</span>
+              <span className="customer-nav-label">{t(item.label)}</span>
             </NavLink>
           ))}
           <div className="customer-nav-support" ref={supportRef}>
@@ -180,7 +183,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               }}
               type="button"
             >
-              <span>Bantuan</span>
+              <span>{t("Bantuan")}</span>
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
                 <path
                   d="m4 6 4 4 4-4"
@@ -192,7 +195,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               </svg>
             </button>
             {supportOpen && (
-              <div aria-label="Bantuan" className="customer-nav-support-menu" role="dialog">
+              <div aria-label={t("Bantuan")} className="customer-nav-support-menu" role="dialog">
                 <Link
                   className="customer-nav-support-option"
                   to="/help-desk"
@@ -207,7 +210,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                       strokeLinecap="round"
                     />
                   </svg>
-                  Pusat Bantuan
+                  {t("Pusat Bantuan")}
                 </Link>
                 <Link
                   className="customer-nav-support-option"
@@ -223,7 +226,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                     />
                     <path d="M8 11h8m-8 3h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                   </svg>
-                  Hubungi Kami
+                  {t("Hubungi Kami")}
                 </Link>
               </div>
             )}
@@ -231,9 +234,10 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
         </nav>
 
         <div className="customer-nav-actions">
+          <LanguageSwitch />
           {!user ? (
             <Link className="customer-nav-booking" to="/login">
-              MASUK
+              {t("MASUK")}
             </Link>
           ) : (
             <>
@@ -243,8 +247,8 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                   aria-haspopup="dialog"
                   aria-label={
                     unreadNotificationCount
-                      ? `Notifikasi, ${unreadNotificationCount} belum dibaca`
-                      : "Notifikasi"
+                      ? t`Notifikasi, ${unreadNotificationCount} belum dibaca`
+                      : t("Notifikasi")
                   }
                   className="customer-nav-icon-button"
                   onClick={() => {
@@ -271,8 +275,8 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                   </span>
                 </button>
                 {notificationOpen && (
-                  <div aria-label="Notifikasi" className="customer-nav-notification-menu" role="dialog">
-                    <strong>Notifikasi</strong>
+                  <div aria-label={t("Notifikasi")} className="customer-nav-notification-menu" role="dialog">
+                    <strong>{t("Notifikasi")}</strong>
                     {notificationItems.length ? (
                       <>
                         <div className="customer-nav-notification-list">
@@ -283,8 +287,8 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                               onClick={() => setNotificationOpen(false)}
                               to="/notifications"
                             >
-                              <span>{supportText(item.title)}</span>
-                              <small>{supportText(item.message)}</small>
+                              <span>{t(supportText(item.title))}</span>
+                              <small>{t(supportText(item.message))}</small>
                             </Link>
                           ))}
                         </div>
@@ -293,11 +297,11 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                           onClick={() => setNotificationOpen(false)}
                           to="/notifications"
                         >
-                          Lihat semua notifikasi
+                          {t("Lihat semua notifikasi")}
                         </Link>
                       </>
                     ) : (
-                      <p>Belum ada notifikasi baru.</p>
+                      <p>{t("Belum ada notifikasi baru.")}</p>
                     )}
                   </div>
                 )}
@@ -307,7 +311,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                 <button
                   aria-expanded={profileOpen}
                   aria-haspopup="dialog"
-                  aria-label={profileName ? `Profil: ${profileName}` : "Profil pengguna"}
+                  aria-label={profileName ? t`Profil: ${profileName}` : t("Profil pengguna")}
                   className="customer-nav-profile-trigger"
                   onClick={() => {
                     setProfileOpen((open) => !open);
@@ -335,7 +339,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                       />
                     )}
                   </span>
-                  {profileName && <span className="customer-nav-profile-name">{profileName}</span>}
+                  {profileName && <span className="customer-nav-profile-name">{t(profileName)}</span>}
                   <svg
                     aria-hidden="true"
                     className="customer-nav-profile-chevron"
@@ -353,10 +357,10 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                 </button>
 
                 {profileOpen && (
-                  <div aria-label="Profil" className="customer-nav-profile-menu" role="dialog">
-                    <p className="customer-nav-profile-menu-title">{profileName || "Profil"}</p>
+                  <div aria-label={t("Profil")} className="customer-nav-profile-menu" role="dialog">
+                    <p className="customer-nav-profile-menu-title">{profileName || t("Profil")}</p>
                     <span className="customer-nav-profile-email">
-                      {profileEmail || "Data profil belum tersedia"}
+                      {profileEmail || t("Data profil belum tersedia")}
                     </span>
                     <div className="customer-nav-profile-menu-links">
                       <Link to="/account" onClick={() => setProfileOpen(false)}>
@@ -369,7 +373,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                             strokeLinecap="round"
                           />
                         </svg>
-                        Informasi Akun
+                        {t("Informasi Akun")}
                       </Link>
                       <Link to="/my-booking" onClick={() => setProfileOpen(false)}>
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -389,7 +393,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                             strokeLinecap="round"
                           />
                         </svg>
-                        Pemesanan Saya
+                        {t("Pemesanan Saya")}
                       </Link>
                       <button
                         onClick={async () => {
@@ -407,7 +411,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                             strokeLinejoin="round"
                           />
                         </svg>
-                        Keluar
+                        {t("Keluar")}
                       </button>
                     </div>
                   </div>
@@ -420,7 +424,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
         <div className="customer-nav-mobile" ref={mobileMenuRef}>
           <button
             aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-label={mobileMenuOpen ? t("Tutup menu") : t("Buka menu")}
             className="customer-nav-hamburger"
             onClick={() => setMobileMenuOpen((open) => !open)}
             type="button"
@@ -430,39 +434,39 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
             <span />
           </button>
           {mobileMenuOpen && (
-            <nav aria-label="Menu pelanggan" className="customer-nav-mobile-menu">
+            <nav aria-label={t("Menu pelanggan")} className="customer-nav-mobile-menu">
               <div className="customer-nav-mobile-menu-group">
-                <span className="customer-nav-mobile-menu-label">Navigasi</span>
+                <span className="customer-nav-mobile-menu-label">{t("Navigasi")}</span>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/">
-                  Beranda
+                  {t("Beranda")}
                 </Link>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/our-facility">
-                  Fasilitas
+                  {t("Fasilitas")}
                 </Link>
-                <span className="customer-nav-mobile-menu-label">Bantuan</span>
+                <span className="customer-nav-mobile-menu-label">{t("Bantuan")}</span>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/help-desk">
-                  Pusat Bantuan
+                  {t("Pusat Bantuan")}
                 </Link>
                 <Link onClick={() => setMobileMenuOpen(false)} to="/contact-us">
-                  Hubungi Kami
+                  {t("Hubungi Kami")}
                 </Link>
               </div>
               <div className="customer-nav-mobile-menu-group">
-                <span className="customer-nav-mobile-menu-label">Akun</span>
+                <span className="customer-nav-mobile-menu-label">{t("Akun")}</span>
                 {!user ? (
                   <Link onClick={() => setMobileMenuOpen(false)} to="/login">
-                    Masuk
+                    {t("Masuk")}
                   </Link>
                 ) : (
                   <>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/notifications">
-                      Notifikasi
+                      {t("Notifikasi")}
                     </Link>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/account">
-                      Informasi Akun
+                      {t("Informasi Akun")}
                     </Link>
                     <Link onClick={() => setMobileMenuOpen(false)} to="/my-booking">
-                      Pemesanan Saya
+                      {t("Pemesanan Saya")}
                     </Link>
                     <button
                       onClick={async () => {
@@ -472,7 +476,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
                       }}
                       type="button"
                     >
-                      Keluar
+                      {t("Keluar")}
                     </button>
                   </>
                 )}
@@ -482,7 +486,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
         </div>
       </header>
 
-      <nav aria-label="Navigasi ponsel" className="customer-nav-mobile-bottom" ref={mobileBottomRef}>
+      <nav aria-label={t("Navigasi ponsel")} className="customer-nav-mobile-bottom" ref={mobileBottomRef}>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
           to="/our-facility"
@@ -496,7 +500,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               strokeLinejoin="round"
             />
           </svg>
-          <span>Fasilitas</span>
+          <span>{t("Fasilitas")}</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -511,7 +515,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               strokeLinecap="round"
             />
           </svg>
-          <span>Pemesanan Saya</span>
+          <span>{t("Pemesanan Saya")}</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -533,7 +537,7 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
               </span>
             )}
           </span>
-          <span>Notifikasi</span>
+          <span>{t("Notifikasi")}</span>
         </NavLink>
         <NavLink
           className={({ isActive }) => `customer-nav-mobile-bottom-item${isActive ? " is-active" : ""}`}
@@ -543,8 +547,9 @@ export default function NavbarDashboardCustomer({ hideMobileTopBar = false }) {
             <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
             <path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
           </svg>
-          <span>Akun</span>
+          <span>{t("Akun")}</span>
         </NavLink>
+        <LanguageSwitch mobile />
       </nav>
     </>
   );

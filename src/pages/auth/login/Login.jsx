@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import PasswordToggle from "../../../components/auth/PasswordToggle.jsx";
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -33,6 +34,7 @@ function clearPendingLoginOtp() {
 }
 
 function Login({ onClose, onRegister, onForgotPassword }) {
+  useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
@@ -145,12 +147,12 @@ function Login({ onClose, onRegister, onForgotPassword }) {
         className={`auth-popup-header ${otpStepOpen ? "auth-popup-header--register" : "auth-popup-header--login"}`}
       >
         {otpStepOpen ? (
-          <h1 id="login-otp-title">Masukkan kode OTP</h1>
+          <h1 id="login-otp-title">{t("Masukkan kode OTP")}</h1>
         ) : (
           <h1 id="login-title">
-            Temukan Ayunan
+            {t("Temukan Ayunan")}
             <br />
-            Terbaikmu!
+            {t("Terbaikmu!")}
           </h1>
         )}
         <img
@@ -167,17 +169,17 @@ function Login({ onClose, onRegister, onForgotPassword }) {
         {otpStepOpen ? (
           <>
             <p className="register-step-intro">
-              Kami mengirim kode 6 digit ke <strong>{otpEmail}</strong>. Kode berlaku selama 5 menit.
+              {t("Kami mengirim kode 6 digit ke")} <strong>{otpEmail}</strong>{t(". Kode berlaku selama 5 menit.")}
             </p>
             <div className="register-email-correction">
-              <span>Bukan email Anda?</span>
+              <span>{t("Bukan email Anda?")}</span>
               <button className="register-change-email" onClick={closeOtpDialog} type="button">
-                Ubah email
+                {t("Ubah email")}
               </button>
             </div>
             <form onSubmit={handleVerifyLoginOtp}>
               <div className="form-field">
-                <label htmlFor="login-otp">Kode OTP</label>
+                <label htmlFor="login-otp">{t("Kode OTP")}</label>
                 <input
                   autoComplete="one-time-code"
                   autoFocus
@@ -192,10 +194,10 @@ function Login({ onClose, onRegister, onForgotPassword }) {
                 />
               </div>
               <p aria-live="polite" className="form-message" role="status">
-                {message}
+                {t(message)}
               </p>
               <button className="login-submit" disabled={submitting} type="submit">
-                {submitting ? "Memverifikasi…" : "Verifikasi dan masuk"}
+                {submitting ? t("Memverifikasi…") : t("Verifikasi dan masuk")}
               </button>
               <button
                 className="register-resend-otp"
@@ -203,7 +205,7 @@ function Login({ onClose, onRegister, onForgotPassword }) {
                 onClick={handleResendLoginOtp}
                 type="button"
               >
-                Kirim ulang kode
+                {t("Kirim ulang kode")}
               </button>
             </form>
           </>
@@ -216,20 +218,20 @@ function Login({ onClose, onRegister, onForgotPassword }) {
                   autoComplete="email"
                   id="email"
                   name="email"
-                  placeholder="Masukkan email"
+                  placeholder={t("Masukkan email")}
                   required
                   type="email"
                 />
               </div>
 
               <div className="form-field">
-                <label htmlFor="password">Kata sandi</label>
+                <label htmlFor="password">{t("Kata sandi")}</label>
                 <div className="password-control">
                   <input
                     autoComplete="current-password"
                     id="password"
                     name="password"
-                    placeholder="Masukkan kata sandi"
+                    placeholder={t("Masukkan kata sandi")}
                     required
                     type={showPassword ? "text" : "password"}
                   />
@@ -239,28 +241,28 @@ function Login({ onClose, onRegister, onForgotPassword }) {
 
               {onForgotPassword && (
                 <button className="auth-reset-link" type="button" onClick={onForgotPassword} disabled={submitting}>
-                  Lupa kata sandi?
+                  {t("Lupa kata sandi?")}
                 </button>
               )}
               <button className="login-submit" disabled={submitting} type="submit">
-                {submitting ? "Memproses…" : "Masuk"}
+                {submitting ? t("Memproses…") : t("Masuk")}
               </button>
               <div aria-hidden="true" className="login-divider">
-                <span>atau</span>
+                <span>{t("atau")}</span>
               </div>
               <GoogleSignInButton onCredential={handleGoogleCredential} onError={setMessage} />
               <button className="login-guest" onClick={browseAsGuest} type="button">
-                Lanjutkan sebagai tamu
+                {t("Lanjutkan sebagai tamu")}
               </button>
               <p aria-live="polite" className="form-message" role="status">
-                {message}
+                {t(message)}
               </p>
             </form>
 
             <div className="auth-popup-switch">
-              <span>Belum punya akun?</span>
+              <span>{t("Belum punya akun?")}</span>
               <button onClick={goToRegister} type="button">
-                Daftar
+                {t("Daftar")}
               </button>
             </div>
           </>

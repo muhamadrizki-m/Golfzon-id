@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -25,6 +26,7 @@ function readProfile() {
 }
 
 export default function AccountPage() {
+  const language = useLanguage();
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -65,7 +67,7 @@ export default function AccountPage() {
         viewportMeta.content = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
       }
     }
-    document.title = "GOLFZON ID | Informasi Akun";
+    document.title = t("GOLFZON ID | Informasi Akun");
 
     return () => {
       document.body.classList.remove("account-page-body");
@@ -73,7 +75,7 @@ export default function AccountPage() {
       if (viewportMeta && previousViewportContent) viewportMeta.content = previousViewportContent;
       document.title = previousTitle;
     };
-  }, []);
+  }, [language]);
 
   function saveProfile(event) {
     event.preventDefault();
@@ -204,23 +206,23 @@ export default function AccountPage() {
       <NavbarDashboardCustomer hideMobileTopBar />
       <main className="account-page-main">
         <div className="account-mobile-header">
-          <strong>Akun Saya</strong>
+          <strong>{t("Akun Saya")}</strong>
           {mobileProfileOpen && (
             <button
               className="account-mobile-profile-back account-mobile-profile-back--header"
               onClick={() => setMobileProfileOpen(false)}
               type="button"
             >
-              ‹ Kembali ke akun
+              {t("‹ Kembali ke akun")}
             </button>
           )}
         </div>
         <Link className="account-page-back" to="/dashboard">
           <FontAwesomeIcon aria-hidden="true" icon={faArrowLeft} />
-          Kembali ke beranda
+          {t("Kembali ke beranda")}
         </Link>
         {!mobileProfileOpen && (
-          <section aria-label="Ringkasan akun" className="account-mobile-overview">
+          <section aria-label={t("Ringkasan akun")} className="account-mobile-overview">
             <article className="account-mobile-profile-card">
               <div aria-hidden="true" className="account-mobile-avatar">
                 <FontAwesomeIcon icon={faUser} />
@@ -235,19 +237,19 @@ export default function AccountPage() {
                 )}
               </div>
               <div className="account-mobile-profile-copy">
-                <strong>{form.name || "Nama akun"}</strong>
+                <strong>{form.name || t("Nama akun")}</strong>
                 <span>{form.email || user?.email || "Email"}</span>
               </div>
             </article>
-            <nav aria-label="Menu akun" className="account-mobile-links">
+            <nav aria-label={t("Menu akun")} className="account-mobile-links">
               <button
                 className="account-mobile-link"
                 onClick={() => setMobileProfileOpen(true)}
                 type="button"
               >
                 <span>
-                  <strong>Informasi Profil</strong>
-                  <small>Kelola data pribadi</small>
+                  <strong>{t("Informasi Profil")}</strong>
+                  <small>{t("Kelola data pribadi")}</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -257,8 +259,8 @@ export default function AccountPage() {
               </button>
               <Link className="account-mobile-link" to="/">
                 <span>
-                  <strong>Tentang Kami</strong>
-                  <small>Kenali GOLFZON</small>
+                  <strong>{t("Tentang Kami")}</strong>
+                  <small>{t("Kenali GOLFZON")}</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -268,8 +270,8 @@ export default function AccountPage() {
               </Link>
               <Link className="account-mobile-link" to="/help-desk">
                 <span>
-                  <strong>Pusat Bantuan</strong>
-                  <small>Cari jawaban dan bantuan</small>
+                  <strong>{t("Pusat Bantuan")}</strong>
+                  <small>{t("Cari jawaban dan bantuan")}</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -279,8 +281,8 @@ export default function AccountPage() {
               </Link>
               <Link className="account-mobile-link" to="/contact-us">
                 <span>
-                  <strong>Hubungi Kami</strong>
-                  <small>Hubungi tim kami</small>
+                  <strong>{t("Hubungi Kami")}</strong>
+                  <small>{t("Hubungi tim kami")}</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -297,8 +299,8 @@ export default function AccountPage() {
                 type="button"
               >
                 <span>
-                  <strong>Keluar</strong>
-                  <small>Keluar dari akun</small>
+                  <strong>{t("Keluar")}</strong>
+                  <small>{t("Keluar dari akun")}</small>
                 </span>
                 <FontAwesomeIcon
                   aria-hidden="true"
@@ -327,12 +329,12 @@ export default function AccountPage() {
                 )}
               </div>
               <div className="account-profile-identity">
-                <strong>{form.name || "Nama akun"}</strong>
-                <span>{form.email || "Akun GOLFZON"}</span>
+                <strong>{form.name || t("Nama akun")}</strong>
+                <span>{form.email || t("Akun GOLFZON")}</span>
               </div>
               <input
                 accept="image/*"
-                aria-label="Pilih foto profil"
+                aria-label={t("Pilih foto profil")}
                 className="account-photo-input"
                 onChange={handlePhotoChange}
                 ref={avatarInputRef}
@@ -344,7 +346,7 @@ export default function AccountPage() {
                 type="button"
               >
                 <FontAwesomeIcon aria-hidden="true" icon={faCamera} />
-                Ganti Foto
+                {t("Ganti Foto")}
               </button>
             </div>
             {photoMessage && (
@@ -353,10 +355,10 @@ export default function AccountPage() {
               </p>
             )}
             <form className="account-info-form" onSubmit={saveProfile}>
-              <h3 className="account-info-subheading">Data Pribadi</h3>
+              <h3 className="account-info-subheading">{t("Data Pribadi")}</h3>
               <div className="account-info-fields">
                 <label>
-                  <span>Nama</span>
+                  <span>{t("Nama")}</span>
                   <input
                     autoComplete="name"
                     maxLength="100"
@@ -366,9 +368,9 @@ export default function AccountPage() {
                   />
                 </label>
                 <label>
-                  <span>Alamat email</span>
+                  <span>{t("Alamat email")}</span>
                   <input
-                    aria-label="Ubah email dengan verifikasi OTP"
+                    aria-label={t("Ubah email dengan verifikasi OTP")}
                     onClick={() => openAccountChange("email")}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -381,21 +383,21 @@ export default function AccountPage() {
                   />
                 </label>
                 <label>
-                  <span>Nomor telepon</span>
+                  <span>{t("Nomor telepon")}</span>
                   <input
                     autoComplete="tel"
                     inputMode="tel"
                     maxLength="20"
                     onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
-                    placeholder="Masukkan nomor telepon"
+                    placeholder={t("Masukkan nomor telepon")}
                     type="tel"
                     value={form.phone}
                   />
                 </label>
                 <label className="account-password-field">
-                  <span>Kata sandi</span>
+                  <span>{t("Kata sandi")}</span>
                   <input
-                    aria-label="Ubah kata sandi dengan verifikasi OTP"
+                    aria-label={t("Ubah kata sandi dengan verifikasi OTP")}
                     onClick={() => openAccountChange("password")}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -411,12 +413,12 @@ export default function AccountPage() {
               </div>
               <div aria-live="polite" className="account-info-form-footer">
                 <p>{savedMessage || ""}</p>
-                <button type="submit">Simpan perubahan</button>
+                <button type="submit">{t("Simpan perubahan")}</button>
               </div>
             </form>
             <p className="account-page-storage-note">
               <FontAwesomeIcon aria-hidden="true" icon={faShieldHalved} />
-              Perubahan profil dari halaman ini saat ini disimpan di browser ini.
+              {t("Perubahan profil dari halaman ini saat ini disimpan di browser ini.")}
             </p>
           </section>
         </div>
@@ -435,7 +437,7 @@ export default function AccountPage() {
             role="dialog"
           >
             <button
-              aria-label="Tutup"
+              aria-label={t("Tutup")}
               className="account-change-close"
               disabled={accountChangeBusy}
               onClick={() => setAccountChangeMode("")}
@@ -443,18 +445,18 @@ export default function AccountPage() {
             >
               ×
             </button>
-            <p className="account-change-eyebrow">VERIFIKASI AKUN</p>
-            <h2 id="account-change-title">Pemberitahuan!</h2>
+            <p className="account-change-eyebrow">{t("VERIFIKASI AKUN")}</p>
+            <h2 id="account-change-title">{t("Pemberitahuan!")}</h2>
             <p className="account-change-copy">
               {accountChangeStep === "notice"
-                ? `Untuk mengubah ${accountChangeMode === "email" ? "email" : "kata sandi"}, masukkan kode OTP dari email Anda (${user?.email || form.email}).`
-                : `Kode OTP sudah dikirim ke email akunmu (${user?.email || form.email}). Masukkan kode untuk melanjutkan perubahan.`}
+                ? t`Untuk mengubah ${accountChangeMode === "email" ? "email" : t("kata sandi")}, masukkan kode OTP dari email Anda (${user?.email || form.email}).`
+                : t`Kode OTP sudah dikirim ke email akunmu (${user?.email || form.email}). Masukkan kode untuk melanjutkan perubahan.`}
             </p>
             {accountChangeStep === "notice" ? (
               <form onSubmit={sendAccountChangeOtp}>
                 {accountChangeMode === "email" ? (
                   <label className="account-change-field">
-                    <span>Email baru</span>
+                    <span>{t("Email baru")}</span>
                     <input
                       autoComplete="email"
                       onChange={(event) => setAccountChangeEmail(event.target.value)}
@@ -467,7 +469,7 @@ export default function AccountPage() {
                 ) : (
                   <>
                     <label className="account-change-field">
-                      <span>Kata sandi baru</span>
+                      <span>{t("Kata sandi baru")}</span>
                       <input
                         autoComplete="new-password"
                         minLength="8"
@@ -478,7 +480,7 @@ export default function AccountPage() {
                       />
                     </label>
                     <label className="account-change-field">
-                      <span>Konfirmasi kata sandi baru</span>
+                      <span>{t("Konfirmasi kata sandi baru")}</span>
                       <input
                         autoComplete="new-password"
                         minLength="8"
@@ -492,17 +494,17 @@ export default function AccountPage() {
                 )}
                 {accountChangeMessage && (
                   <p aria-live="polite" className="account-change-message" role="status">
-                    {accountChangeMessage}
+                    {t(accountChangeMessage)}
                   </p>
                 )}
                 <button className="account-change-submit" disabled={accountChangeBusy} type="submit">
-                  {accountChangeBusy ? "Mengirim OTP…" : "Kirim OTP"}
+                  {accountChangeBusy ? t("Mengirim OTP…") : t("Kirim OTP")}
                 </button>
               </form>
             ) : (
               <form onSubmit={verifyAccountChangeOtp}>
                 <label className="account-change-field">
-                  <span>Kode OTP</span>
+                  <span>{t("Kode OTP")}</span>
                   <input
                     autoComplete="one-time-code"
                     autoFocus
@@ -518,11 +520,11 @@ export default function AccountPage() {
                 </label>
                 {accountChangeMessage && (
                   <p aria-live="polite" className="account-change-message" role="status">
-                    {accountChangeMessage}
+                    {t(accountChangeMessage)}
                   </p>
                 )}
                 <button className="account-change-submit" disabled={accountChangeBusy} type="submit">
-                  {accountChangeBusy ? "Memverifikasi…" : "Verifikasi dan ubah"}
+                  {accountChangeBusy ? t("Memverifikasi…") : t("Verifikasi dan ubah")}
                 </button>
                 <button
                   className="account-change-resend"
@@ -530,7 +532,7 @@ export default function AccountPage() {
                   onClick={() => sendAccountChangeOtp()}
                   type="button"
                 >
-                  Kirim ulang OTP
+                  {t("Kirim ulang OTP")}
                 </button>
               </form>
             )}

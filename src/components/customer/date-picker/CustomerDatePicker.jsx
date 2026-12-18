@@ -1,3 +1,4 @@
+import { t, useLanguage, getLocale } from "../../../i18n/language.js";
 import { useEffect, useRef, useState } from "react";
 import "../../../styles/CustomerDatePicker.css";
 
@@ -12,7 +13,7 @@ function toDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return `${year}-${month}-${t(day)}`;
 }
 
 function shiftMonth(date, amount) {
@@ -20,7 +21,7 @@ function shiftMonth(date, amount) {
 }
 
 function formatSelectedDate(value) {
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: "short",
     day: "2-digit",
     month: "short",
@@ -29,6 +30,7 @@ function formatSelectedDate(value) {
 }
 
 function MonthCalendar({ month, selectedDate, minDate, onSelect }) {
+  useLanguage();
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const leadingDays = (firstDay.getDay() + 6) % 7;
@@ -40,13 +42,13 @@ function MonthCalendar({ month, selectedDate, minDate, onSelect }) {
 
   return (
     <section
-      aria-label={new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month)}
+      aria-label={new Intl.DateTimeFormat(getLocale(), { month: "long", year: "numeric" }).format(month)}
       className="customer-date-month"
     >
-      <h3>{new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month)}</h3>
+      <h3>{new Intl.DateTimeFormat(getLocale(), { month: "long", year: "numeric" }).format(month)}</h3>
       <div className="customer-date-weekdays" aria-hidden="true">
         {WEEKDAYS.map((weekday) => (
-          <span key={weekday}>{weekday}</span>
+          <span key={weekday}>{t(weekday)}</span>
         ))}
       </div>
       <div className="customer-date-days">
@@ -65,7 +67,7 @@ function MonthCalendar({ month, selectedDate, minDate, onSelect }) {
               onClick={() => onSelect(dateKey)}
               type="button"
             >
-              {day}
+              {t(day)}
             </button>
           );
         })}
@@ -75,6 +77,7 @@ function MonthCalendar({ month, selectedDate, minDate, onSelect }) {
 }
 
 export default function CustomerDatePicker({ value, onChange, minDate }) {
+  useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const date = parseDate(value);
@@ -107,11 +110,11 @@ export default function CustomerDatePicker({ value, onChange, minDate }) {
 
   return (
     <div className="customer-date-picker" ref={pickerRef}>
-      <span className="customer-date-picker-label">Hari bermain</span>
+      <span className="customer-date-picker-label">{t("Hari bermain")}</span>
       <button
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        aria-label={`Hari bermain: ${formatSelectedDate(value)}`}
+        aria-label={t`Hari bermain: ${formatSelectedDate(value)}`}
         className="customer-date-picker-trigger"
         onClick={openPicker}
         type="button"
@@ -128,15 +131,15 @@ export default function CustomerDatePicker({ value, onChange, minDate }) {
         <span>{formatSelectedDate(value)}</span>
       </button>
       {isOpen && (
-        <div aria-label="Pilih hari bermain" className="customer-date-popover" role="dialog">
+        <div aria-label={t("Pilih hari bermain")} className="customer-date-popover" role="dialog">
           <header className="customer-date-popover-header">
             <div>
-              <h2>Pilih hari bermain</h2>
+              <h2>{t("Pilih hari bermain")}</h2>
               <p>{formatSelectedDate(value)}</p>
             </div>
             <div className="customer-date-month-controls">
               <button
-                aria-label="Bulan sebelumnya"
+                aria-label={t("Bulan sebelumnya")}
                 disabled={visibleMonth <= currentMonth}
                 onClick={() => setVisibleMonth((month) => shiftMonth(month, -1))}
                 type="button"
@@ -152,7 +155,7 @@ export default function CustomerDatePicker({ value, onChange, minDate }) {
                 </svg>
               </button>
               <button
-                aria-label="Bulan berikutnya"
+                aria-label={t("Bulan berikutnya")}
                 onClick={() => setVisibleMonth((month) => shiftMonth(month, 1))}
                 type="button"
               >

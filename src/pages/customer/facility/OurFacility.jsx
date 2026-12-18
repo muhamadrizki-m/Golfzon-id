@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../../i18n/language.js";
 import { roomLabel } from "../../../utils/displayLabels.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
@@ -43,6 +44,7 @@ function normalizeQuickBookingTime(hourValue, minuteValue) {
 }
 
 function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
+  useLanguage();
   const navigate = useNavigate();
   const [location, setLocation] = useState("");
   const [players, setPlayers] = useState("2");
@@ -130,7 +132,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         className="customer-search-field customer-search-field--facility"
         htmlFor="facility-location-our"
       >
-        <span>Lokasi</span>
+        <span>{t("Lokasi")}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <path
             d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"
@@ -146,7 +148,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           required
         >
           <option value="" disabled>
-            Pilih lokasi
+            {t("Pilih lokasi")}
           </option>
           {outlets.map((outlet) => (
             <option key={outlet.outlet_uuid} value={outlet.outlet_name}>
@@ -159,7 +161,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         className="customer-search-field customer-search-field--room-type"
         htmlFor="room-type-quick-booking"
       >
-        <span>Tipe ruangan</span>
+        <span>{t("Tipe ruangan")}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.8" />
           <path
@@ -184,7 +186,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
       </label>
       <CustomerDatePicker minDate={getJakartaDate()} onChange={onPlayDateChange} value={playDate} />
       <label className="customer-search-field customer-search-field--players" htmlFor="player-count-our">
-        <span>Jumlah orang</span>
+        <span>{t("Jumlah orang")}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
           <path
@@ -208,7 +210,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         className={`customer-search-field customer-search-field--time${timePickerOpen ? " is-open" : ""}`}
         ref={timePickerRef}
       >
-        <span>Jam bermain</span>
+        <span>{t("Jam bermain")}</span>
         <button
           aria-controls="quick-booking-time-popover"
           aria-expanded={timePickerOpen}
@@ -240,19 +242,19 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         </button>
         {timePickerOpen && (
           <div
-            aria-label="Pilih waktu bermain"
+            aria-label={t("Pilih waktu bermain")}
             className="quick-booking-time-popover"
             id="quick-booking-time-popover"
             role="dialog"
           >
             <div className="quick-booking-time-controls">
               <div className="quick-booking-time-row">
-                <span>Jam</span>
-                <button aria-label="Kurangi jam" onClick={() => shiftPlayTime(-60)} type="button">
+                <span>{t("Jam")}</span>
+                <button aria-label={t("Kurangi jam")} onClick={() => shiftPlayTime(-60)} type="button">
                   −
                 </button>
                 <input
-                  aria-label="Jam mulai"
+                  aria-label={t("Jam mulai")}
                   inputMode="numeric"
                   maxLength={2}
                   onBlur={() => setNormalizedPlayTime()}
@@ -260,17 +262,17 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
                   required
                   value={playHour}
                 />
-                <button aria-label="Tambah jam" onClick={() => shiftPlayTime(60)} type="button">
+                <button aria-label={t("Tambah jam")} onClick={() => shiftPlayTime(60)} type="button">
                   +
                 </button>
               </div>
               <div className="quick-booking-time-row">
-                <span>Menit</span>
-                <button aria-label="Kurangi 15 menit" onClick={() => shiftPlayTime(-15)} type="button">
+                <span>{t("Menit")}</span>
+                <button aria-label={t("Kurangi 15 menit")} onClick={() => shiftPlayTime(-15)} type="button">
                   −
                 </button>
                 <input
-                  aria-label="Menit mulai"
+                  aria-label={t("Menit mulai")}
                   inputMode="numeric"
                   maxLength={2}
                   onBlur={() => setNormalizedPlayTime()}
@@ -278,7 +280,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
                   required
                   value={playMinute}
                 />
-                <button aria-label="Tambah 15 menit" onClick={() => shiftPlayTime(15)} type="button">
+                <button aria-label={t("Tambah 15 menit")} onClick={() => shiftPlayTime(15)} type="button">
                   +
                 </button>
               </div>
@@ -291,14 +293,14 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
                 }}
                 type="button"
               >
-                Selesai
+                {t("Selesai")}
               </button>
             </div>
           </div>
         )}
       </div>
       <label className="customer-search-field customer-search-field--duration" htmlFor="play-duration-our">
-        <span>Durasi bermain</span>
+        <span>{t("Durasi bermain")}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
           <path
@@ -312,7 +314,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
         <select id="play-duration-our" onChange={(event) => setDuration(event.target.value)} value={duration}>
           {Array.from({ length: 12 }, (_, index) => index + 1).map((hours) => (
             <option key={hours} value={hours}>
-              {hours} jam
+              {hours} {t("jam")}
             </option>
           ))}
         </select>
@@ -322,11 +324,11 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
           <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
           <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
-        <span>Pemesanan</span>
+        <span>{t("Pemesanan")}</span>
       </button>
       {invalidTime && (
         <small role="alert" style={{ gridColumn: "1 / -1" }}>
-          {OPERATING_HOURS_TEXT} Pilih waktu lebih awal atau kurangi durasi.
+          {OPERATING_HOURS_TEXT} {t("Pilih waktu lebih awal atau kurangi durasi.")}
         </small>
       )}
     </form>
@@ -334,6 +336,7 @@ function FacilitySearchBar({ outlets, offerings, playDate, onPlayDateChange }) {
 }
 
 function OurFacilitySection({ offerings, loading, error }) {
+  useLanguage();
   const [category, setCategory] = useState("");
   const locations = offerings.reduce((result, offering) => {
     let location = result.find((item) => item.outletUuid === offering.outlet_uuid);
@@ -365,8 +368,8 @@ function OurFacilitySection({ offerings, loading, error }) {
   });
 
   return (
-    <section aria-label="Fasilitas" className="our-facility-panel" id="our-facility">
-      <div aria-label="Pilih lokasi" className="customer-marketplace-categories">
+    <section aria-label={t("Fasilitas")} className="our-facility-panel" id="our-facility">
+      <div aria-label={t("Pilih lokasi")} className="customer-marketplace-categories">
         {["Wijaya", "Kuningan"].map((item) => (
           <button
             aria-pressed={category === item}
@@ -379,17 +382,17 @@ function OurFacilitySection({ offerings, loading, error }) {
           </button>
         ))}
       </div>
-      <div aria-label="Daftar fasilitas" className="facility-room-grid" role="list">
-        {loading && <p role="status">Memuat daftar fasilitas…</p>}
-        {!loading && error && <p role="alert">{error}</p>}
+      <div aria-label={t("Daftar fasilitas")} className="facility-room-grid" role="list">
+        {loading && <p role="status">{t("Memuat daftar fasilitas…")}</p>}
+        {!loading && error && <p role="alert">{t(error)}</p>}
         {!loading && !error && visibleLocations.length === 0 && (
-          <p role="status">Belum ada fasilitas yang tersedia.</p>
+          <p role="status">{t("Belum ada fasilitas yang tersedia.")}</p>
         )}
         {visibleLocations.flatMap((location) =>
           location.rooms.map((room) => {
             return (
               <Link
-                aria-label={`Pesan ${roomLabel(room.roomType)} ${roomLabel(room.name)}, ${room.count} ruangan, ${location.name}`}
+                aria-label={t`Pesan ${roomLabel(room.roomType)} ${roomLabel(room.name)}, ${room.count} ruangan, ${location.name}`}
                 className="facility-room-card"
                 key={room.id}
                 role="listitem"
@@ -397,14 +400,14 @@ function OurFacilitySection({ offerings, loading, error }) {
               >
                 <div className="facility-room-image">
                   <img
-                    alt={`${roomLabel(room.name)} di ${location.name}`}
+                    alt={t`${roomLabel(room.name)} di ${location.name}`}
                     src={room.image}
                     style={{ objectPosition: room.position }}
                   />
                   <span className="facility-room-outlet">{location.name}</span>
                 </div>
                 <div className="facility-room-copy">
-                  <p className="facility-room-kicker">Simulator dalam ruangan</p>
+                  <p className="facility-room-kicker">{t("Simulator dalam ruangan")}</p>
                   <h3>
                     {roomLabel(room.roomType)} | {roomLabel(room.name)}
                   </h3>
@@ -412,16 +415,16 @@ function OurFacilitySection({ offerings, loading, error }) {
                   <p className="facility-room-details">{room.description}</p>
                   <dl className="facility-room-meta">
                     <div>
-                      <dt>Kosong saat ini</dt>
-                      <dd>{room.count} ruangan</dd>
+                      <dt>{t("Kosong saat ini")}</dt>
+                      <dd>{room.count} {t("ruangan")}</dd>
                     </div>
                     <div className="facility-room-price">
-                      <dt>Harga per jam</dt>
+                      <dt>{t("Harga per jam")}</dt>
                       <dd>
                         {room.price != null ? (
                           <span>Rp {rupiahFormatter.format(Number(room.price))}</span>
                         ) : (
-                          <span>Harga belum tersedia</span>
+                          <span>{t("Harga belum tersedia")}</span>
                         )}
                       </dd>
                     </div>
@@ -432,12 +435,12 @@ function OurFacilitySection({ offerings, loading, error }) {
           }),
         )}
       </div>
-      <Link aria-label="Buka pertanyaan umum GOLFZON" className="facility-faq-banner" to="/help-desk">
+      <Link aria-label={t("Buka pertanyaan umum GOLFZON")} className="facility-faq-banner" to="/help-desk">
         <div className="facility-faq-banner-copy">
-          <h2>Ada yang ingin ditanyakan?</h2>
-          <p>Temukan jawaban seputar fasilitas, pemesanan, dan pembayaran GOLFZON.</p>
+          <h2>{t("Ada yang ingin ditanyakan?")}</h2>
+          <p>{t("Temukan jawaban seputar fasilitas, pemesanan, dan pembayaran GOLFZON.")}</p>
           <strong>
-            Jelajahi pertanyaan umum <span aria-hidden="true">→</span>
+            {t("Jelajahi pertanyaan umum")} <span aria-hidden="true">→</span>
           </strong>
         </div>
         <img alt="" aria-hidden="true" src="/facility-faq-banner.png" />
@@ -446,6 +449,7 @@ function OurFacilitySection({ offerings, loading, error }) {
   );
 }
 export default function OurFacility() {
+  const language = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const showGuestActions = !authLoading && !user;
   const [offerings, setOfferings] = useState([]);
@@ -457,12 +461,12 @@ export default function OurFacility() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("customer-dashboard-body");
-    document.title = "GOLFZON ID | Fasilitas";
+    document.title = t("GOLFZON ID | Fasilitas");
     return () => {
       document.body.classList.remove("customer-dashboard-body");
       document.title = previousTitle;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     let active = true;
@@ -508,9 +512,9 @@ export default function OurFacility() {
   return (
     <div className={`our-facility-page${showGuestActions ? " our-facility-page--guest" : ""}`}>
       <NavbarDashboardCustomer />
-      <section aria-label="Area simulator dalam ruangan GOLFZON" className="customer-dashboard-hero">
+      <section aria-label={t("Area simulator dalam ruangan GOLFZON")} className="customer-dashboard-hero">
         <img
-          alt="Area simulator dalam ruangan GOLFZON dengan beberapa area bermain dan layar golf"
+          alt={t("Area simulator dalam ruangan GOLFZON dengan beberapa area bermain dan layar golf")}
           className="customer-dashboard-hero-image"
           fetchPriority="high"
           height="1350"
@@ -518,29 +522,29 @@ export default function OurFacility() {
           width="2400"
         />
         {showGuestActions && (
-          <div aria-label="Akses akun" className="our-facility-auth-actions">
+          <div aria-label={t("Akses akun")} className="our-facility-auth-actions">
             <Link className="our-facility-auth-login" to="/login">
-              Masuk
+              {t("Masuk")}
             </Link>
             <Link className="our-facility-auth-register" to="/register">
-              Daftar
+              {t("Daftar")}
             </Link>
           </div>
         )}
         <div className="customer-dashboard-hero-copy">
           <h1>
-            Waktu bermain,
+            {t("Waktu bermain,")}
             <br />
-            dengan cara Anda.
+            {t("dengan cara Anda.")}
           </h1>
         </div>
       </section>
       <main className="our-facility-main">
         <div className="our-facility-content">
           <div className="our-facility-search-wrap">
-            <h2 className="quick-booking-heading">Pesan Cepat</h2>
+            <h2 className="quick-booking-heading">{t("Pesan Cepat")}</h2>
             <p className="quick-booking-subheading">
-              Rencanakan permainan golf berikutnya dalam beberapa langkah mudah.
+              {t("Rencanakan permainan golf berikutnya dalam beberapa langkah mudah.")}
             </p>
             <FacilitySearchBar
               offerings={offerings}

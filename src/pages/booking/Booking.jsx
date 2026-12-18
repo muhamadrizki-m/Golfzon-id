@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../i18n/language.js";
 import { paymentStatusLabel, roomLabel } from "../../utils/displayLabels.js";
 import { cancelBooking } from "../../services/cancelBooking.js";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -94,6 +95,7 @@ function getPaymentError(error, fallback) {
 }
 
 function QrisUrl({ url }) {
+  useLanguage();
   const input = useRef(null);
   const [message, setMessage] = useState("");
   if (!/^https:\/\/(?:api(?:\.sandbox)?|merchants-app(?:\.sbx)?)\.midtrans\.com\//i.test(url)) return null;
@@ -112,24 +114,25 @@ function QrisUrl({ url }) {
     <div className="qris-url">
       <textarea
         ref={input}
-        aria-label="URL QRIS"
+        aria-label={t("URL QRIS")}
         readOnly
         rows={3}
         value={url}
         onFocus={(event) => event.target.select()}
       />
       <button type="button" onClick={copyUrl}>
-        Salin URL
+        {t("Salin URL")}
       </button>
       <a href={url} target="_blank" rel="noopener noreferrer">
-        Buka QR ↗
+        {t("Buka QR ↗")}
       </a>
-      {message && <small role="status">{message}</small>}
+      {message && <small role="status">{t(message)}</small>}
     </div>
   );
 }
 
 function QrisPaymentPage({ payment, onReturn }) {
+  useLanguage();
   const [paymentStatus, setPaymentStatus] = useState((payment.payment_status || "UNPAID").toLowerCase());
   const [bookingStatus, setBookingStatus] = useState((payment.booking_status || "PENDING").toLowerCase());
   const [isCancelling, setIsCancelling] = useState(false);
@@ -265,7 +268,7 @@ function QrisPaymentPage({ payment, onReturn }) {
       <NavbarDashboardCustomer />
       <main className="qris-page">
         <div className="qris-checkout-layout">
-          <section aria-label="Pembayaran QRIS" className={`qris-code-card is-${paymentStatus}`}>
+          <section aria-label={t("Pembayaran QRIS")} className={`qris-code-card is-${paymentStatus}`}>
             {paymentStatus === "paid" && !bookingIsCancelled && !bookingIsNoShow ? (
               <div aria-hidden="true" className="qris-success-mark">
                 ✓
@@ -282,7 +285,7 @@ function QrisPaymentPage({ payment, onReturn }) {
             ) : (
               <>
                 <img
-                  alt="QRIS untuk pembayaran pemesanan Golfzon"
+                  alt={t("QRIS untuk pembayaran pemesanan Golfzon")}
                   className="qris-code-image"
                   src={payment.qr_image}
                 />
@@ -291,83 +294,82 @@ function QrisPaymentPage({ payment, onReturn }) {
             )}
             <strong className="qris-payment-amount">{formatPrice(payment.amount)}</strong>
             <p aria-live="polite" className="qris-status-message" role="status">
-              {waitingForSettlement ? "Waktu QRIS habis. Menunggu konfirmasi pembayaran." : statusMessage}
+              {waitingForSettlement ? t("Waktu QRIS habis. Menunggu konfirmasi pembayaran.") : statusMessage}
             </p>
             {paymentStatus === "unpaid" && !waitingForSettlement && !bookingIsCancelled && (
               <p className="qris-countdown">
-                Berlaku selama <strong>{countdown}</strong>
+                {t("Berlaku selama")} <strong>{countdown}</strong>
               </p>
             )}
           </section>
 
           <aside className="qris-order-card">
             <div className="qris-order-card-heading">
-              <span>RINGKASAN PEMESANAN</span>
+              <span>{t("RINGKASAN PEMESANAN")}</span>
               <strong>QRIS</strong>
             </div>
             <dl className="qris-order-details">
               <div>
-                <dt>Status pembayaran</dt>
+                <dt>{t("Status pembayaran")}</dt>
                 <dd>
                   <span
                     aria-live="polite"
                     className={`qris-payment-status is-${paymentStatus}`}
                     role="status"
                   >
-                    {paymentStatusLabel(paymentStatus)}
+                    {t(paymentStatusLabel(paymentStatus))}
                   </span>
                 </dd>
               </div>
               <div>
-                <dt>Status pemesanan</dt>
+                <dt>{t("Status pemesanan")}</dt>
                 <dd>
-                  <strong>{getBookingStatusLabel(bookingStatus)}</strong>
+                  <strong>{t(getBookingStatusLabel(bookingStatus))}</strong>
                 </dd>
               </div>
               {payment.booking_code && (
                 <div>
-                  <dt>Kode pemesanan</dt>
+                  <dt>{t("Kode pemesanan")}</dt>
                   <dd>
                     <strong>{payment.booking_code}</strong>
                   </dd>
                 </div>
               )}
               <div>
-                <dt>ID pesanan</dt>
+                <dt>{t("ID pesanan")}</dt>
                 <dd>{payment.order_id}</dd>
               </div>
               <div>
-                <dt>Lokasi</dt>
+                <dt>{t("Lokasi")}</dt>
                 <dd>{payment.booking.venue}</dd>
               </div>
               <div>
-                <dt>Ruangan</dt>
-                <dd>{roomLabel(payment.booking.room) || "Belum tersedia"}</dd>
+                <dt>{t("Ruangan")}</dt>
+                <dd>{roomLabel(payment.booking.room) || t("Belum tersedia")}</dd>
               </div>
               <div>
-                <dt>Tanggal</dt>
+                <dt>{t("Tanggal")}</dt>
                 <dd>{payment.booking.date}</dd>
               </div>
               <div>
-                <dt>Jam bermain</dt>
+                <dt>{t("Jam bermain")}</dt>
                 <dd>{payment.booking.slot} WIB</dd>
               </div>
               <div>
-                <dt>Durasi</dt>
-                <dd>{payment.booking.duration} jam</dd>
+                <dt>{t("Durasi")}</dt>
+                <dd>{payment.booking.duration} {t("jam")}</dd>
               </div>
             </dl>
             <div className="qris-total-row">
-              <span>Total pembayaran</span>
+              <span>{t("Total pembayaran")}</span>
               <strong>{formatPrice(payment.amount)}</strong>
             </div>
             <p className="qris-scan-hint">
-              Buka aplikasi pembayaran, pilih Pindai QR, lalu pastikan nama penerima dan nominal cocok sebelum
-              membayar.
+              {t("Buka aplikasi pembayaran, pilih Pindai QR, lalu pastikan nama penerima dan nominal cocok sebelum membayar.")}
             </p>
             {(paymentStatus !== "unpaid" || bookingIsCancelled || bookingIsNoShow) && (
               <button className="qris-return-button" onClick={onReturn} type="button">
-                Kembali ke pemesanan
+                {t("Kembali ke pemesanan")}
               </button>
             )}
             {!["cancelled", "completed", "no_show"].includes(bookingStatus) && (
@@ -377,7 +379,7 @@ function QrisPaymentPage({ payment, onReturn }) {
                 onClick={handleCancelBooking}
                 type="button"
               >
-                {isCancelling ? "Membatalkan…" : "Batalkan pemesanan"}
+                {isCancelling ? t("Membatalkan…") : t("Batalkan pemesanan")}
               </button>
             )}
           </aside>
@@ -398,9 +400,9 @@ function QrisPaymentPage({ payment, onReturn }) {
           >
             <header className="auth-popup-header auth-popup-header--login qris-success-header">
               <h1 id="qris-success-title">
-                Pembayaran
+                {t("Pembayaran")}
                 <br />
-                Berhasil!
+                {t("Berhasil!")}
               </h1>
               <img
                 alt=""
@@ -414,23 +416,22 @@ function QrisPaymentPage({ payment, onReturn }) {
                 ✓
               </div>
               <p className="qris-success-message">
-                Pemesanan kamu berhasil dikonfirmasi. Simpan kode pemesanan ini dan tunjukkan kepada kasir saat
-                lapor hadir.
+                {t("Pemesanan kamu berhasil dikonfirmasi. Simpan kode pemesanan ini dan tunjukkan kepada kasir saat lapor hadir.")}
               </p>
               <div className="qris-success-booking-code">
-                <span>KODE PEMESANAN</span>
+                <span>{t("KODE PEMESANAN")}</span>
                 <strong>
                   {payment.booking_code ||
                     payment.booking?.bookingCode ||
                     payment.booking?.booking_code ||
-                    "Lihat di Pemesanan Saya"}
+                    t("Lihat di Pemesanan Saya")}
                 </strong>
               </div>
               <p className="qris-success-total">
-                Total pembayaran <strong>{formatPrice(payment.amount)}</strong>
+                {t("Total pembayaran")} <strong>{formatPrice(payment.amount)}</strong>
               </p>
               <button className="login-submit" onClick={closeSuccessModal} type="button">
-                Selesai
+                {t("Selesai")}
               </button>
             </div>
           </section>
@@ -450,19 +451,19 @@ function QrisPaymentPage({ payment, onReturn }) {
             role="dialog"
           >
             <header className="auth-popup-header auth-popup-header--login qris-cancelled-header">
-              <h1 id="qris-cancelled-title">Pemesanan dibatalkan.</h1>
+              <h1 id="qris-cancelled-title">{t("Pemesanan dibatalkan.")}</h1>
             </header>
             <div className="auth-popup-content auth-popup-content--login qris-success-content qris-cancelled-content">
               <p>
                 {paymentStatus === "paid"
-                  ? "Pembayaran tidak dikembalikan. Slot sudah dilepas."
-                  : "Slot sudah dilepas."}
+                  ? t("Pembayaran tidak dikembalikan. Slot sudah dilepas.")
+                  : t("Slot sudah dilepas.")}
               </p>
               <button className="login-submit" onClick={() => setShowCancelledModal(false)} type="button">
-                Mengerti
+                {t("Mengerti")}
               </button>
               <button className="qris-cancelled-book-again" onClick={onReturn} type="button">
-                Cari jadwal lain
+                {t("Cari jadwal lain")}
               </button>
             </div>
           </section>
@@ -472,6 +473,7 @@ function QrisPaymentPage({ payment, onReturn }) {
   );
 }
 function BookingPage() {
+  const language = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const ownerId = user?.user_id ?? user?.id;
   const [searchParams] = useSearchParams();
@@ -594,12 +596,12 @@ function BookingPage() {
   useEffect(() => {
     const previousTitle = document.title;
     document.body.classList.add("booking-body");
-    document.title = "Pemesanan | GOLFZON ID";
+    document.title = t("Pemesanan | GOLFZON ID");
     return () => {
       document.body.classList.remove("booking-body");
       document.title = previousTitle;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     let active = true;
@@ -648,7 +650,7 @@ function BookingPage() {
   function openFullRoomDialog(room, slot) {
     setAvailabilityDialog({
       title: "Ruangan sudah penuh",
-      message: `${roomLabel(room.typeLabel)} | ${roomLabel(room.name)} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe ruangan lain.`,
+      message: t`${roomLabel(room.typeLabel)} | ${roomLabel(room.name)} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe ruangan lain.`,
     });
   }
 
@@ -897,12 +899,12 @@ function BookingPage() {
           <form className="booking-form-card" id="booking-form" onSubmit={handleBooking}>
             <section aria-labelledby="booking-info-title" className="booking-section">
               <div className="booking-section-title">
-                <h2 id="booking-info-title">Data Pemesan</h2>
+                <h2 id="booking-info-title">{t("Data Pemesan")}</h2>
               </div>
               <div className="booking-divider" />
               <div className="booking-fields">
                 <label className="booking-field">
-                  <span>Nama</span>
+                  <span>{t("Nama")}</span>
                   <input
                     autoComplete="name"
                     maxLength="100"
@@ -910,7 +912,7 @@ function BookingPage() {
                       customerNameEdited.current = true;
                       setCustomerName(event.target.value);
                     }}
-                    placeholder="Nama Anda"
+                    placeholder={t("Nama Anda")}
                     required
                     value={customerName}
                   />
@@ -920,14 +922,14 @@ function BookingPage() {
                   <input autoComplete="email" readOnly value={accountEmail} />
                 </label>
                 <label className="booking-field booking-field-wide">
-                  <span>Nomor WhatsApp</span>
+                  <span>{t("Nomor WhatsApp")}</span>
                   <input
                     autoComplete="tel"
                     inputMode="tel"
                     maxLength="20"
                     onChange={(event) => setCustomerPhone(event.target.value)}
                     pattern="[0-9\\x2B\\x28\\x29\\x20\\x2D]{8,20}"
-                    placeholder="Masukkan nomor WhatsApp aktif"
+                    placeholder={t("Masukkan nomor WhatsApp aktif")}
                     required
                     type="tel"
                     value={customerPhone}
@@ -935,19 +937,19 @@ function BookingPage() {
                 </label>
               </div>
               <p className="booking-helper">
-                Nama dan email diambil dari profil. Anda bisa mengubah nama.
+                {t("Nama dan email diambil dari profil. Anda bisa mengubah nama.")}
               </p>
             </section>
 
             <section aria-labelledby="order-details-title" className="booking-section booking-order-section">
               <div className="booking-section-title">
-                <h2 id="order-details-title">Rincian Pemesanan</h2>
+                <h2 id="order-details-title">{t("Rincian Pemesanan")}</h2>
               </div>
               <div className="booking-fields booking-order-fields">
                 <label className="booking-field">
-                  <span>Tanggal bermain</span>
+                  <span>{t("Tanggal bermain")}</span>
                   <input
-                    aria-label="Tanggal bermain"
+                    aria-label={t("Tanggal bermain")}
                     min={today}
                     onChange={handleDateChange}
                     required
@@ -957,7 +959,7 @@ function BookingPage() {
                 </label>
                 <div className="booking-field booking-field--time">
                   <span id="booking-time-label">
-                    Jam mulai <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
+                    {t("Jam mulai")} <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
                   </span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.map((slot) => {
@@ -966,7 +968,7 @@ function BookingPage() {
                       const selected = selection?.slot === slot;
                       return (
                         <button
-                          aria-label={`${slot} WIB${past ? ", sudah lewat" : closed ? ", berakhir setelah jam tutup" : ""}`}
+                          aria-label={`${slot} WIB${past ? t(", sudah lewat") : closed ? t(", berakhir setelah jam tutup") : ""}`}
                           aria-pressed={selected}
                           className={`booking-time-option${selected ? " is-selected" : ""}`}
                           key={slot}
@@ -975,14 +977,14 @@ function BookingPage() {
                           type="button"
                         >
                           <span>{slot}</span>
-                          <small>{past ? "Passed" : closed ? "Closed" : "WIB"}</small>
+                          <small>{past ? t("Sudah lewat") : closed ? t("Ditutup") : "WIB"}</small>
                         </button>
                       );
                     })}
                   </div>
                 </div>
                 <label className="booking-field">
-                  <span>Durasi bermain</span>
+                  <span>{t("Durasi bermain")}</span>
                   <span className="booking-duration-input">
                     <input
                       aria-describedby="booking-duration-unit"
@@ -993,18 +995,18 @@ function BookingPage() {
                       onFocus={focusDurationInput}
                       onKeyDown={handleDurationKeyDown}
                       pattern="(?:[1-9]|1[0-2])"
-                      placeholder="Masukkan jumlah jam"
+                      placeholder={t("Masukkan jumlah jam")}
                       required
                       type="text"
                       value={durationInput}
                     />
                     <span aria-hidden="true" className="booking-duration-unit" id="booking-duration-unit">
-                      jam
+                      {t("jam")}
                     </span>
                   </span>
                 </label>
                 <label className="booking-field">
-                  <span>Jumlah pemain</span>
+                  <span>{t("Jumlah pemain")}</span>
                   <select onChange={(event) => setPlayers(Number(event.target.value))} value={players}>
                     {[1, 2, 3, 4, 5, 6].map((count) => (
                       <option key={count} value={count}>
@@ -1018,7 +1020,7 @@ function BookingPage() {
               <div className="booking-policy-block">
                 <div className="booking-policy-heading">
                   <div>
-                    <h3>3 Aturan Utama Layanan</h3>
+                    <h3>{t("3 Aturan Utama Layanan")}</h3>
                   </div>
                 </div>
                 <ul className="booking-policy-list">
@@ -1057,9 +1059,9 @@ function BookingPage() {
                       </svg>
                     </span>
                     <div>
-                      <h4>Multi-Sesi &amp; Antrean Reservasi FIFO</h4>
+                      <h4>{t("Multi-Sesi & Antrean Reservasi FIFO")}</h4>
                       <p>
-                        Anda bisa memesan beberapa sesi sekaligus. Pemesanan dilayani sesuai urutan masuk.
+                        {t("Anda bisa memesan beberapa sesi sekaligus. Pemesanan dilayani sesuai urutan masuk.")}
                       </p>
                     </div>
                   </li>
@@ -1083,9 +1085,9 @@ function BookingPage() {
                       </svg>
                     </span>
                     <div>
-                      <h4>Bayar Penuh Lewat QRIS</h4>
+                      <h4>{t("Bayar Penuh Lewat QRIS")}</h4>
                       <p>
-                        Bayar penuh dalam 30 menit. Jika lewat, pesanan otomatis batal dan jadwal dibuka lagi.
+                        {t("Bayar penuh dalam 30 menit. Jika lewat, pesanan otomatis batal dan jadwal dibuka lagi.")}
                       </p>
                     </div>
                   </li>
@@ -1108,9 +1110,9 @@ function BookingPage() {
                       </svg>
                     </span>
                     <div>
-                      <h4>Dana Tidak Dikembalikan</h4>
+                      <h4>{t("Dana Tidak Dikembalikan")}</h4>
                       <p>
-                        Dana pemesanan yang sudah lunas tidak dikembalikan jika Anda tidak hadir.
+                        {t("Dana pemesanan yang sudah lunas tidak dikembalikan jika Anda tidak hadir.")}
                       </p>
                     </div>
                   </li>
@@ -1120,7 +1122,7 @@ function BookingPage() {
 
             {message && (
               <div className={`booking-message ${message.type}`} role="status" aria-live="polite">
-                {message.text}
+                {t(message.text)}
               </div>
             )}
           </form>
@@ -1132,14 +1134,14 @@ function BookingPage() {
                 className="booking-venue-photo"
                 src={selectedRoomImage}
               />
-              <p className="booking-room-kicker">SIMULATOR DALAM RUANGAN</p>
+              <p className="booking-room-kicker">{t("SIMULATOR DALAM RUANGAN")}</p>
               <h2 id="venue-panel-title">
-                {roomLabel(selectedRoomType) || (pricingLoading ? "Memuat ruangan…" : "Ruangan tidak tersedia")}
+                {roomLabel(selectedRoomType) || (pricingLoading ? t("Memuat ruangan…") : t("Ruangan tidak tersedia"))}
                 {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""}
               </h2>
               <p className="booking-venue-address">{selectedVenue.address}</p>
             </div>
-            <section aria-label="Rincian harga" className="booking-notes">
+            <section aria-label={t("Rincian harga")} className="booking-notes">
               <div className="booking-price-heading">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                   <path
@@ -1150,7 +1152,7 @@ function BookingPage() {
                   />
                   <circle cx="8" cy="9" r="1.5" stroke="currentColor" strokeWidth="1.7" />
                 </svg>
-                <h3>Rincian harga</h3>
+                <h3>{t("Rincian harga")}</h3>
                 <svg aria-hidden="true" className="booking-price-chevron" viewBox="0 0 24 24" fill="none">
                   <path
                     d="m6 14 6-6 6 6"
@@ -1163,24 +1165,24 @@ function BookingPage() {
               </div>
               <div className="booking-price-lines">
                 <div className="booking-price-row">
-                  <span>Harga ruangan</span>
+                  <span>{t("Harga ruangan")}</span>
                   <strong>{priceDisplay}</strong>
                 </div>
                 <p className="booking-price-description">
-                  (1x) {roomLabel(selectedRoomType) || "Ruangan"}
+                  (1x) {roomLabel(selectedRoomType) || t("Ruangan")}
                   {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""} ({duration}{" "}
-                  jam)
+                  {t("jam)")}
                 </p>
                 <div className="booking-price-row">
-                  <span>Pajak dan biaya</span>
-                  <strong>Dihitung saat pembayaran</strong>
+                  <span>{t("Pajak dan biaya")}</span>
+                  <strong>{t("Dihitung saat pembayaran")}</strong>
                 </div>
               </div>
               <div className="booking-price-total">
                 <div>
                   <strong>Total</strong>
                   <span>
-                    1 ruangan · {duration} jam
+                    {t("1 ruangan ·")} {duration} {t("jam")}
                   </span>
                 </div>
                 <strong>{priceDisplay}</strong>
@@ -1191,10 +1193,10 @@ function BookingPage() {
                 form="booking-form"
                 type="submit"
               >
-                {isPaying ? "Membuat QRIS…" : pricingLoading ? "Memuat harga…" : "Lanjut ke QRIS"}
+                {isPaying ? t("Membuat QRIS…") : pricingLoading ? t("Memuat harga…") : t("Lanjut ke QRIS")}
               </button>
               <p className="booking-price-terms">
-                Bayar penuh lewat QRIS. Status diperbarui setelah Midtrans mengonfirmasi.
+                {t("Bayar penuh lewat QRIS. Status diperbarui setelah Midtrans mengonfirmasi.")}
               </p>
             </section>
           </aside>
@@ -1214,7 +1216,7 @@ function BookingPage() {
             role="dialog"
           >
             <header className="auth-popup-header auth-popup-header--login booking-availability-header">
-              <h1 id="booking-availability-title">{availabilityDialog.title}</h1>
+              <h1 id="booking-availability-title">{t(availabilityDialog.title)}</h1>
               <img
                 alt=""
                 aria-hidden="true"
@@ -1222,7 +1224,7 @@ function BookingPage() {
                 src="/login-popup-close.png"
               />
               <button
-                aria-label="Tutup"
+                aria-label={t("Tutup")}
                 className="auth-popup-close booking-availability-close"
                 onClick={() => setAvailabilityDialog(null)}
                 type="button"
@@ -1238,16 +1240,16 @@ function BookingPage() {
               </button>
             </header>
             <div className="auth-popup-content auth-popup-content--login booking-availability-content">
-              <p>{availabilityDialog.message}</p>
+              <p>{t(availabilityDialog.message)}</p>
               <button className="login-submit" onClick={() => setAvailabilityDialog(null)} type="button">
-                Cari waktu lain
+                {t("Cari waktu lain")}
               </button>
               <button
                 className="booking-availability-other"
                 onClick={() => navigate("/our-facility")}
                 type="button"
               >
-                Pilih tipe ruangan lain
+                {t("Pilih tipe ruangan lain")}
               </button>
             </div>
           </section>
