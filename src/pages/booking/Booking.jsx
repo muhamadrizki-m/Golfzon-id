@@ -1,8 +1,5 @@
-<<<<<<< Updated upstream
 import { paymentStatusLabel, roomLabel } from "../../utils/displayLabels.js";
-=======
 import SlotRecommendation from "./SlotRecommendation.jsx";
->>>>>>> Stashed changes
 import { cancelBooking } from "../../services/cancelBooking.js";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import axios from "axios";
@@ -418,8 +415,8 @@ function QrisPaymentPage({ payment, onReturn }) {
                 ✓
               </div>
               <p className="qris-success-message">
-                Pemesanan kamu berhasil dikonfirmasi. Simpan kode pemesanan ini dan tunjukkan kepada kasir saat
-                lapor hadir.
+                Pemesanan kamu berhasil dikonfirmasi. Simpan kode pemesanan ini dan tunjukkan kepada kasir
+                saat lapor hadir.
               </p>
               <div className="qris-success-booking-code">
                 <span>KODE PEMESANAN</span>
@@ -649,16 +646,8 @@ function BookingPage() {
     return data;
   }
 
-<<<<<<< Updated upstream
-  function openFullRoomDialog(room, slot) {
-    setAvailabilityDialog({
-      title: "Ruangan sudah penuh",
-      message: `${roomLabel(room.typeLabel)} | ${roomLabel(room.name)} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe ruangan lain.`,
-    });
-=======
   function openFullRoomDialog(room, slot, bookingDate) {
     setAvailabilityDialog({ room, slot, bookingDate, venueId: selectedVenue.id, duration });
->>>>>>> Stashed changes
   }
 
   const checkRequestedSlot = useEffectEvent(() => {
@@ -943,9 +932,7 @@ function BookingPage() {
                   />
                 </label>
               </div>
-              <p className="booking-helper">
-                Nama dan email diambil dari profil. Anda bisa mengubah nama.
-              </p>
+              <p className="booking-helper">Nama dan email diambil dari profil. Anda bisa mengubah nama.</p>
             </section>
 
             <section aria-labelledby="order-details-title" className="booking-section booking-order-section">
@@ -966,12 +953,8 @@ function BookingPage() {
                 </label>
                 <div className="booking-field booking-field--time">
                   <span id="booking-time-label">
-<<<<<<< Updated upstream
-                    Jam mulai <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
-=======
-                    Start time{" "}
+                    Jam mulai{" "}
                     <small className="booking-hours-note">{operatingHoursText(selectedVenue.id)}</small>
->>>>>>> Stashed changes
                   </span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
                     {SLOTS.filter((slot) => endsBeforeClosing(slot, 1, selectedVenue.id)).map((slot) => {
@@ -1123,9 +1106,7 @@ function BookingPage() {
                     </span>
                     <div>
                       <h4>Dana Tidak Dikembalikan</h4>
-                      <p>
-                        Dana pemesanan yang sudah lunas tidak dikembalikan jika Anda tidak hadir.
-                      </p>
+                      <p>Dana pemesanan yang sudah lunas tidak dikembalikan jika Anda tidak hadir.</p>
                     </div>
                   </li>
                 </ul>
@@ -1148,7 +1129,8 @@ function BookingPage() {
               />
               <p className="booking-room-kicker">SIMULATOR DALAM RUANGAN</p>
               <h2 id="venue-panel-title">
-                {roomLabel(selectedRoomType) || (pricingLoading ? "Memuat ruangan…" : "Ruangan tidak tersedia")}
+                {roomLabel(selectedRoomType) ||
+                  (pricingLoading ? "Memuat ruangan…" : "Ruangan tidak tersedia")}
                 {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""}
               </h2>
               <p className="booking-venue-address">{selectedVenue.address}</p>
@@ -1182,8 +1164,7 @@ function BookingPage() {
                 </div>
                 <p className="booking-price-description">
                   (1x) {roomLabel(selectedRoomType) || "Ruangan"}
-                  {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""} ({duration}{" "}
-                  jam)
+                  {selectedRoomName ? ` | ${roomLabel(selectedRoomName)}` : ""} ({duration} jam)
                 </p>
                 <div className="booking-price-row">
                   <span>Pajak dan biaya</span>
@@ -1193,9 +1174,7 @@ function BookingPage() {
               <div className="booking-price-total">
                 <div>
                   <strong>Total</strong>
-                  <span>
-                    1 ruangan · {duration} jam
-                  </span>
+                  <span>1 ruangan · {duration} jam</span>
                 </div>
                 <strong>{priceDisplay}</strong>
               </div>
@@ -1253,8 +1232,8 @@ function BookingPage() {
             </header>
             <div className="auth-popup-content auth-popup-content--login booking-availability-content">
               <p>
-                {availabilityDialog.room.typeLabel} · {availabilityDialog.room.name} sudah penuh pukul{" "}
-                {availabilityDialog.slot} WIB.
+                {roomLabel(availabilityDialog.room.typeLabel)} · {roomLabel(availabilityDialog.room.name)}{" "}
+                sudah penuh pukul {availabilityDialog.slot} WIB.
               </p>
               <SlotRecommendation
                 key={JSON.stringify(availabilityDialog)}
