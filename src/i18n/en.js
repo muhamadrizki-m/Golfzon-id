@@ -669,5 +669,18 @@ export default {
   ", sudah lewat": ", passed",
   ", berakhir setelah jam tutup": ", ends after closing time",
   "Percakapan dengan Layanan Pelanggan": "Conversation with Customer Service",
-  ". Gunakan kode terbaru dalam 5 menit. Jika belum masuk, periksa folder Spam.": ". Use the latest code within five minutes. Check your Spam folder if it hasn't arrived."
+  ". Gunakan kode terbaru dalam 5 menit. Jika belum masuk, periksa folder Spam.": ". Use the latest code within five minutes. Check your Spam folder if it hasn't arrived.",
+  "Jam operasional 06.00–23.00 WIB.": "Opening hours: 06:00–23:00 WIB.",
+  "Jam operasional 06.00–24.00 WIB.": "Opening hours: 06:00–00:00 WIB.",
+  "{0} Sesi {1} jam mulai {2} selesai lewat jam tutup.": "{0} A {1}-hour session starting at {2} would end after closing.",
+  "Jam sudah dipesan": "Time slot already booked",
+  "sudah penuh.": "is fully booked.",
+  "Pilih jam lain": "Choose another time",
+  "Ganti ruangan": "Change rooms",
+  "Jam terdekat yang tersedia": "Nearest available time",
+  "Pilih jam {0}": "Choose {0}",
+  "Mencari jam terdekat yang tersedia…": "Looking for the nearest available time…",
+  "Belum ada alternatif pada tanggal ini. Coba tanggal atau tipe ruangan lain.": "No alternatives on this date. Try another date or room type.",
+  "Ketersediaan baru saja berubah. Coba cek ulang jam pilihanmu.": "Availability just changed. Check your selected time again.",
+  "Rekomendasi belum tersedia. Silakan pilih jam lain secara manual.": "Recommendations are unavailable. Choose another time manually."
 };

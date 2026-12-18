@@ -1,5 +1,6 @@
 import { t, useLanguage } from "../../i18n/language.js";
 import { paymentStatusLabel, roomLabel } from "../../utils/displayLabels.js";
+import SlotRecommendation from "./SlotRecommendation.jsx";
 import { cancelBooking } from "../../services/cancelBooking.js";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import axios from "axios";
@@ -8,7 +9,7 @@ import { useAuth } from "../../auth/useAuth.js";
 import NavbarDashboardCustomer from "../../components/customer/navbar/NavbarDashboardCustomer";
 import { API_BASE_URL } from "../../config/api.js";
 import { ASSET_BASE_URL, assetUrl } from "../../config/assets.js";
-import { BOOKING_TIME_SLOTS, endsBeforeClosing, OPERATING_HOURS_TEXT } from "../../utils/bookingTimes.js";
+import { BOOKING_TIME_SLOTS, endsBeforeClosing, operatingHoursText } from "../../utils/bookingTimes.js";
 import "../../styles/Login.css";
 import "../../styles/Booking.css";
 
@@ -587,6 +588,7 @@ function BookingPage() {
   const [message, setMessage] = useState(null);
   const [availabilityDialog, setAvailabilityDialog] = useState(null);
   const [checkingSlot, setCheckingSlot] = useState(false);
+  const dialogRef = useRef(null);
   const availabilityCheckRef = useRef(0);
 
   useEffect(() => {
@@ -647,11 +649,8 @@ function BookingPage() {
     return data;
   }
 
-  function openFullRoomDialog(room, slot) {
-    setAvailabilityDialog({
-      title: "Ruangan sudah penuh",
-      message: t`${roomLabel(room.typeLabel)} | ${roomLabel(room.name)} pada pukul ${slot} sudah dipesan. Silakan cari waktu lain atau pilih tipe ruangan lain.`,
-    });
+  function openFullRoomDialog(room, slot, bookingDate) {
+    setAvailabilityDialog({ room, slot, bookingDate, venueId: selectedVenue.id, duration });
   }
 
   const checkRequestedSlot = useEffectEvent(() => {
@@ -669,9 +668,12 @@ function BookingPage() {
 
   useEffect(() => {
     if (!availabilityDialog) return undefined;
+    const dialog = dialogRef.current;
+    dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      dialog.close();
       document.body.style.overflow = previousOverflow;
     };
   }, [availabilityDialog]);
@@ -682,11 +684,11 @@ function BookingPage() {
 
   async function selectSlot(room, slot, bookingDate = date) {
     if (!bookingDate || isPast(slot, bookingDate) || !duration) return;
-    if (!endsBeforeClosing(slot, duration)) {
+    if (!endsBeforeClosing(slot, duration, selectedVenue.id)) {
       availabilityCheckRef.current += 1;
       setSelection(null);
       showMessage(
-        `${OPERATING_HOURS_TEXT} Sesi ${duration} jam mulai ${slot} selesai lewat jam tutup.`,
+        t`${t(operatingHoursText(selectedVenue.id))} Sesi ${duration} jam mulai ${slot} selesai lewat jam tutup.`,
         "error",
       );
       return;
@@ -699,7 +701,7 @@ function BookingPage() {
       if (checkId !== availabilityCheckRef.current) return;
       if (!result.available) {
         setSelection(null);
-        openFullRoomDialog(room, slot);
+        openFullRoomDialog(room, slot, bookingDate);
         return;
       }
       setAvailabilityDialog(null);
@@ -873,7 +875,7 @@ function BookingPage() {
     } catch (error) {
       if (error.response?.status === 409 && error.response?.data?.code === "SLOT_FULL") {
         setSelection(null);
-        openFullRoomDialog(selection.room, selection.slot);
+        openFullRoomDialog(selection.room, selection.slot, selection.date);
         setIsPaying(false);
         return;
       }
@@ -959,12 +961,13 @@ function BookingPage() {
                 </label>
                 <div className="booking-field booking-field--time">
                   <span id="booking-time-label">
-                    {t("Jam mulai")} <small className="booking-hours-note">{OPERATING_HOURS_TEXT}</small>
+                    {t("Jam mulai")}{" "}
+                    <small className="booking-hours-note">{t(operatingHoursText(selectedVenue.id))}</small>
                   </span>
                   <div aria-labelledby="booking-time-label" className="booking-time-options" role="group">
-                    {SLOTS.map((slot) => {
+                    {SLOTS.filter((slot) => endsBeforeClosing(slot, 1, selectedVenue.id)).map((slot) => {
                       const past = isPast(slot);
-                      const closed = !past && !endsBeforeClosing(slot, duration || 1);
+                      const closed = !past && !endsBeforeClosing(slot, duration || 1, selectedVenue.id);
                       const selected = selection?.slot === slot;
                       return (
                         <button
@@ -1203,57 +1206,70 @@ function BookingPage() {
         </div>
       </div>
       {availabilityDialog && (
-        <div
-          className="auth-popup-backdrop booking-availability-backdrop"
-          onMouseDown={(event) => {
+        <dialog
+          ref={dialogRef}
+          className="booking-availability-dialog"
+          aria-labelledby="booking-availability-title"
+          onCancel={() => setAvailabilityDialog(null)}
+          onClick={(event) => {
             if (event.target === event.currentTarget) setAvailabilityDialog(null);
           }}
         >
-          <section
-            aria-labelledby="booking-availability-title"
-            aria-modal="true"
-            className="auth-popup auth-popup--login booking-availability-dialog"
-            role="dialog"
-          >
-            <header className="auth-popup-header auth-popup-header--login booking-availability-header">
-              <h1 id="booking-availability-title">{t(availabilityDialog.title)}</h1>
-              <img
-                alt=""
-                aria-hidden="true"
-                className="booking-availability-art"
-                src="/login-popup-close.png"
-              />
+          <div>
+            <header className="booking-availability-header">
+              <h2 id="booking-availability-title">{t("Jam sudah dipesan")}</h2>
+              <img className="booking-availability-art" src="/login-popup-close.png" alt="" />
               <button
-                aria-label={t("Tutup")}
-                className="auth-popup-close booking-availability-close"
-                onClick={() => setAvailabilityDialog(null)}
                 type="button"
+                className="booking-availability-close"
+                aria-label={t("Tutup")}
+                onClick={() => setAvailabilityDialog(null)}
               >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="m6 6 12 12M18 6 6 18"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
                 </svg>
               </button>
             </header>
-            <div className="auth-popup-content auth-popup-content--login booking-availability-content">
-              <p>{t(availabilityDialog.message)}</p>
-              <button className="login-submit" onClick={() => setAvailabilityDialog(null)} type="button">
-                {t("Cari waktu lain")}
-              </button>
-              <button
-                className="booking-availability-other"
-                onClick={() => navigate("/our-facility")}
-                type="button"
-              >
-                {t("Pilih tipe ruangan lain")}
-              </button>
+            <div className="booking-availability-content">
+              <p>
+                {roomLabel(availabilityDialog.room.typeLabel)} · {roomLabel(availabilityDialog.room.name)}
+                <br />
+                {t("Slot")} <strong>{availabilityDialog.slot} WIB</strong> {t("sudah penuh.")}
+              </p>
+              <SlotRecommendation
+                key={JSON.stringify(availabilityDialog)}
+                request={availabilityDialog}
+                onChoose={(slot) => {
+                  setAvailabilityDialog(null);
+                  return selectSlot(availabilityDialog.room, slot, availabilityDialog.bookingDate);
+                }}
+              />
+              <div className="booking-availability-actions">
+                <button
+                  className="booking-availability-other"
+                  onClick={() => setAvailabilityDialog(null)}
+                  type="button"
+                >
+                  {t("Pilih jam lain")}
+                </button>
+                <button
+                  className="booking-availability-other"
+                  onClick={() => navigate("/our-facility")}
+                  type="button"
+                >
+                  {t("Ganti ruangan")}
+                </button>
+              </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </dialog>
       )}
     </div>
   );
